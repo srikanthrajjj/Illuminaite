@@ -20,7 +20,7 @@ function Itsm({ view: initialView = 'desk', initialMode = 'light', stage = 0 }: 
   const [view, setView] = useState<View>(initialView);
   return (
     <SidebarProvider storageKey="illuminaite-itsm-sidebar">
-      <ThemeProvider brand="mitra" mode={mode} className="hm">
+      <ThemeProvider brand="illuminaite" mode={mode} className="hm">
         <Sidebar label="Illuminaite" appearance="brand">
           <SidebarHeader>
             <span className="hm-logo"><AgentMark size="md" /><span className="hm-logo-word">illuminaite</span></span>
