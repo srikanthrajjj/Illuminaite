@@ -1,6 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { ThemeProvider } from '@illuminaite/react';
+import {
+  ThemeProvider, Sidebar, SidebarProvider, SidebarHeader, SidebarFooter, SidebarContent, SidebarSection, SidebarItem,
+  SidebarTrigger, SidebarSearch, type SidebarItemStatus,
+} from '@illuminaite/react';
+import { Icons } from '../icons';
+import '../sidebar-demo.css';
 import { AgentMark } from '@illuminaite/ai';
 import './workspace.css';
 
@@ -83,6 +88,11 @@ const STARTERS = [
   { title: 'What changed on payments-gw since Friday?', sub: 'Changes, deployments and config' },
   { title: 'Draft a status update for Payments', sub: 'For leadership, plain language' },
 ];
+const HISTORY: { id: string; label: string; status?: SidebarItemStatus; statusLabel?: string; desc: string }[] = [
+  { id: 'h1', label: 'Create change for TLS certificate renewal on payments-gw', status: 'attention', statusLabel: 'Waiting on CAB', desc: 'Waiting on CAB · Thursday' },
+  { id: 'h2', label: 'Summarise P1s from the last 24 hours', status: 'success', statusLabel: 'Done', desc: 'Done · 4 incidents' },
+  { id: 'h3', label: 'Draft a status update for Payments', desc: 'Yesterday' },
+];
 const STEER_SUGGESTION = 'Don’t page on-call yet';
 const UNDO_SECONDS = 30;
 
@@ -134,6 +144,8 @@ function Workspace() {
   const [text, setText] = useState('');
   const [menu, setMenu] = useState(false);
   const [chips, setChips] = useState(['Payments', 'EU-West', 'Production']);
+  const [nav, setNav] = useState('new');
+  const [filter, setFilter] = useState('');
   const at = useTimers();
   const feed = useRef<HTMLDivElement>(null);
   const runId = useRef(0);
@@ -186,6 +198,7 @@ function Workspace() {
 
   const run = (q: string) => {
     runId.current++;
+    setNav('current');
     setAsk(q); setAskedAt(now()); setPhase('planning'); setPaused(false); setSteer([]); setWords(0);
     setGroup(null); setPrio('P2'); setTab('fields'); setExec([]); setRecords([]); setApprover(null); setPeople(false); setUndoLeft(0);
     setSteps(PLAN.map((p) => ({ ...p, state: 'queued' })));
@@ -263,6 +276,10 @@ function Workspace() {
     steps2.forEach((_, i) => at(500 + i * 500, () => { if (runId.current === id) setExec((e) => e.map((x, j) => (j === i ? { ...x, state: 'done', at: now() } : x))); }));
     at(600 + steps2.length * 500, () => { if (runId.current !== id) return; setPhase('reverted'); addLog('Reverted. INC0012345 cancelled with a note'); });
   };
+  const newRun = () => {
+    runId.current++;
+    setNav('new'); setPhase('empty'); setAsk(''); setSteps([]); setWords(0); setExec([]); setRecords([]); setSteer([]); setApprover(null); setPeople(false); setUndoLeft(0);
+  };
   const discard = () => { setPhase('discarded'); addLog('You discarded the proposed incident'); };
 
   const busy = phase === 'planning' || phase === 'writing' || phase === 'executing' || phase === 'reverting';
@@ -296,21 +313,74 @@ function Workspace() {
   ];
   const changeCount = changes.filter((c) => c.op !== '=').length;
 
+  const runStatus: { status?: SidebarItemStatus; label: string; desc: string } =
+    failed ? { status: 'error', label: 'Needs you', desc: 'Permission denied · choose an option' }
+    : phase === 'planning' ? (paused ? { status: 'attention', label: 'Paused', desc: 'Paused by you' } : { status: 'working', label: 'Working', desc: `Step ${Math.min(doneSteps + 1, steps.length)} of ${steps.filter((x) => x.state !== 'skipped').length}` })
+    : phase === 'writing' ? { status: 'working', label: 'Working', desc: 'Writing the brief' }
+    : phase === 'proposed' ? { status: 'attention', label: 'Needs your approval', desc: 'Needs your approval' }
+    : phase === 'waiting' ? { status: 'attention', label: `Waiting on ${approver?.name ?? ''}`, desc: `Waiting on ${approver?.name ?? ''}` }
+    : phase === 'executing' ? { status: 'working', label: 'Running', desc: 'Creating the incident' }
+    : phase === 'reverting' ? { status: 'working', label: 'Undoing', desc: 'Undoing changes' }
+    : phase === 'done' ? { status: 'success', label: 'Done', desc: 'Done · INC0012345' }
+    : phase === 'answered' ? { status: 'success', label: 'Done', desc: 'Answered' }
+    : phase === 'reverted' ? { label: 'Undone', desc: 'Undone · audit kept' }
+    : { label: 'Discarded', desc: 'Discarded' };
+  const approvals = 2 + (phase === 'proposed' || phase === 'waiting' ? 1 : 0);
+
   return (
+    <SidebarProvider storageKey="mitra-workspace-sidebar">
     <ThemeProvider mode={mode} seed="#39FF88" radius={6} className="ws">
       {/* Rail */}
-      <nav className="ws-rail" aria-label="Main">
-        <AgentMark size="md" label="Mitra" state={busy ? 'working' : 'idle'} />
-        <button type="button" className="ws-rail-btn" aria-label="Home">{Ico.home}</button>
-        <button type="button" className="ws-rail-btn" aria-label="Runs" aria-current="page">{Ico.runs}</button>
-        <button type="button" className="ws-rail-btn" aria-label="Approvals">{Ico.inbox}</button>
-        <span className="ws-rail-spacer" />
-        <button type="button" className="ws-rail-btn" aria-label="Settings">{Ico.gear}</button>
-        <span className="ws-avatar" aria-label="You">SR</span>
-      </nav>
+      <Sidebar label="Mitra" query={filter}>
+        <SidebarHeader>
+          <button type="button" className="sbd-ws" data-sb-focus="">
+            <AgentMark size="md" label="Mitra" state={busy ? 'working' : failed ? 'error' : 'idle'} />
+            <span className="sbd-ws-text"><b>Mitra</b><span>Payments workspace</span></span>
+            <span className="sbd-ws-chev">{Icons.updown}</span>
+          </button>
+          <SidebarTrigger />
+        </SidebarHeader>
+        <SidebarSearch value={filter} onChange={setFilter} placeholder="Filter" />
+        <SidebarContent emptyFilter={<>Nothing matches “{filter}”</>}>
+          <SidebarSection>
+            <SidebarItem label="New run" icon={Icons.plus} shortcut="N" active={nav === 'new'} onPress={newRun} />
+            <SidebarItem label="Home" icon={Icons.home} active={nav === 'home'} onPress={() => setNav('home')} />
+            <SidebarItem label="Approvals" icon={Icons.approve} badge={approvals} active={nav === 'approvals'} onPress={() => setNav('approvals')} />
+            <SidebarItem label="Inbox" icon={Icons.inbox} badge={0} active={nav === 'inbox'} onPress={() => setNav('inbox')} />
+          </SidebarSection>
+          <SidebarSection title="Runs" collapsible action={<button type="button" className="sbd-icon-btn" aria-label="New run" onClick={newRun}>{Icons.plus}</button>}>
+            {ask && (
+              <SidebarItem
+                label={ask} icon={Icons.runs} status={runStatus.status} statusLabel={runStatus.label} description={runStatus.desc}
+                active={nav === 'current'} onPress={() => setNav('current')}
+                trailing={<button type="button" className="sbd-icon-btn" aria-label={`More for ${ask}`}>{Icons.more}</button>}
+              />
+            )}
+            {HISTORY.map((h) => (
+              <SidebarItem key={h.id} label={h.label} icon={Icons.runs} status={h.status} statusLabel={h.statusLabel} description={h.desc} active={nav === h.id} onPress={() => setNav(h.id)} />
+            ))}
+          </SidebarSection>
+          <SidebarSection title="Records" collapsible>
+            <SidebarItem label="Incidents" icon={Icons.incident} badge={phase === 'done' ? 13 : 12} active={nav === 'incidents'} onPress={() => setNav('incidents')} />
+            <SidebarItem label="Changes" icon={Icons.change} active={nav === 'changes'} onPress={() => setNav('changes')} />
+            <SidebarItem label="Saved views" icon={Icons.view}>
+              <SidebarItem label="My open P1s" icon={Icons.view} active={nav === 'v1'} onPress={() => setNav('v1')} />
+              <SidebarItem label="EU-West incidents" icon={Icons.view} badge={4} active={nav === 'v2'} onPress={() => setNav('v2')} />
+            </SidebarItem>
+            <SidebarItem label="Knowledge" icon={Icons.book} active={nav === 'kb'} onPress={() => setNav('kb')} />
+          </SidebarSection>
+        </SidebarContent>
+        <SidebarFooter>
+          <button type="button" className="sbd-user" data-sb-focus="">
+            <span className="sbd-avatar">SR</span>
+            <span className="sbd-ws-text"><b>Srikanth R</b><span>Payments SRE</span></span>
+          </button>
+        </SidebarFooter>
+      </Sidebar>
 
       {/* Top bar */}
       <header className="ws-top">
+        <span className="ws-mobile-trigger"><SidebarTrigger /></span>
         <div className="ws-crumb"><span className="ws-muted">Payments</span><span className="ws-muted">/</span><b>{ask ? ask : 'New run'}</b></div>
         <span className="ws-env">ServiceNow · production</span>
         <span className="ws-grow" />
@@ -615,6 +685,7 @@ function Workspace() {
         </section>
       </aside>
     </ThemeProvider>
+    </SidebarProvider>
   );
 }
 
