@@ -9,8 +9,9 @@ import * as ButtonStories from '../stories/Button.stories';
 import * as StreamStories from '../stories/StreamingMessage.stories';
 import * as CopyStories from '../stories/CopySuggestion.stories';
 import * as ComposerStories from '../stories/PromptComposer.stories';
+import * as DirectionStories from '../stories/direction/Direction.stories';
 
-const all = { ...composeStories(ButtonStories), ...composeStories(StreamStories), ...composeStories(CopyStories), ...composeStories(ComposerStories) };
+const all = { ...composeStories(ButtonStories), ...composeStories(StreamStories), ...composeStories(CopyStories), ...composeStories(ComposerStories), ...composeStories(DirectionStories) };
 const themes = (['mitra', 'inline'] as const).flatMap((brand) => (['light', 'dark'] as const).map((mode) => ({ brand, mode })));
 
 describe.each(themes)('$brand / $mode', ({ brand, mode }) => {

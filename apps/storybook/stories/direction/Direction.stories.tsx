@@ -97,6 +97,7 @@ function OverviewPage() {
   ];
   return (
     <Frame title="Mitra One" lead="A proposal for Mitra's visual language: a calm, precise enterprise surface with one electric accent that marks action, life and intelligence. Switch the accent and mode above to compare.">
+      <Section title="Principles">
       <div className="md-grid md-grid-3">
         {principles.map(([t, d], i) => (
           <div key={t} className="md-card md-pad" style={{ display: 'grid', gap: 8, alignContent: 'start' }}>
@@ -106,6 +107,7 @@ function OverviewPage() {
           </div>
         ))}
       </div>
+      </Section>
       <Section title="What changes from today" note="Stage 3 applies whatever you approve here to the real tokens and components.">
         <dl className="md-spec">
           <dt>Surfaces</dt><dd>Glass and glow removed. Flat tinted neutrals separated by 1px hairlines. Shadows only on things that float.</dd>
@@ -306,9 +308,9 @@ function MotionPage() {
   );
 }
 
-function CompositionsPage() {
+function AgentFlow() {
   return (
-    <Frame title="In context" lead="The direction applied to Mitra's core moment: a person asks, the agent prepares an action, the person approves, and it runs with a visible history.">
+    <>
       <Section title="1 · Ask and prepare" note="The agent answers with what it found, the tool it used and its sources, then proposes an action instead of a paragraph.">
         <div className="md-ai">
           <span className="md-mark" aria-hidden>{I.mark}</span>
@@ -385,6 +387,14 @@ function CompositionsPage() {
           </ol>
         </div>
       </Section>
+    </>
+  );
+}
+
+function CompositionsPage() {
+  return (
+    <Frame title="In context" lead="The direction applied to Mitra's core moment: a person asks, the agent prepares an action, the person approves, and it runs with a visible history.">
+      <AgentFlow />
 
       <Section title="Data" note="Dense and quiet. Mono for numbers, tinted badges for state, accent only for the selected row.">
         <div className="md-card" style={{ overflow: 'hidden' }}>
@@ -432,6 +442,34 @@ function CompositionsPage() {
   );
 }
 
+/** Both modes at once, with the same accent, for judging balance. */
+function SideBySidePage() {
+  const [option, setOption] = useState<OptionId>('signal');
+  const seed = OPTIONS.find((o) => o.id === option)!.seed;
+  return (
+    <div>
+      <ThemeProvider mode="dark" seed={seed} radius={6} className="md">
+        <div className="md-bar">
+          <span className="md-eyebrow">Mitra One direction</span>
+          <div className="md-seg" role="group" aria-label="Accent option">
+            {OPTIONS.map((o) => (
+              <button key={o.id} type="button" aria-pressed={o.id === option} onClick={() => setOption(o.id)}>{o.name}</button>
+            ))}
+          </div>
+        </div>
+      </ThemeProvider>
+      <div className="md-split">
+        {(['dark', 'light'] as const).map((m) => (
+          <ThemeProvider key={m} mode={m} seed={seed} radius={6} className="md">
+            <h1 className="md-h2">{m === 'dark' ? 'Dark' : 'Light'}</h1>
+            <AgentFlow />
+          </ThemeProvider>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function DoDontPage() {
   const pairs: { ok: boolean; title: string; note: string; stage: ReactNode }[] = [
     { ok: true, title: 'One primary action per view', note: 'Green marks the single thing to do next.',
@@ -469,7 +507,7 @@ function DoDontPage() {
   );
 }
 
-const meta: Meta = { title: 'Mitra One/Direction', parameters: { layout: 'fullscreen', bleed: true, a11y: { test: 'off' } } };
+const meta: Meta = { title: 'Mitra One/Direction', parameters: { layout: 'fullscreen', bleed: true } };
 export default meta;
 
 export const Overview: StoryObj = { render: () => <OverviewPage /> };
@@ -478,4 +516,5 @@ export const Typography: StoryObj = { render: () => <TypePage /> };
 export const ShapeSpaceElevation: StoryObj = { name: 'Shape, space and elevation', render: () => <ShapePage /> };
 export const Motion: StoryObj = { render: () => <MotionPage /> };
 export const InContext: StoryObj = { name: 'In context', render: () => <CompositionsPage /> };
+export const DarkAndLight: StoryObj = { name: 'Dark and light', render: () => <SideBySidePage /> };
 export const DoAndDont: StoryObj = { name: "Do and don't", render: () => <DoDontPage /> };
