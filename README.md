@@ -86,3 +86,7 @@ Creates the component, styles, test, spec page, story, export and changeset. Fil
 `pnpm changeset` on each change; packages are versioned together. Breaking changes are batched into majors with a migration note.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/decisions](docs/decisions).
+
+## Shared Storybook
+
+Every push to a pull request publishes Storybook to [Chromatic](https://www.chromatic.com), which gives the team a link per branch and a visual review of what changed. CI runs this step only when the `CHROMATIC_PROJECT_TOKEN` repository secret is set, and skips it otherwise (for example on forks).
