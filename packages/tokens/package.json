@@ -22,7 +22,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test scripts/*.test.mjs",
-    "typecheck": "true"
+    "typecheck": "node -e \"\""
   },
   "devDependencies": {
     "style-dictionary": "^5.0.0"
