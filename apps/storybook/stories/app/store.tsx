@@ -209,7 +209,6 @@ export function useGuide(): { text: string; role?: Role; cta?: string } {
   if (acc.status === 'approval') return role === 'manager' ? { text: 'Approve Priya’s request. Illuminaite does the rest.' } : { text: 'Priya’s request is waiting for her manager.', role: 'manager', cta: 'Switch to Arjun' };
   if (acc.status === 'running') return { text: 'Illuminaite is setting up the access now.' };
   if (onb?.status === 'confirm') return role === 'manager' ? { text: 'Next: confirm Kavya Menon’s setup for Monday.' } : { text: 'Arjun also has a new starter to confirm.', role: 'manager', cta: 'Switch to Arjun' };
-  if (onb?.status === 'running') return { text: 'Illuminaite is setting up Kavya’s accounts.' };
   if (role !== 'admin') return { text: 'See how all of this looks to the Head of IT.', role: 'admin', cta: 'Switch to Karthik' };
   return { text: 'That is the full loop: request, approval, action, exception and insight.' };
 }
