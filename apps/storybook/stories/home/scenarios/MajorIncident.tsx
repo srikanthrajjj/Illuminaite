@@ -12,7 +12,7 @@ type StepId = 'declare' | 'rollback' | 'comms';
 interface Step { id: StepId; icon: ReactNode; title: string; detail: string; status: PlanStepStatus; statusLabel?: string; owner: string; rev: number }
 const START: Step[] = [
   { id: 'declare', icon: I.siren, title: 'Declare P1 and open a bridge', detail: 'Page Payments SRE and Network on-call · Zoom bridge · #inc-91234', status: 'ready', owner: 'Major Incident', rev: 0 },
-  { id: 'rollback', icon: I.undo, title: 'Roll back CHG0031877', detail: 'Revert the gateway TLS change on eu-west-2 · needs emergency CAB', status: 'review', statusLabel: 'Needs approval', owner: 'Payments SRE', rev: 0 },
+  { id: 'rollback', icon: I.undo, title: 'Roll back CHG-877', detail: 'Revert the gateway TLS change on eu-west-2 · needs emergency CAB', status: 'review', statusLabel: 'Needs approval', owner: 'Payments SRE', rev: 0 },
   { id: 'comms', icon: I.megaphone, title: 'Update the status page', detail: 'Draft ready: “Some EU customers can’t complete checkout”', status: 'ready', owner: 'Comms', rev: 0 },
 ];
 type Feed = { id: number; time: string; text: ReactNode; tone?: ActivityTone };
@@ -31,9 +31,9 @@ export function MajorIncident({ onStatus }: ScenarioProps) {
   const [teams, setTeams] = useState<('idle' | 'working' | 'done' | 'waiting')[]>(['waiting', 'idle', 'idle']);
   const [nudge, setNudge] = useState(0);
   const [feed, setFeed] = useState<Feed[]>([
-    { id: 3, time: '10:18', text: <>Mitra matched the spike to <b>CHG0031877</b> (92%)</>, tone: 'agent' },
+    { id: 3, time: '10:18', text: <>Mitra matched the spike to <b>CHG-877</b> (92%)</>, tone: 'agent' },
     { id: 2, time: '09:44', text: <>Alert: <b>checkout-eu 5xx above 5%</b></>, tone: 'danger' },
-    { id: 1, time: '09:38', text: <>CHG0031877 deployed to eu-west-2</> },
+    { id: 1, time: '09:38', text: <>CHG-877 deployed to eu-west-2</> },
   ]);
   const minute = useRef(0);
   const log = (text: ReactNode, tone?: ActivityTone) => { minute.current += 1; setFeed((f) => [{ id: Date.now() + Math.random(), time: clock(T0, minute.current), text, tone }, ...f]); };
@@ -77,7 +77,7 @@ export function MajorIncident({ onStatus }: ScenarioProps) {
       onStart: (id) => {
         setTeams((t) => t.map((x, j) => (j === idx[id] ? 'working' : x)));
         if (id === 'declare') log(<>P1 declared · paged <b>Payments SRE</b> and <b>Network</b></>, 'agent');
-        if (id === 'rollback') { log(<>Rollback pipeline started for <b>CHG0031877</b></>, 'agent'); setChain((c) => (c ? ['done', 'done', 'current'] : c)); }
+        if (id === 'rollback') { log(<>Rollback pipeline started for <b>CHG-877</b></>, 'agent'); setChain((c) => (c ? ['done', 'done', 'current'] : c)); }
         if (id === 'comms') log(<>Status page update posted</>, 'agent');
       },
       onDone: (id) => {
@@ -95,7 +95,7 @@ export function MajorIncident({ onStatus }: ScenarioProps) {
     ? <>Mitigated. The rollback landed and checkout errors are back to <b>{errorRate}%</b>. I’ve kept the incident open for monitoring and drafted the post-incident review for tomorrow.</>
     : phase === 'running'
       ? <>On it. The bridge is open and the teams are paged. I’ll post here as each step lands.</>
-      : <>This looks like a P1. EU checkout errors jumped to 18% three minutes after <b>CHG0031877</b> went out. Rolling it back is the fastest fix, and it needs emergency approval.</>;
+      : <>This looks like a P1. EU checkout errors jumped to 18% three minutes after <b>CHG-877</b> went out. Rolling it back is the fastest fix, and it needs emergency approval.</>;
 
   const approvals: ApprovalStepData[] = [
     { id: 'ic', name: 'You', role: 'Incident commander', initials: 'SR', state: chain?.[0] ?? 'current', time: chain ? clock(T0, 1) : undefined },
@@ -107,7 +107,7 @@ export function MajorIncident({ onStatus }: ScenarioProps) {
   return (
     <>
       <main className="hm-main">
-        <PageHeader eyebrow="Incident · INC0091234" meta="Opened 09:44 · 38 min" title="Checkout is failing in the EU." subtitle="Mitra pulled the alert, the recent changes and past incidents into one plan." />
+        <PageHeader eyebrow="Incident · INC-4127" meta="Opened 09:44 · 38 min" title="Checkout is failing in the EU." subtitle="Mitra pulled the alert, the recent changes and past incidents into one plan." />
         <AskEcho>Checkout is throwing 502s for EU customers since about 09:40. Can you take it?</AskEcho>
         <AgentByline context="Working with Payments SRE, Network and Comms" state={phase === 'running' ? 'working' : 'idle'}>{message}</AgentByline>
 
@@ -133,11 +133,11 @@ export function MajorIncident({ onStatus }: ScenarioProps) {
           <section ref={reviewRef} key={nudge} className="hm-stack" data-nudge={nudge > 0 || undefined} aria-label="Approve the rollback">
             <AnswerCard
               icon={I.undo}
-              title="Why Mitra points at CHG0031877"
+              title="Why Mitra points at CHG-877"
               confidence={{ label: '92% match', tone: 'success' }}
               sources={[
-                { id: 'CHG0031877', title: 'Gateway TLS config, eu-west-2', kind: 'Change' },
-                { id: 'INC0087711', title: 'EU checkout 502s after TLS change', kind: 'Past incident' },
+                { id: 'CHG-877', title: 'Gateway TLS config, eu-west-2', kind: 'Change' },
+                { id: 'INC-3802', title: 'EU checkout 502s after TLS change', kind: 'Past incident' },
                 { id: 'MON-4471', title: 'checkout-eu 5xx rate', kind: 'Monitor' },
               ]}
               footnote="Rollback takes about 3 minutes. The change can be re-applied after a fix."
@@ -145,7 +145,7 @@ export function MajorIncident({ onStatus }: ScenarioProps) {
                 ? <><Button variant="ghost" size="sm" onPress={hold}>Hold, investigate first</Button><Button variant="highlight" size="sm" onPress={requestApproval} isDisabled={!!chain}>{chain ? 'Waiting for Dana…' : 'Request emergency approval'}</Button></>
                 : <Button variant="ghost" size="sm" onPress={() => setSelected(null)}>Close</Button>}
             >
-              <p>Errors started at <b>09:41</b>, three minutes after the change went out<Cite n={1} />. Only the EU gateway is affected, which is the only region that got it. The same change pattern caused <b>INC0087711</b> in August, fixed by a rollback in 4 minutes<Cite n={2} />.</p>
+              <p>Errors started at <b>09:41</b>, three minutes after the change went out<Cite n={1} />. Only the EU gateway is affected, which is the only region that got it. The same change pattern caused <b>INC-3802</b> in August, fixed by a rollback in 4 minutes<Cite n={2} />.</p>
             </AnswerCard>
             <div className="hm-panel">
               <div className="hm-panel-head"><Eyebrow>Emergency approval</Eyebrow>{!needsApproval && <Tag tone="success">Approved</Tag>}</div>
@@ -179,9 +179,9 @@ export function MajorIncident({ onStatus }: ScenarioProps) {
             <DataTable
               columns={[{ key: 'id', label: 'Change' }, { key: 'what', label: 'What' }, { key: 'when', label: 'When', align: 'end' }, { key: 'risk', label: 'Link to errors', align: 'end' }]}
               rows={[
-                { id: <span className="hm-mono">CHG0031877</span>, what: 'Gateway TLS config, eu-west-2', when: '09:38', risk: <Tag tone="danger">Strong</Tag> },
-                { id: <span className="hm-mono">CHG0031869</span>, what: 'Feature flag: new basket UI (5%)', when: '08:55', risk: <Tag tone="neutral">Weak</Tag> },
-                { id: <span className="hm-mono">CHG0031850</span>, what: 'CDN cache rules, global', when: '08:20', risk: <Tag tone="neutral">None</Tag> },
+                { id: <span className="hm-mono">CHG-877</span>, what: 'Gateway TLS config, eu-west-2', when: '09:38', risk: <Tag tone="danger">Strong</Tag> },
+                { id: <span className="hm-mono">CHG-869</span>, what: 'Feature flag: new basket UI (5%)', when: '08:55', risk: <Tag tone="neutral">Weak</Tag> },
+                { id: <span className="hm-mono">CHG-850</span>, what: 'CDN cache rules, global', when: '08:20', risk: <Tag tone="neutral">None</Tag> },
               ]}
             />
           </AnswerCard>
@@ -191,8 +191,8 @@ export function MajorIncident({ onStatus }: ScenarioProps) {
           onSubmit={() => {}}
           onVoice={() => {}}
           isWorking={phase === 'running'}
-          scope={{ icon: I.siren, label: 'INC0091234' }}
-          sources={['ServiceNow', 'Datadog', 'PagerDuty']}
+          scope={{ icon: I.siren, label: 'INC-4127' }}
+          sources={['Datadog', 'PagerDuty', 'GitHub']}
           tools={<button type="button" className="hm-iconbtn" aria-label="Attach a file">{I.clip}</button>}
           placeholder={phase === 'running' ? 'Add detail or change course…' : 'Ask about the incident, or tell Mitra what to change'}
           suggestions={<>
@@ -215,7 +215,7 @@ export function MajorIncident({ onStatus }: ScenarioProps) {
             { label: 'Service', value: 'Checkout API (EU)' },
             { label: 'Config item', value: <span className="hm-mono">pay-gw-eu-west-2</span> },
             { label: 'Started', value: '09:41 UTC' },
-            { label: 'Likely cause', value: phase === 'done' ? 'CHG0031877, rolled back' : 'CHG0031877 · 92% match', changed: phase === 'done' },
+            { label: 'Likely cause', value: phase === 'done' ? 'CHG-877, rolled back' : 'CHG-877 · 92% match', changed: phase === 'done' },
             { label: 'Commander', value: 'You' },
           ]} />
         </section>
@@ -231,7 +231,7 @@ export function MajorIncident({ onStatus }: ScenarioProps) {
           <Eyebrow>Timeline</Eyebrow>
           <ActivityFeed items={feed.slice(0, 6)} />
         </section>
-        <ControlNote>Mitra can propose a rollback, but it only runs after an approved emergency change. Every step is written to INC0091234.</ControlNote>
+        <ControlNote>Mitra can propose a rollback, but it only runs after an approved emergency change. Every step is written to INC-4127.</ControlNote>
       </aside>
     </>
   );

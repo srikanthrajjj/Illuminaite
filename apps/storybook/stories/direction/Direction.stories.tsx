@@ -212,7 +212,7 @@ function TypePage() {
                 <tr key={n}>
                   <td className="md-muted">{n}</td>
                   <td style={{ fontSize: s, lineHeight: `${l}px`, fontWeight: w, letterSpacing: t, fontFamily: n === 'Mono' ? 'var(--brand-font-mono)' : undefined }}>
-                    {n === 'Mono' ? 'INC0012345' : 'Payments degraded in EU-West'}
+                    {n === 'Mono' ? 'INC-2041' : 'Payments degraded in EU-West'}
                   </td>
                   <td className="md-mono md-muted">{s} / {l}</td>
                   <td className="md-mono md-muted">{w}</td>
@@ -226,7 +226,7 @@ function TypePage() {
       <Section title="In context">
         <div className="md-card md-pad" style={{ display: 'grid', gap: 12, maxWidth: 720 }}>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-            <span className="md-mono md-muted">INC0012345</span>
+            <span className="md-mono md-muted">INC-2041</span>
             <span className="md-badge" data-tone="danger">P1</span>
             <span className="md-badge" data-tone="accent">In progress</span>
           </div>
@@ -328,7 +328,7 @@ function AgentFlow() {
             </p>
             <div className="md-sources">
               <span className="md-source"><b>1</b>Checkout errors · Monitoring</span>
-              <span className="md-source"><b>2</b>CHG0031877 · Change</span>
+              <span className="md-source"><b>2</b>CHG-877 · Change</span>
               <span className="md-source"><b>3</b>Certificate runbook · Knowledge</span>
             </div>
           </div>
@@ -369,7 +369,7 @@ function AgentFlow() {
             </div>
           </div>
           <footer>
-            <span className="md-hint">ServiceNow · incident table · 1 record</span>
+            <span className="md-hint">Incidents · 1 new record</span>
             <span className="md-grow" />
             <button type="button" className="md-btn" data-v="ghost">Discard</button>
             <button type="button" className="md-btn" data-v="secondary">Edit all fields</button>
@@ -382,9 +382,9 @@ function AgentFlow() {
         <div className="md-card md-pad" style={{ maxWidth: 560 }}>
           <ol className="md-tl">
             <li><span className="md-node" data-s="done">{I.check}</span><span>Approved by you</span><span className="md-mono md-muted">12:21:04</span></li>
-            <li><span className="md-node" data-s="done">{I.check}</span><span>Created <span className="md-mono">INC0012345</span></span><span className="md-mono md-muted">12:21:05</span></li>
+            <li><span className="md-node" data-s="done">{I.check}</span><span>Created <span className="md-mono">INC-2041</span></span><span className="md-mono md-muted">12:21:05</span></li>
             <li><span className="md-node" data-s="run" /><span>Notifying Payments SRE on-call</span><span className="md-mono md-muted">running</span></li>
-            <li><span className="md-node" /><span className="md-muted">Link to CHG0031877</span><span className="md-mono md-muted">queued</span></li>
+            <li><span className="md-node" /><span className="md-muted">Link to CHG-877</span><span className="md-mono md-muted">queued</span></li>
           </ol>
         </div>
       </Section>
@@ -403,10 +403,10 @@ function CompositionsPage() {
             <thead><tr><th>Number</th><th>Short description</th><th>Priority</th><th>State</th><th>Assigned to</th><th style={{ textAlign: 'right' }}>Updated</th></tr></thead>
             <tbody>
               {[
-                ['INC0012345', 'Checkout failures in EU-West', ['danger', 'P1'], ['accent', 'In progress'], 'Payments SRE', '4 min'],
-                ['INC0012339', 'VPN drops for Colombo office', ['warning', 'P2'], ['warning', 'Needs approval'], 'Network Ops', '18 min'],
-                ['INC0012331', 'Laptop encryption policy failed', ['neutral', 'P3'], ['neutral', 'New'], 'Endpoint', '1 h'],
-                ['INC0012310', 'Payroll export delayed', ['neutral', 'P3'], ['success', 'Resolved'], 'HR Systems', '3 h'],
+                ['INC-2041', 'Checkout failures in EU-West', ['danger', 'P1'], ['accent', 'In progress'], 'Payments SRE', '4 min'],
+                ['INC-2039', 'VPN drops for Colombo office', ['warning', 'P2'], ['warning', 'Needs approval'], 'Network Ops', '18 min'],
+                ['INC-2031', 'Laptop encryption policy failed', ['neutral', 'P3'], ['neutral', 'New'], 'Endpoint', '1 h'],
+                ['INC-2010', 'Payroll export delayed', ['neutral', 'P3'], ['success', 'Resolved'], 'HR Systems', '3 h'],
               ].map(([n, d, p, s, a, u], i) => (
                 <tr key={n as string} data-selected={i === 0 || undefined}>
                   <td className="md-mono">{n as string}</td>
@@ -483,8 +483,8 @@ function DoDontPage() {
       stage: <span style={{ width: 8, height: 8, borderRadius: 4, background: 'var(--color-warning-default)' }} aria-label="Unlabelled status" role="img" /> },
     { ok: true, title: 'Propose, then act', note: 'Sensitive changes arrive as a preview with an explicit approve step.',
       stage: <span className="md-badge" data-tone="warning">Create incident · Needs approval</span> },
-    { ok: false, title: 'Act, then report', note: '"I created INC0012345 for you" without consent breaks trust and policy.',
-      stage: <span className="md-muted" style={{ fontSize: 14 }}>Done. I created INC0012345.</span> },
+    { ok: false, title: 'Act, then report', note: '"I created INC-2041 for you" without consent breaks trust and policy.',
+      stage: <span className="md-muted" style={{ fontSize: 14 }}>Done. I created INC-2041.</span> },
     { ok: true, title: 'Flat surfaces, hairline edges', note: 'Structure from spacing and 1px lines.',
       stage: <div className="md-card md-pad" style={{ width: 200 }}><span style={{ fontSize: 13 }}>Incident summary</span></div> },
     { ok: false, title: 'Glass, glow and gradients', note: 'Looks like every AI demo and hurts legibility.',

@@ -18,7 +18,7 @@ import './home.css';
 
 type Id = 'incident' | 'sla' | 'access' | 'laptop';
 const SCENARIOS: { id: Id; label: string; icon: ReactNode; crumbs: string[]; C: ComponentType<ScenarioProps> }[] = [
-  { id: 'incident', label: 'Checkout outage, EU', icon: I.siren, crumbs: ['Incidents', 'INC0091234'], C: MajorIncident },
+  { id: 'incident', label: 'Checkout outage, EU', icon: I.siren, crumbs: ['Incidents', 'INC-4127'], C: MajorIncident },
   { id: 'sla', label: 'SLA breaches this week', icon: I.chart, crumbs: ['Insights', 'Service levels'], C: SlaInsights },
   { id: 'access', label: 'Salesforce access', icon: I.key, crumbs: ['Requests', 'Software access'], C: AccessRequest },
   { id: 'laptop', label: 'Stolen laptop', icon: I.laptop, crumbs: ['Requests', 'Stolen laptop'], C: StolenLaptop },

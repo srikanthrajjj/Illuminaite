@@ -53,7 +53,7 @@ export function AccessRequest({ onStatus }: ScenarioProps) {
   const message = phase === 'done'
     ? <>You’re in. Salesforce is on your Okta dashboard now, and access ends on {days === 30 ? '7 January' : '22 December'}. I’ll remind you two days before.</>
     : phase === 'submitted'
-      ? <>Submitted as <b className="hm-mono">RITM0049102</b>. Jordan has it now. I’ll keep this updated, you don’t need to chase anyone.</>
+      ? <>Submitted as <b className="hm-mono">REQ-4910</b>. Jordan has it now. I’ll keep this updated, you don’t need to chase anyone.</>
       : <>Yes. Audit access is read only and needs two approvals. I’ve filled in the request from your profile and the audit ticket, so you only need to check it.</>;
 
   return (
@@ -68,7 +68,7 @@ export function AccessRequest({ onStatus }: ScenarioProps) {
           title={edit ? 'Edit access needs a security review' : 'Audit access is read only, for up to 90 days'}
           confidence={{ label: 'From policy', tone: 'success' }}
           sources={[
-            { id: 'KB0012044', title: 'Requesting access to Salesforce', kind: 'Knowledge' },
+            { id: 'KB-1204', title: 'Requesting access to Salesforce', kind: 'Knowledge' },
             { id: 'AP-07', title: 'Access to customer data', kind: 'Policy' },
             { id: 'CAT-1182', title: 'Salesforce · Standard user', kind: 'Catalog' },
           ]}
@@ -79,7 +79,7 @@ export function AccessRequest({ onStatus }: ScenarioProps) {
         <section className="hm-form" aria-label="Your request">
           <header className="hm-form-head">
             <IconTile tone="panel" size="md">{I.key}</IconTile>
-            <div className="hm-form-title"><b>Your request</b><span>{phase === 'draft' ? 'Filled in by Mitra. Check it, then submit.' : <>Submitted · <span className="hm-mono">RITM0049102</span></>}</span></div>
+            <div className="hm-form-title"><b>Your request</b><span>{phase === 'draft' ? 'Filled in by Mitra. Check it, then submit.' : <>Submitted · <span className="hm-mono">REQ-4910</span></>}</span></div>
             <Tag tone={phase === 'done' ? 'success' : phase === 'submitted' ? 'highlight' : 'neutral'}>{phase === 'done' ? 'Access granted' : phase === 'submitted' ? 'In approval' : 'Draft'}</Tag>
           </header>
           <div className="hm-form-grid">
@@ -114,7 +114,7 @@ export function AccessRequest({ onStatus }: ScenarioProps) {
           isWorking={phase === 'submitted'}
           workingLabel="Waiting on approvals. Ask anything meanwhile."
           scope={{ icon: I.key, label: 'Salesforce access' }}
-          sources={['ServiceNow', 'Okta', 'Slack']}
+          sources={['Okta', 'Salesforce', 'Slack']}
           placeholder="Ask a follow-up, or change the request"
           suggestions={<>
             <Chip icon={I.clock} selected={days === 14} onPress={() => setDays((d) => (d === 30 ? 14 : 30))} disabled={phase !== 'draft'}>Make it 14 days</Chip>

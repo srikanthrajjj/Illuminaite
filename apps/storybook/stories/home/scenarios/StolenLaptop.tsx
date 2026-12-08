@@ -63,7 +63,7 @@ export function StolenLaptop({ onStatus }: ScenarioProps) {
     { label: 'Deliver to', value: hotel ? 'Hotel Nikko, SF' : 'Your office', changed: hotel },
   ];
   const message = phase === 'done'
-    ? <>Done. Your accounts are secure, the laptop is {lockOnly ? 'locked and being tracked' : 'queued for a wipe the moment it comes online'}, and a replacement is on its way. I’ve logged it as <b className="hm-mono">RITM0048213</b>.</>
+    ? <>Done. Your accounts are secure, the laptop is {lockOnly ? 'locked and being tracked' : 'queued for a wipe the moment it comes online'}, and a replacement is on its way. I’ve logged it as <b className="hm-mono">REQ-4821</b>.</>
     : phase === 'running'
       ? <>Working on it with Security, Endpoint and IT Services. You can keep going, I’ll let you know when it’s done.</>
       : <>I’ve drafted a plan with three teams. Two steps are ready. The wipe can’t be undone, so it needs your OK first.</>;
@@ -81,7 +81,7 @@ export function StolenLaptop({ onStatus }: ScenarioProps) {
           meta={['Stolen laptop', 'MacBook Pro 14"', 'Reported 09:12']}
           badge={phase === 'done' ? 'Launched' : phase === 'running' ? 'Running' : 'Draft plan'}
           noteIcon={I.clock}
-          note={phase === 'done' ? 'Done in 5 seconds · RITM0048213' : 'About 40 minutes saved'}
+          note={phase === 'done' ? 'Done in 5 seconds · REQ-4821' : 'About 40 minutes saved'}
           progress={progress}
           action={phase === 'done'
             ? <Button variant="highlight" iconEnd={I.ext}>Open the request</Button>
@@ -125,7 +125,7 @@ export function StolenLaptop({ onStatus }: ScenarioProps) {
               <li><b>Security</b> Revoke 6 sessions (Google, Slack, GitHub, Zoom, Figma, VPN) · reset MFA · temporary password by SMS</li>
               <li><b>Endpoint</b> {lockOnly ? 'Lock and track · keep wipe available for 72 hours' : 'Lock now · wipe when it next connects · remove from trusted devices'}</li>
               <li><b>IT Services</b> Reserve MacBook Pro 14" from stock · restore profile · courier to {hotel ? 'Hotel Nikko by tomorrow 10:00' : 'your office by Thursday'}</li>
-              <li><b>Mitra</b> Open RITM request · attach police report placeholder · notify your manager</li>
+              <li><b>Mitra</b> Open a request · attach police report placeholder · notify your manager</li>
             </ol>
           </section>
         )}
@@ -135,7 +135,7 @@ export function StolenLaptop({ onStatus }: ScenarioProps) {
           onVoice={() => {}}
           isWorking={phase === 'running'}
           scope={{ icon: I.laptop, label: 'Stolen laptop' }}
-          sources={['ServiceNow', 'Okta', 'Jamf']}
+          sources={['Okta', 'Jamf', 'Google']}
           tools={<button type="button" className="hm-iconbtn" aria-label="Attach a file">{I.clip}</button>}
           placeholder={phase === 'running' ? 'Add detail or change course…' : 'Ask a follow-up, or tell Mitra what to change'}
           suggestions={<>

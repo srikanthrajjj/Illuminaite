@@ -64,7 +64,7 @@ function Demo({ defaultCollapsed = false, resizable = true, peekOnHover = true, 
   }, []);
   // The working run finishes after a while, to show live status changes.
   useEffect(() => {
-    const t = setTimeout(() => setRuns((r) => r.map((x) => (x.id === 'r1' ? { ...x, status: 'success', statusLabel: 'Done', desc: 'Done · INC0012345' } : x))), 9000);
+    const t = setTimeout(() => setRuns((r) => r.map((x) => (x.id === 'r1' ? { ...x, status: 'success', statusLabel: 'Done', desc: 'Done · INC-2041' } : x))), 9000);
     return () => clearTimeout(t);
   }, []);
 

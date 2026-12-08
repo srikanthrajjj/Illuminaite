@@ -75,9 +75,9 @@ export function SlaInsights({ onStatus }: ScenarioProps) {
           title={`${breaching.length} of ${data.length} groups are over the ${TARGET}% target`}
           confidence={{ label: 'Live data · 5 min ago', tone: 'neutral' }}
           sources={[
-            { id: 'PRB0004410', title: 'VPN drops after client 5.2', kind: 'Problem' },
-            { id: 'incident', title: 'Incidents, this week', kind: 'Table' },
-            { id: 'task_sla', title: 'SLA timers and targets', kind: 'Table' },
+            { id: 'PRB-441', title: 'VPN drops after client 5.2', kind: 'Problem' },
+            { id: 'incidents', title: 'Incidents, this week', kind: 'Dataset' },
+            { id: 'sla-timers', title: 'SLA timers and targets', kind: 'Dataset' },
           ]}
           footnote={<>Breach rate = tickets past their resolution SLA ÷ tickets closed or open this week.{urgent ? ' Showing P1 and P2 only.' : ''}</>}
           actions={<Button variant="ghost" size="sm" iconEnd={I.ext}>Open as a report</Button>}
@@ -119,7 +119,7 @@ export function SlaInsights({ onStatus }: ScenarioProps) {
             <dl>
               <dt>Symptoms</dt><dd>The VPN connects, then drops every 3 to 5 minutes. Started after the 5.2 update on Tuesday.</dd>
               <dt>Workaround</dt><dd>Open the VPN client, go to Settings, and turn off “Use UDP”. Reconnect. A fix is coming in 5.2.1.</dd>
-              <dt>Linked</dt><dd><span className="hm-mono">PRB0004410</span> · 41 incidents</dd>
+              <dt>Linked</dt><dd><span className="hm-mono">PRB-441</span> · 41 incidents</dd>
             </dl>
             <div className="hm-review-actions">
               <Button variant="ghost" size="sm" iconStart={I.pen}>Edit</Button>
@@ -133,7 +133,7 @@ export function SlaInsights({ onStatus }: ScenarioProps) {
           onVoice={() => {}}
           isWorking={phase === 'running'}
           scope={{ icon: I.chart, label: 'SLA, this week' }}
-          sources={['ServiceNow', 'Reports']}
+          sources={['Mitra records', 'Slack']}
           placeholder="Ask a follow-up, like “only the EMEA desk”"
           suggestions={<>
             <Chip icon={I.table} selected={table} onPress={() => setTable((t) => !t)}>Show as a table</Chip>
@@ -152,7 +152,7 @@ export function SlaInsights({ onStatus }: ScenarioProps) {
         <section className="hm-aside-sec">
           <Eyebrow>How it was worked out</Eyebrow>
           <KeyValueList items={[
-            { label: 'Tables', value: <span className="hm-mono">incident, task_sla</span> },
+            { label: 'Data', value: 'Incidents, SLA timers' },
             { label: 'Period', value: 'Mon 1 – Sun 7 Dec' },
             { label: 'Target', value: 'Under 10% breached' },
             { label: 'Priority', value: urgent ? 'P1 and P2' : 'All', changed: urgent },

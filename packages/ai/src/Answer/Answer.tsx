@@ -9,7 +9,7 @@ const ext = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWid
 /* ---------------------------------------------------------------- AnswerCard */
 
 export interface AnswerSource {
-  /** Record number or short id, e.g. "KB0012044". */
+  /** Record number or short id, e.g. "KB-1204". */
   id: string;
   title: ReactNode;
   /** What kind of record, e.g. "Knowledge", "Catalog", "Table". */

@@ -13,7 +13,7 @@ import './workspace.css';
  * Mitra workspace: a different take on "chat".
  * Each request becomes a run: the ask is the title, the plan is visible and live,
  * the answer is a short brief with record chips and citations, and any change to
- * ServiceNow arrives as an editable action that a person approves from the dock.
+ * The change arrives as an editable action that a person approves from the dock.
  * Everything here is scripted so the experience can be reviewed without a backend.
  */
 
@@ -58,17 +58,17 @@ const RECORDS: Record<string, { name: string; type: string }> = {
   metrics: { name: 'Checkout errors · EU-West', type: 'Monitoring' },
   search: { name: 'No open incident found', type: 'Incident' },
   edge: { name: 'TLS handshake failures', type: 'Edge logs' },
-  changes: { name: 'CHG0031877', type: 'Change' },
+  changes: { name: 'CHG-877', type: 'Change' },
 };
 type Part = string | { e: string } | { c: number };
 const briefFor = (edge: boolean): Part[] => [
   'Checkout errors in EU-West rose from 0.2% to 11% at 09:08 on ', { e: 'payments-gw-euw' }, { c: 1 },
   '. There is no open incident for it yet', { c: 2 }, '. ',
   ...(edge
-    ? ['Edge logs show TLS handshake failures from 09:07', { c: 3 } as Part, ', right after certificate rotation ', { e: 'CHG0031877' }, { c: 4 }, '. That makes the rotation the likely cause. I’ve prepared an incident for Payments SRE below.']
-    : ['The timing matches certificate rotation ', { e: 'CHG0031877' } as Part, { c: 3 }, ', but I couldn’t read the gateway logs, so treat the cause as possible, not confirmed. I’ve prepared an incident for Payments SRE below.']),
+    ? ['Edge logs show TLS handshake failures from 09:07', { c: 3 } as Part, ', right after certificate rotation ', { e: 'CHG-877' }, { c: 4 }, '. That makes the rotation the likely cause. I’ve prepared an incident for Payments SRE below.']
+    : ['The timing matches certificate rotation ', { e: 'CHG-877' } as Part, { c: 3 }, ', but I couldn’t read the gateway logs, so treat the cause as possible, not confirmed. I’ve prepared an incident for Payments SRE below.']),
 ];
-const sourcesFor = (edge: boolean) => ['Checkout errors · Monitoring', 'Incident search · 0 open', ...(edge ? ['TLS failures · Edge logs'] : []), 'CHG0031877 · Change'];
+const sourcesFor = (edge: boolean) => ['Checkout errors · Monitoring', 'Incident search · 0 open', ...(edge ? ['TLS failures · Edge logs'] : []), 'CHG-877 · Change'];
 const countParts = (parts: Part[]) => parts.reduce<number>((n, p) => n + (typeof p === 'string' ? (p.match(/\S+\s*|\s+/g) ?? []).length : 1), 0);
 
 const PEOPLE = [
@@ -231,7 +231,7 @@ function Workspace() {
       { label: `Approved by ${by}`, state: 'done', at: now() },
       { label: 'Create incident', state: 'run' },
       { label: 'Page Payments SRE on-call', state: noPage ? 'skipped' : 'run' },
-      { label: 'Link CHG0031877', state: 'run' },
+      { label: 'Link CHG-877', state: 'run' },
     ];
     setPhase('executing'); setPeople(false);
     setExec([plan[0]!]);
@@ -239,12 +239,12 @@ function Workspace() {
     plan.slice(1).forEach((p, i) => {
       const idx = i + 1;
       at(t += 150, () => { if (runId.current === id) setExec((e) => [...e, p.state === 'skipped' ? { ...p, label: <>Page on-call <span className="ws-muted">· held by your instruction</span></> } : p]); });
-      if (p.state === 'run') at(t += 750, () => { if (runId.current === id) setExec((e) => e.map((x, j) => (j === idx ? { ...x, state: 'done', at: now(), label: idx === 1 ? <>Created <span className="ws-mono">INC0012345</span></> : x.label } : x))); });
+      if (p.state === 'run') at(t += 750, () => { if (runId.current === id) setExec((e) => e.map((x, j) => (j === idx ? { ...x, state: 'done', at: now(), label: idx === 1 ? <>Created <span className="ws-mono">INC-2041</span></> : x.label } : x))); });
     });
     at(t + 200, () => {
       if (runId.current !== id) return;
       setPhase('done'); setUndoLeft(UNDO_SECONDS);
-      addLog(noPage ? 'Created INC0012345. On-call not paged' : 'Created INC0012345 and paged on-call');
+      addLog(noPage ? 'Created INC-2041. On-call not paged' : 'Created INC-2041 and paged on-call');
     });
   };
   const approve = () => {
@@ -268,13 +268,13 @@ function Workspace() {
     const id = runId.current;
     setPhase('reverting'); setUndoLeft(0); addLog('You undid the run');
     const steps2: Exec[] = [
-      { label: <>Cancel <span className="ws-mono">INC0012345</span></>, state: 'run' },
-      { label: 'Unlink CHG0031877', state: 'run' },
+      { label: <>Cancel <span className="ws-mono">INC-2041</span></>, state: 'run' },
+      { label: 'Unlink CHG-877', state: 'run' },
       ...(noPage ? [] : [{ label: 'Send all-clear to on-call', state: 'run' as const }]),
     ];
     setExec(steps2);
     steps2.forEach((_, i) => at(500 + i * 500, () => { if (runId.current === id) setExec((e) => e.map((x, j) => (j === i ? { ...x, state: 'done', at: now() } : x))); }));
-    at(600 + steps2.length * 500, () => { if (runId.current !== id) return; setPhase('reverted'); addLog('Reverted. INC0012345 cancelled with a note'); });
+    at(600 + steps2.length * 500, () => { if (runId.current !== id) return; setPhase('reverted'); addLog('Reverted. INC-2041 cancelled with a note'); });
   };
   const newRun = () => {
     runId.current++;
@@ -306,7 +306,7 @@ function Workspace() {
   const failed = steps.find((s) => s.state === 'failed');
   const changes = [
     { op: '+', target: 'incident', field: 'New record', from: '', to: `${prio} · ${group ?? 'group needed'} · payments-gw-euw` },
-    { op: '~', target: 'CHG0031877', field: 'Related incidents', from: 'none', to: 'new incident' },
+    { op: '~', target: 'CHG-877', field: 'Related incidents', from: 'none', to: 'new incident' },
     noPage
       ? { op: '=', target: 'On-call · Payments SRE', field: 'Paging', from: 'not paged', to: 'held by your instruction' }
       : { op: '~', target: 'On-call · Payments SRE', field: 'Paging', from: 'not paged', to: 'paged' },
@@ -321,7 +321,7 @@ function Workspace() {
     : phase === 'waiting' ? { status: 'attention', label: `Waiting on ${approver?.name ?? ''}`, desc: `Waiting on ${approver?.name ?? ''}` }
     : phase === 'executing' ? { status: 'working', label: 'Running', desc: 'Creating the incident' }
     : phase === 'reverting' ? { status: 'working', label: 'Undoing', desc: 'Undoing changes' }
-    : phase === 'done' ? { status: 'success', label: 'Done', desc: 'Done · INC0012345' }
+    : phase === 'done' ? { status: 'success', label: 'Done', desc: 'Done · INC-2041' }
     : phase === 'answered' ? { status: 'success', label: 'Done', desc: 'Answered' }
     : phase === 'reverted' ? { label: 'Undone', desc: 'Undone · audit kept' }
     : { label: 'Discarded', desc: 'Discarded' };
@@ -382,7 +382,7 @@ function Workspace() {
       <header className="ws-top">
         <span className="ws-mobile-trigger"><SidebarTrigger /></span>
         <div className="ws-crumb"><span className="ws-muted">Payments</span><span className="ws-muted">/</span><b>{ask ? ask : 'New run'}</b></div>
-        <span className="ws-env">ServiceNow · production</span>
+        <span className="ws-env">Mitra · production</span>
         <span className="ws-grow" />
         <div className="ws-seg" role="group" aria-label="Mode">
           {(['dark', 'light'] as const).map((m) => (
@@ -399,7 +399,7 @@ function Workspace() {
               <section className="ws-hello">
                 <span className="ws-kicker"><AgentMark size="sm" /> Mitra · Payments workspace</span>
                 <h1>What needs attention?</h1>
-                <p>Describe a problem or a task. Mitra shows its plan as it works. You can steer it, skip steps, and nothing changes in ServiceNow until someone approves.</p>
+                <p>Describe a problem or a task. Mitra shows its plan as it works. You can steer it, skip steps, and nothing changes until someone approves.</p>
                 <div className="ws-starters">
                   {STARTERS.map((s) => (
                     <button key={s.title} type="button" className="ws-starter" onClick={() => submit(s.title)}>
@@ -564,18 +564,18 @@ function Workspace() {
                     {phase === 'done' && (
                       <div className="ws-result">
                         <span className="ws-tick">{Ico.check}</span>
-                        <span><b className="ws-mono" style={{ fontWeight: 600 }}>INC0012345</b> created · {prio} · {group}</span>
+                        <span><b className="ws-mono" style={{ fontWeight: 600 }}>INC-2041</b> created · {prio} · {group}</span>
                         <span className="ws-grow" />
                         {undoLeft > 0 ? (
                           <button type="button" className="ws-btn" data-v="ghost" data-size="sm" onClick={undo}>
                             <Icon i={Ico2.restore} s={12} />Undo <span className="ws-undo-time" style={{ ['--p' as string]: `${(undoLeft / UNDO_SECONDS) * 100}%` }}>{undoLeft}s</span>
                           </button>
                         ) : <span className="ws-muted" style={{ fontSize: 12 }}>Undo window closed</span>}
-                        <a className="ws-link" href="#inc" onClick={(e) => e.preventDefault()}>Open in ServiceNow</a>
+                        <a className="ws-link" href="#inc" onClick={(e) => e.preventDefault()}>Open the incident</a>
                       </div>
                     )}
                     {phase === 'reverted' && (
-                      <div className="ws-result"><span className="ws-tick">{Ico.check}</span><span>Back to how it was. <span className="ws-mono">INC0012345</span> is cancelled with a note, so the audit trail stays complete.</span></div>
+                      <div className="ws-result"><span className="ws-tick">{Ico.check}</span><span>Back to how it was. <span className="ws-mono">INC-2041</span> is cancelled with a note, so the audit trail stays complete.</span></div>
                     )}
                   </section>
                 )}
