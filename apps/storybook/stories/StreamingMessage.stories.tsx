@@ -69,7 +69,7 @@ export const Failed: StoryObj = {
 };
 export const Mark: StoryObj = {
   name: 'Agent mark',
-  parameters: { docs: { description: { story: 'Idle, working and error, in three sizes. The bars pulse only while the agent is working.' } } },
+  parameters: { docs: { description: { story: 'Facet: idle, working and error, in three sizes. The cut turns in quarter steps only while the agent is working.' } } },
   render: () => (
     <div style={{ display: 'grid', gap: 24 }}>
       {(['idle', 'working', 'error'] as const).map((st) => (

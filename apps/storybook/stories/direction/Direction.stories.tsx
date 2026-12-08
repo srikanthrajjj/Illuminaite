@@ -114,7 +114,7 @@ function OverviewPage() {
           <dt>Surfaces</dt><dd>Glass and glow removed. Flat tinted neutrals separated by 1px hairlines. Shadows only on things that float.</dd>
           <dt>Accent</dt><dd>One green, used on roughly 5% of the screen: primary action, focus, selection, AI and live status.</dd>
           <dt>Shape</dt><dd>Radius tightened from 12 to 6 on controls and 10 on cards. Pills only for counts.</dd>
-          <dt>AI</dt><dd>Orb replaced by a flat agent mark: three signal bars that pulse only while Mitra is working. Reasoning becomes a one-line summary.</dd>
+          <dt>AI</dt><dd>Orb replaced by Facet, a flat agent mark whose cut turns only while Mitra is working. Reasoning becomes a one-line summary.</dd>
           <dt>Type</dt><dd>Geist with Geist Mono for IDs and numbers. Tighter display sizes, a 15px body for reading, 13px for dense UI.</dd>
         </dl>
       </Section>
@@ -300,7 +300,7 @@ function MotionPage() {
       </Section>
       <Section title="Removed from the current build">
         <dl className="md-spec">
-          <dt>Spinning orb</dt><dd style={{ fontSize: 14 }}>Replaced by the agent mark. Its bars pulse only while work is in progress.</dd>
+          <dt>Spinning orb</dt><dd style={{ fontSize: 14 }}>Replaced by Facet. Its cut turns in quarter steps only while work is in progress.</dd>
           <dt>Glow and travelling light</dt><dd style={{ fontSize: 14 }}>Decorative. Progress is shown by the step that is running.</dd>
           <dt>Blur-in words</dt><dd style={{ fontSize: 14 }}>Softened to an opacity fade so streaming text stays crisp.</dd>
         </dl>

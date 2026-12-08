@@ -97,17 +97,26 @@ const Chevron = () => (<svg viewBox="0 0 16 16" aria-hidden><path d="m6 4 4 4-4 
 export type AgentMarkState = 'idle' | 'working' | 'error';
 
 /**
- * Mitra's agent mark: a flat accent tile with three signal bars.
- * Still when idle; the bars pulse in sequence only while the agent is working,
- * so motion always means "something is happening". No gradients or glow.
+ * Mitra's agent mark, "Facet": an accent tile with a cut diamond.
+ * Still when idle. While working, the cut turns in quarter steps, so motion
+ * always means "something is happening". Flat fills only, no gradient or glow.
+ * The cut is a true mask, so the mark sits correctly on any surface.
  */
 export function AgentMark({ state = 'idle', size = 'md', label }: { state?: AgentMarkState; size?: 'sm' | 'md' | 'lg'; label?: string }) {
+  const maskId = `ill-mark-${useId().replace(/:/g, '')}`;
   return (
-    <span className="ill-mark" data-state={state} data-size={size} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
-      <span className="ill-mark__bar" />
-      <span className="ill-mark__bar" />
-      <span className="ill-mark__bar" />
-    </span>
+    <svg
+      className="ill-mark" data-state={state} data-size={size} viewBox="0 0 32 32"
+      role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}
+    >
+      <mask id={maskId}>
+        <rect width="32" height="32" fill="white" />
+        <g className="ill-mark__cut">
+          <rect x="11" y="11" width="10" height="10" rx="2" transform="rotate(45 16 16)" fill="black" />
+        </g>
+      </mask>
+      <rect className="ill-mark__tile" x="2" y="2" width="28" height="28" rx="7" mask={`url(#${maskId})`} />
+    </svg>
   );
 }
 
