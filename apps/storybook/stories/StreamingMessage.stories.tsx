@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect } from 'react';
-import { AgentOrb, StreamingMessage } from '@illuminaite/ai';
+import { AgentMark, StreamingMessage } from '@illuminaite/ai';
 import { Button } from '@illuminaite/react';
 import { DEMO_ANSWER, DEMO_REASONING, DEMO_SOURCES, useAgentDemo } from './agentDemo';
 
@@ -25,7 +25,7 @@ const meta: Meta<PlaygroundArgs> = {
     docs: {
       description: {
         component:
-          'An AI answer as it streams. No bubble: the answer sits on the canvas next to a living agent orb. Reasoning previews live and then folds into "Thought for Ns". Tool steps show progress. Each new word resolves from blur. Sources and actions appear when it finishes. Screen readers hear the finished message once.',
+          'An AI answer as it streams. No bubble: the answer sits on the canvas next to the agent mark, which moves only while Mitra is working. Reasoning previews live and then folds into "Thought for Ns". Tool steps show progress. Each new word resolves from blur. Sources and actions appear when it finishes. Screen readers hear the finished message once.',
       },
     },
   },
@@ -67,11 +67,17 @@ export const Interrupted: StoryObj = { render: () => <StreamingMessage author="M
 export const Failed: StoryObj = {
   render: () => <StreamingMessage author="Mitra" text={DEMO_ANSWER.slice(0, 60)} status="error" error={new Error('The connection to the model was lost. Try again.')} onRetry={() => {}} />,
 };
-export const Orb: StoryObj = {
-  name: 'Agent orb',
+export const Mark: StoryObj = {
+  name: 'Agent mark',
+  parameters: { docs: { description: { story: 'Idle, working and error, in three sizes. The bars pulse only while the agent is working.' } } },
   render: () => (
-    <div style={{ display: 'flex', gap: 32, alignItems: 'center' }}>
-      <AgentOrb /> <AgentOrb active /> <AgentOrb size="sm" active />
+    <div style={{ display: 'grid', gap: 24 }}>
+      {(['idle', 'working', 'error'] as const).map((st) => (
+        <div key={st} style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
+          <span style={{ width: 72, fontSize: 13, color: 'var(--color-text-secondary)' }}>{st}</span>
+          <AgentMark state={st} size="sm" /> <AgentMark state={st} /> <AgentMark state={st} size="lg" />
+        </div>
+      ))}
     </div>
   ),
 };

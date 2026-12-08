@@ -94,19 +94,31 @@ const RetryIcon = () => (
 );
 const Chevron = () => (<svg viewBox="0 0 16 16" aria-hidden><path d="m6 4 4 4-4 4" /></svg>);
 
-/** Agent mark: a liquid orb that swirls and breathes while the agent works. */
-export function AgentOrb({ active, size = 'md' }: { active?: boolean; size?: 'sm' | 'md' }) {
+export type AgentMarkState = 'idle' | 'working' | 'error';
+
+/**
+ * Mitra's agent mark: a flat accent tile with three signal bars.
+ * Still when idle; the bars pulse in sequence only while the agent is working,
+ * so motion always means "something is happening". No gradients or glow.
+ */
+export function AgentMark({ state = 'idle', size = 'md', label }: { state?: AgentMarkState; size?: 'sm' | 'md' | 'lg'; label?: string }) {
   return (
-    <span className="ill-orb" data-active={active || undefined} data-size={size} aria-hidden>
-      <span className="ill-orb__aura" />
-      <span className="ill-orb__body" />
+    <span className="ill-mark" data-state={state} data-size={size} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+      <span className="ill-mark__bar" />
+      <span className="ill-mark__bar" />
+      <span className="ill-mark__bar" />
     </span>
   );
 }
 
+/** @deprecated Use AgentMark. Kept so existing imports keep working. */
+export function AgentOrb({ active, size = 'md' }: { active?: boolean; size?: 'sm' | 'md' }) {
+  return <AgentMark state={active ? 'working' : 'idle'} size={size} />;
+}
+
 /**
  * Renders an AI answer as it streams, in the style of current assistant apps:
- * no bubble, words that resolve from blur as they arrive, a live reasoning
+ * no bubble, an agent mark that moves only while working, words that fade in as they arrive, a live reasoning
  * preview, step rows for tool calls, sources and a hover toolbar.
  * Screen readers hear the finished message once (aria-busy while streaming).
  */
@@ -143,7 +155,7 @@ export function StreamingMessage({
   return (
     <article {...rest} className={['ill-stream', className].filter(Boolean).join(' ')} data-status={status}>
       <div className="ill-stream__rail">
-        <AgentOrb active={streaming} />
+        <AgentMark state={streaming ? 'working' : status === 'error' ? 'error' : 'idle'} />
       </div>
       <div className="ill-stream__main">
         {(author || showReasoningRow || (streaming && onStop)) && (

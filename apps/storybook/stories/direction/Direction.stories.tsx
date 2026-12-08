@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Fragment, createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import { ThemeProvider } from '@illuminaite/react';
+import { AgentMark } from '@illuminaite/ai';
 import { contrast, generateBrand } from '@illuminaite/tokens/engine';
 import './direction.css';
 
@@ -113,7 +114,7 @@ function OverviewPage() {
           <dt>Surfaces</dt><dd>Glass and glow removed. Flat tinted neutrals separated by 1px hairlines. Shadows only on things that float.</dd>
           <dt>Accent</dt><dd>One green, used on roughly 5% of the screen: primary action, focus, selection, AI and live status.</dd>
           <dt>Shape</dt><dd>Radius tightened from 12 to 6 on controls and 10 on cards. Pills only for counts.</dd>
-          <dt>AI</dt><dd>Spinning orb replaced by a small static mark that breathes only while working. Reasoning becomes a one-line summary.</dd>
+          <dt>AI</dt><dd>Orb replaced by a flat agent mark: three signal bars that pulse only while Mitra is working. Reasoning becomes a one-line summary.</dd>
           <dt>Type</dt><dd>Geist with Geist Mono for IDs and numbers. Tighter display sizes, a 15px body for reading, 13px for dense UI.</dd>
         </dl>
       </Section>
@@ -299,7 +300,7 @@ function MotionPage() {
       </Section>
       <Section title="Removed from the current build">
         <dl className="md-spec">
-          <dt>Spinning orb</dt><dd style={{ fontSize: 14 }}>Replaced by a static mark that breathes only while working.</dd>
+          <dt>Spinning orb</dt><dd style={{ fontSize: 14 }}>Replaced by the agent mark. Its bars pulse only while work is in progress.</dd>
           <dt>Glow and travelling light</dt><dd style={{ fontSize: 14 }}>Decorative. Progress is shown by the step that is running.</dd>
           <dt>Blur-in words</dt><dd style={{ fontSize: 14 }}>Softened to an opacity fade so streaming text stays crisp.</dd>
         </dl>
@@ -313,7 +314,7 @@ function AgentFlow() {
     <>
       <Section title="1 · Ask and prepare" note="The agent answers with what it found, the tool it used and its sources, then proposes an action instead of a paragraph.">
         <div className="md-ai">
-          <span className="md-mark" aria-hidden>{I.mark}</span>
+          <span style={{ paddingTop: 1 }}><AgentMark size="sm" /></span>
           <div className="md-ai-head"><b>Mitra</b><span className="md-muted">Checked 3 sources in 2.1s</span></div>
           <div className="md-ai-body">
             <div className="md-tool">

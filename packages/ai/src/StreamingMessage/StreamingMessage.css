@@ -4,9 +4,9 @@
  * reasoning previews live then folds away, and actions appear once it is done.
  */
 .ill-stream {
-  --_orb: var(--space-6);
+  --_mark: var(--space-6);
   display: grid;
-  grid-template-columns: var(--_orb) minmax(0, 1fr);
+  grid-template-columns: var(--_mark) minmax(0, 1fr);
   column-gap: var(--space-4);
   max-width: 72ch;
   color: var(--color-text-primary);
@@ -14,51 +14,45 @@
 .ill-stream__rail { padding-top: var(--space-1); }
 .ill-stream__main { display: grid; gap: var(--space-3); min-width: 0; }
 
-/* ---------- Agent orb ---------- */
-.ill-orb {
-  position: relative;
-  display: block;
-  width: var(--_orb, var(--space-6));
-  height: var(--_orb, var(--space-6));
-  isolation: isolate;
+/* ---------- Agent mark ---------- */
+.ill-mark {
+  --_m: var(--space-6);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--_m) * 0.1);
+  width: var(--_m);
+  height: var(--_m);
+  flex: none;
+  border-radius: calc(var(--_m) * 0.28);
+  background: var(--color-accent-default);
+  color: var(--color-text-on-accent);
+  transition: background var(--motion-base);
 }
-.ill-orb[data-size='sm'] { --_orb: var(--space-5); }
-.ill-orb__body, .ill-orb__aura { position: absolute; inset: 0; border-radius: 50%; }
-.ill-orb__body {
-  background:
-    radial-gradient(circle at 32% 28%, color-mix(in oklab, white 70%, transparent), transparent 42%),
-    conic-gradient(from var(--_spin, 0deg),
-      var(--ai-accent),
-      color-mix(in oklab, var(--ai-accent) 35%, var(--color-surface-canvas)),
-      color-mix(in oklab, var(--ai-accent) 70%, white),
-      var(--ai-accent));
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, white 25%, transparent);
+.ill-mark[data-size='sm'] { --_m: var(--space-5); }
+.ill-mark[data-size='lg'] { --_m: var(--space-8); }
+.ill-mark__bar {
+  width: calc(var(--_m) * 0.1);
+  height: calc(var(--_m) * 0.5);
+  border-radius: calc(var(--_m) * 0.05);
+  background: currentColor;
+  transform-origin: center;
   transition: transform var(--motion-slow) cubic-bezier(var(--ease-emphasized));
 }
-.ill-orb__aura {
-  z-index: -1;
-  background: var(--ai-accent);
-  filter: blur(var(--space-2));
-  opacity: 0.25;
-  transition: opacity var(--motion-slow);
+/* Idle shape: a short-tall-mid signal that reads as a mark, not a loader. */
+.ill-mark__bar:nth-child(1) { transform: scaleY(0.55); }
+.ill-mark__bar:nth-child(2) { transform: scaleY(1); }
+.ill-mark__bar:nth-child(3) { transform: scaleY(0.75); }
+.ill-mark[data-state='working'] .ill-mark__bar {
+  animation: ill-mark-pulse calc(var(--motion-slow) * 3) cubic-bezier(var(--ease-standard)) infinite;
 }
-.ill-orb[data-active] .ill-orb__body {
-  animation:
-    ill-orb-spin calc(var(--motion-slow) * 8) linear infinite,
-    ill-orb-breathe calc(var(--motion-slow) * 5) cubic-bezier(var(--ease-standard)) infinite alternate;
+.ill-mark[data-state='working'] .ill-mark__bar:nth-child(2) { animation-delay: calc(var(--motion-slow) * 0.5); }
+.ill-mark[data-state='working'] .ill-mark__bar:nth-child(3) { animation-delay: var(--motion-slow); }
+@keyframes ill-mark-pulse {
+  0%, 100% { transform: scaleY(0.4); }
+  50% { transform: scaleY(1); }
 }
-.ill-orb[data-active] .ill-orb__aura {
-  opacity: 0.6;
-  animation: ill-orb-aura calc(var(--motion-slow) * 5) cubic-bezier(var(--ease-standard)) infinite alternate;
-}
-@property --_spin { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-@keyframes ill-orb-spin { to { --_spin: 360deg; } }
-@keyframes ill-orb-breathe {
-  0% { transform: scale(0.9); border-radius: 50%; }
-  50% { border-radius: 46% 54% 52% 48% / 52% 46% 54% 48%; }
-  100% { transform: scale(1.04); border-radius: 50%; }
-}
-@keyframes ill-orb-aura { from { transform: scale(0.85); opacity: 0.35; } to { transform: scale(1.35); opacity: 0.7; } }
+.ill-mark[data-state='error'] { background: var(--color-surface-sunken); color: var(--color-danger-text); box-shadow: inset 0 0 0 1px var(--color-border-default); }
 
 /* ---------- Header ---------- */
 .ill-stream__header {
@@ -268,7 +262,7 @@ a.ill-stream__source:focus-visible { outline: var(--focus-width) solid var(--col
 @keyframes ill-rise { from { opacity: 0; transform: translateY(var(--space-1)); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .ill-orb__body, .ill-orb__aura, .ill-stream__thinking, .ill-stream__word,
+  .ill-mark__bar, .ill-stream__thinking, .ill-stream__word,
   .ill-stream__step-icon, .ill-stream__step-label { animation: none !important; }
   .ill-stream__thinking { color: var(--color-text-muted); }
 }
