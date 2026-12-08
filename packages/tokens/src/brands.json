@@ -1,5 +1,17 @@
 {
   "$description": "One seed colour per brand. The theme engine (src/engine.js) generates every accent and neutral step, both modes, from it. Change a seed here to re-theme a product.",
-  "mitra": { "seed": "#39FF88", "radius": 12, "font": "geist", "neutralTint": 0.5 },
-  "inline": { "seed": "#EC521F", "radius": 8, "font": "manrope", "neutralTint": 0.4 }
+  "mitra": {
+    "seed": "#C6F36B",
+    "radius": 10,
+    "font": "geist",
+    "neutralTint": 0.9,
+    "panelHueShift": 38,
+    "neutralHueShift": 22
+  },
+  "inline": {
+    "seed": "#EC521F",
+    "radius": 8,
+    "font": "manrope",
+    "neutralTint": 0.4
+  }
 }

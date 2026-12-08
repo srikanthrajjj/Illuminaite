@@ -80,6 +80,17 @@
   --_glow: color-mix(in oklch, var(--color-danger-default) 30%, transparent);
 }
 
+.ill-button[data-variant='highlight'] {
+  --_bg: var(--color-highlight-default);
+  --_bg-hover: color-mix(in oklch, var(--color-highlight-default) 88%, var(--color-highlight-text));
+  --_bg-pressed: color-mix(in oklch, var(--color-highlight-default) 80%, var(--color-highlight-text));
+  --_fg: var(--color-highlight-text);
+  --_glow: color-mix(in oklch, var(--color-highlight-default) 40%, transparent);
+  font-weight: var(--font-weight-semibold);
+}
+.ill-button[data-variant='highlight'] .ill-button__icon { transition: translate var(--motion-base) cubic-bezier(var(--ease-emphasized)); }
+.ill-button[data-variant='highlight'][data-hovered] .ill-button__icon:last-child { translate: calc(var(--space-1) / 2) 0; }
+
 .ill-button__icon { display: inline-flex; width: 1.1em; height: 1.1em; }
 .ill-button__icon svg { width: 100%; height: 100%; }
 .ill-button[data-pending] .ill-button__label,

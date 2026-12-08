@@ -12,8 +12,9 @@ import * as ComposerStories from '../stories/PromptComposer.stories';
 import * as DirectionStories from '../stories/direction/Direction.stories';
 import * as WorkspaceStories from '../stories/workspace/Workspace.stories';
 import * as SidebarStories from '../stories/Sidebar.stories';
+import * as HomeStories from '../stories/home/Home.stories';
 
-const all = { ...composeStories(ButtonStories), ...composeStories(StreamStories), ...composeStories(CopyStories), ...composeStories(ComposerStories), ...composeStories(DirectionStories), ...composeStories(WorkspaceStories), ...composeStories(SidebarStories) };
+const all = { ...composeStories(ButtonStories), ...composeStories(StreamStories), ...composeStories(CopyStories), ...composeStories(ComposerStories), ...composeStories(DirectionStories), ...composeStories(WorkspaceStories), ...composeStories(SidebarStories), ...composeStories(HomeStories) };
 const themes = (['mitra', 'inline'] as const).flatMap((brand) => (['light', 'dark'] as const).map((mode) => ({ brand, mode })));
 
 describe.each(themes)('$brand / $mode', ({ brand, mode }) => {

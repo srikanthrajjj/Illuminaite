@@ -57,12 +57,13 @@ async function writeBrandTokens() {
   await mkdir(src('brand'), { recursive: true });
   for (const name of BRANDS) {
     const cfg = brands[name];
-    const v = generateBrand({ seed: cfg.seed, radius: cfg.radius, neutralTint: cfg.neutralTint });
+    const v = generateBrand({ seed: cfg.seed, radius: cfg.radius, neutralTint: cfg.neutralTint, panelHueShift: cfg.panelHueShift, neutralHueShift: cfg.neutralHueShift });
     const pick = (prefix) => Object.fromEntries(Object.entries(v).filter(([k]) => k.startsWith(prefix)).map(([k, val]) => [k.slice(prefix.length), { $value: val }]));
     const tokens = {
       brand: {
         accent: { $type: 'color', ...pick('brand-accent-') },
         neutral: { $type: 'color', ...pick('brand-neutral-') },
+        panel: { $type: 'color', ...pick('brand-panel-') },
         'on-seed': { $type: 'color', $value: v['brand-on-seed'] },
         'on-accent-600': { $type: 'color', $value: v['brand-on-accent-600'] },
         font: { $type: 'fontFamily', sans: { $value: `{font.family.${cfg.font}}` }, mono: { $value: '{font.family.mono}' } },

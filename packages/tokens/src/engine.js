@@ -57,17 +57,20 @@ export function contrast(a, b) {
 }
 
 const STEPS = { 50: 0.97, 100: 0.935, 200: 0.89, 300: 0.84, 400: 0.76, 500: 0.66, 600: 0.5, 700: 0.43, 800: 0.36, 900: 0.29, 950: 0.21 };
-const NEUTRAL = { 0: 1, 25: 0.985, 50: 0.965, 100: 0.925, 200: 0.87, 300: 0.78, 400: 0.66, 500: 0.55, 600: 0.45, 700: 0.36, 800: 0.27, 850: 0.215, 900: 0.18, 925: 0.155, 950: 0.13, 1000: 0.1 };
+// Dark steps are lifted (canvas ~0.19 L) so dark mode reads as deep grey-green, not black.
+const NEUTRAL = { 0: 1, 25: 0.985, 50: 0.965, 100: 0.925, 200: 0.87, 300: 0.78, 400: 0.69, 500: 0.56, 600: 0.47, 700: 0.45, 800: 0.37, 850: 0.33, 900: 0.29, 925: 0.26, 950: 0.235, 1000: 0.205 };
+// Brand panel: a deep, low-chroma tone for sidebars and hero surfaces.
+const PANEL = { ink: 0.2, deep: 0.25, base: 0.31, raised: 0.37, line: 0.42, muted: 0.8, text: 0.97 };
 const INK = '#0a0b0d';
 const PAPER = '#ffffff';
 
 /**
  * Generates the brand layer from one seed colour.
- * @param {{ seed: string, radius?: number, font?: string, neutralTint?: number }} opts
+ * @param {{ seed: string, radius?: number, font?: string, neutralTint?: number, panelHueShift?: number, neutralHueShift?: number }} opts
  *   radius: base control radius in px (surfaces get radius * 1.5). neutralTint: 0..1, how much of the seed hue the greys carry.
  * @returns {Record<string,string>} CSS custom properties (names without the leading --)
  */
-export function generateBrand({ seed, radius = 12, font, neutralTint = 0.5 }) {
+export function generateBrand({ seed, radius = 12, font, neutralTint = 0.5, panelHueShift = 0, neutralHueShift = 0 }) {
   const [sL, sC, H] = rgbToOklch(hexToRgb(seed));
   const vars = {};
   for (const [k, L] of Object.entries(STEPS)) {
@@ -77,7 +80,12 @@ export function generateBrand({ seed, radius = 12, font, neutralTint = 0.5 }) {
   }
   vars['brand-accent-seed'] = rgbToHex(hexToRgb(seed));
   const nc = 0.012 * neutralTint;
-  for (const [k, L] of Object.entries(NEUTRAL)) vars[`brand-neutral-${k}`] = k === '0' ? PAPER : oklchToHex([L, nc, H]);
+  for (const [k, L] of Object.entries(NEUTRAL)) vars[`brand-neutral-${k}`] = k === '0' ? PAPER : oklchToHex([L, nc, H + neutralHueShift]);
+  const pH = H + panelHueShift;
+  for (const [k, L] of Object.entries(PANEL)) {
+    const c = k === 'text' ? 0.012 : k === 'muted' ? 0.03 : Math.min(0.042, sC * 0.3);
+    vars[`brand-panel-${k}`] = oklchToHex([L, c, pH]);
+  }
 
   // Readable text on the accent, chosen per mode by measured contrast.
   vars['brand-on-seed'] = contrast(seed, INK) >= contrast(seed, PAPER) ? INK : PAPER;

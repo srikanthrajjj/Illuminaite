@@ -477,3 +477,42 @@ button.ill-sb-section-title:focus-visible { outline: var(--focus-width) solid va
   .ill-sb, .ill-sb * { animation-duration: var(--duration-instant) !important; animation-iteration-count: 1 !important; }
   .ill-sb-status[data-status='working'] { border-inline-end-color: var(--color-accent-default); }
 }
+
+/* ---------------- brand appearance: deep panel colour, highlight accents */
+.ill-sb[data-appearance='brand'] { color: var(--color-panel-text); }
+.ill-sb[data-appearance='brand'] .ill-sb-panel { background: var(--color-panel-base); box-shadow: none; }
+.ill-sb[data-appearance='brand'][data-state='peek'] .ill-sb-panel { box-shadow: var(--effect-shadow-raised); }
+.ill-sb[data-appearance='brand'] .ill-sb-footer { box-shadow: inset 0 1px 0 var(--color-panel-border); }
+.ill-sb[data-appearance='brand'] .ill-sb-item,
+.ill-sb[data-appearance='brand'] .ill-sb-icon,
+.ill-sb[data-appearance='brand'] .ill-sb-trigger,
+.ill-sb[data-appearance='brand'] .ill-sb-chev { color: var(--color-panel-muted); }
+.ill-sb[data-appearance='brand'] .ill-sb-item:hover,
+.ill-sb[data-appearance='brand'] .ill-sb-item:hover .ill-sb-icon,
+.ill-sb[data-appearance='brand'] .ill-sb-li[data-active] > .ill-sb-row > .ill-sb-item,
+.ill-sb[data-appearance='brand'] .ill-sb-li[data-active] > .ill-sb-row .ill-sb-icon,
+.ill-sb[data-appearance='brand'] .ill-sb-trigger:hover { color: var(--color-panel-text); }
+.ill-sb[data-appearance='brand'] .ill-sb-desc,
+.ill-sb[data-appearance='brand'] .ill-sb-section-title,
+.ill-sb[data-appearance='brand'] .ill-sb-empty { color: color-mix(in oklch, var(--color-panel-muted) 80%, transparent); }
+.ill-sb[data-appearance='brand'] .ill-sb-section-title { letter-spacing: 0.08em; text-transform: uppercase; font-size: calc(var(--font-size-xs) - 1px); font-weight: var(--font-weight-semibold); }
+.ill-sb[data-appearance='brand'] .ill-sb-hover,
+.ill-sb[data-appearance='brand'] .ill-sb-trigger:hover { background: color-mix(in oklch, var(--color-panel-text) 7%, transparent); }
+.ill-sb[data-appearance='brand'] .ill-sb-active { background: var(--color-panel-raised); box-shadow: none; }
+.ill-sb[data-appearance='brand'] .ill-sb-active::before { background: var(--color-highlight-default); box-shadow: 0 0 var(--space-2) color-mix(in oklch, var(--color-highlight-default) 40%, transparent); }
+.ill-sb[data-appearance='brand'] .ill-sb-badge { background: color-mix(in oklch, var(--color-panel-text) 10%, transparent); color: var(--color-panel-text); }
+.ill-sb[data-appearance='brand'] .ill-sb-badge-mini { background: var(--color-highlight-default); color: var(--color-highlight-text); box-shadow: 0 0 0 2px var(--color-panel-base); }
+.ill-sb[data-appearance='brand'] .ill-sb-status { box-shadow: 0 0 0 2px var(--color-panel-base); }
+.ill-sb[data-appearance='brand'] .ill-sb-status[data-status='success'] { background: var(--color-highlight-default); }
+.ill-sb[data-appearance='brand'] .ill-sb-status[data-status='working'] { border-color: var(--color-highlight-default); border-inline-end-color: transparent; }
+.ill-sb[data-appearance='brand'] .ill-sb-search { background: color-mix(in oklch, var(--color-panel-text) 6%, transparent); box-shadow: inset 0 0 0 1px var(--color-panel-border); }
+.ill-sb[data-appearance='brand'] .ill-sb-search input { color: var(--color-panel-text); }
+.ill-sb[data-appearance='brand'] .ill-sb-search input::placeholder,
+.ill-sb[data-appearance='brand'] .ill-sb-search svg { color: var(--color-panel-muted); }
+.ill-sb[data-appearance='brand'] .ill-sb-label mark { background: color-mix(in oklch, var(--color-highlight-default) 30%, transparent); color: var(--color-panel-text); }
+.ill-sb[data-appearance='brand'] .ill-sb-nested::before,
+.ill-sb[data-appearance='brand'] .ill-sb-section-head::after { background: var(--color-panel-border); }
+.ill-sb[data-appearance='brand'] .ill-sb-handle::after { background: var(--color-highlight-default); }
+.ill-sb[data-appearance='brand'] .ill-sb-item:focus-visible,
+.ill-sb[data-appearance='brand'] .ill-sb-trigger:focus-visible { outline-color: var(--color-highlight-default); }
+.ill-sb[data-appearance='brand'] .ill-sb-content { scrollbar-color: var(--color-panel-border) transparent; }

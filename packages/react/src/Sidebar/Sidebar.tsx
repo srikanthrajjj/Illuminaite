@@ -171,6 +171,8 @@ export interface SidebarProps extends Omit<HTMLAttributes<HTMLElement>, 'childre
   peekDelay?: number;
   /** Filters items by label. Pair with <SidebarSearch>. */
   query?: string;
+  /** `brand` paints the sidebar in the deep brand panel colour. */
+  appearance?: 'default' | 'brand';
   children?: ReactNode;
 }
 
@@ -188,7 +190,7 @@ export function Sidebar(props: SidebarProps) {
   );
 }
 
-function SidebarView({ label = 'Main', resizable = true, peekOnHover = true, peekDelay = 280, query = '', className, style, children, ...rest }: SidebarProps) {
+function SidebarView({ label = 'Main', resizable = true, peekOnHover = true, peekDelay = 280, query = '', appearance = 'default', className, style, children, ...rest }: SidebarProps) {
   const s = useSidebar();
   const [peeking, setPeeking] = useState(false);
   const [resizing, setResizing] = useState(false);
@@ -303,6 +305,7 @@ function SidebarView({ label = 'Main', resizable = true, peekOnHover = true, pee
         ref={root}
         className={['ill-sb', className].filter(Boolean).join(' ')}
         data-state={state}
+        data-appearance={appearance}
         data-mobile={s.isMobile || undefined}
         data-resizing={resizing || undefined}
         data-snap={snap || undefined}

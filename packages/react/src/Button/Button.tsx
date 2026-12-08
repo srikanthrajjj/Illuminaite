@@ -1,7 +1,7 @@
 import { forwardRef, type ReactNode } from 'react';
 import { Button as AriaButton, type ButtonProps as AriaButtonProps } from 'react-aria-components';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'highlight';
 export type ButtonSize = 'md' | 'sm';
 
 export interface ButtonProps extends Omit<AriaButtonProps, 'children' | 'className'> {

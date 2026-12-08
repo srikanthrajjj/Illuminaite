@@ -63,7 +63,7 @@
         "$value": "{brand.accent.950}"
       },
       "text": {
-        "$value": "{brand.accent.seed}"
+        "$value": "{brand.accent.200}"
       }
     },
     "focus": {
@@ -102,6 +102,37 @@
       },
       "text": {
         "$value": "{color.amber.300}"
+      }
+    },
+    "panel": {
+      "base": {
+        "$value": "{brand.panel.ink}"
+      },
+      "raised": {
+        "$value": "{brand.panel.deep}"
+      },
+      "sunken": {
+        "$value": "{brand.panel.ink}"
+      },
+      "border": {
+        "$value": "{brand.panel.base}"
+      },
+      "text": {
+        "$value": "{brand.panel.text}"
+      },
+      "muted": {
+        "$value": "{brand.panel.muted}"
+      }
+    },
+    "highlight": {
+      "default": {
+        "$value": "{brand.accent.seed}"
+      },
+      "text": {
+        "$value": "{brand.on-seed}"
+      },
+      "subtle": {
+        "$value": "{brand.panel.deep}"
       }
     }
   },

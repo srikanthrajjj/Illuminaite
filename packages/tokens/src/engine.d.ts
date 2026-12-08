@@ -1,4 +1,4 @@
-export interface BrandOptions { seed: string; radius?: number; font?: string; neutralTint?: number }
+export interface BrandOptions { seed: string; radius?: number; font?: string; neutralTint?: number; panelHueShift?: number; neutralHueShift?: number }
 export declare function generateBrand(opts: BrandOptions): Record<string, string>;
 export declare function brandStyle(opts: BrandOptions): Record<`--${string}`, string>;
 export declare function contrast(a: string, b: string): number;

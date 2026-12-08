@@ -59,36 +59,60 @@
         "$value": "#bab6b5"
       },
       "400": {
-        "$value": "#959190"
+        "$value": "#9e9a99"
       },
       "500": {
-        "$value": "#74716f"
+        "$value": "#777372"
       },
       "600": {
-        "$value": "#585453"
+        "$value": "#5d5a59"
       },
       "700": {
-        "$value": "#3f3c3b"
+        "$value": "#585453"
       },
       "800": {
-        "$value": "#292625"
+        "$value": "#423f3e"
       },
       "850": {
-        "$value": "#1c1918"
+        "$value": "#383534"
       },
       "900": {
-        "$value": "#141110"
+        "$value": "#2e2b2a"
       },
       "925": {
-        "$value": "#0e0c0b"
+        "$value": "#262322"
       },
       "950": {
-        "$value": "#090706"
+        "$value": "#201d1c"
       },
       "1000": {
-        "$value": "#040303"
+        "$value": "#191616"
       },
       "$type": "color"
+    },
+    "panel": {
+      "$type": "color",
+      "ink": {
+        "$value": "#260e08"
+      },
+      "deep": {
+        "$value": "#331a13"
+      },
+      "base": {
+        "$value": "#432921"
+      },
+      "raised": {
+        "$value": "#533830"
+      },
+      "line": {
+        "$value": "#62453d"
+      },
+      "muted": {
+        "$value": "#d0b8b0"
+      },
+      "text": {
+        "$value": "#fdf3ef"
+      }
     },
     "on-seed": {
       "$type": "color",

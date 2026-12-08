@@ -329,7 +329,7 @@ function Workspace() {
 
   return (
     <SidebarProvider storageKey="mitra-workspace-sidebar">
-    <ThemeProvider mode={mode} seed="#39FF88" radius={6} className="ws">
+    <ThemeProvider mode={mode} className="ws">
       {/* Rail */}
       <Sidebar label="Mitra" query={filter}>
         <SidebarHeader>
