@@ -6,7 +6,7 @@ const meta: Meta = { title: 'Foundations/Tokens', parameters: { layout: 'padded'
 export default meta;
 
 const groups: Record<string, string[]> = {
-  Surface: ['surface-canvas', 'surface-base', 'surface-raised', 'surface-sunken', 'surface-inverse'],
+  Surface: ['surface-canvas', 'surface-base', 'surface-raised', 'surface-overlay', 'surface-sunken', 'surface-inverse'],
   Text: ['text-primary', 'text-secondary', 'text-muted'],
   Accent: ['accent-default', 'accent-hover', 'accent-pressed', 'accent-subtle', 'accent-text'],
   Status: ['success-default', 'warning-default', 'danger-default'],
@@ -40,7 +40,7 @@ export const Colour: StoryObj = {
 export const Type: StoryObj = {
   render: () => (
     <div style={{ display: 'grid', gap: 12 }}>
-      {['2xl', 'xl', 'lg', 'md', 'sm', 'xs'].map((s) => (
+      {['3xl', '2xl', 'xl', 'lg', 'md', 'sm', 'xs'].map((s) => (
         <div key={s} style={{ display: 'flex', gap: 24, alignItems: 'baseline' }}>
           <code style={{ width: 120, fontSize: 12, color: 'var(--color-text-muted)' }}>font-size-{s}</code>
           <span style={{ fontSize: `var(--font-size-${s})` }}>Three incidents need review today</span>

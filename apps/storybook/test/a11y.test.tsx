@@ -8,8 +8,9 @@ import { ThemeProvider } from '@illuminaite/react';
 import * as ButtonStories from '../stories/Button.stories';
 import * as StreamStories from '../stories/StreamingMessage.stories';
 import * as CopyStories from '../stories/CopySuggestion.stories';
+import * as ComposerStories from '../stories/PromptComposer.stories';
 
-const all = { ...composeStories(ButtonStories), ...composeStories(StreamStories), ...composeStories(CopyStories) };
+const all = { ...composeStories(ButtonStories), ...composeStories(StreamStories), ...composeStories(CopyStories), ...composeStories(ComposerStories) };
 const themes = (['mitra', 'inline'] as const).flatMap((brand) => (['light', 'dark'] as const).map((mode) => ({ brand, mode })));
 
 describe.each(themes)('$brand / $mode', ({ brand, mode }) => {

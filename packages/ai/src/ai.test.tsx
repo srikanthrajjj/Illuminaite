@@ -71,3 +71,28 @@ describe('wordDiff', () => {
     expect(wordDiff('Save the file', 'Save this file').map((p) => p.type)).toEqual(['same', 'removed', 'added', 'same']);
   });
 });
+
+import { PromptComposer } from './index.js';
+describe('PromptComposer', () => {
+  it('sends on Enter, keeps Shift+Enter as a new line, and clears', async () => {
+    const onSubmit = vi.fn();
+    render(<PromptComposer onSubmit={onSubmit} />);
+    const box = screen.getByRole('textbox', { name: 'Message' });
+    expect(screen.getByRole('button', { name: 'Send' }).hasAttribute('disabled')).toBe(true);
+    await userEvent.type(box, 'Summarise{Shift>}{Enter}{/Shift}today');
+    await userEvent.keyboard('{Enter}');
+    expect(onSubmit).toHaveBeenCalledWith('Summarise\ntoday');
+    expect((box as HTMLTextAreaElement).value).toBe('');
+  });
+  it('shows stop while streaming', async () => {
+    const onStop = vi.fn();
+    render(<PromptComposer onSubmit={() => {}} isStreaming onStop={onStop} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    expect(onStop).toHaveBeenCalled();
+  });
+  it('fills the box from a starter', async () => {
+    render(<PromptComposer onSubmit={() => {}} starters={['Summarise open incidents']} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Summarise open incidents' }));
+    expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('Summarise open incidents');
+  });
+});

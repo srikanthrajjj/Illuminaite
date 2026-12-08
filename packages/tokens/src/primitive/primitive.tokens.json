@@ -1,114 +1,6 @@
 {
   "color": {
     "$type": "color",
-    "neutral": {
-      "0": {
-        "$value": "#ffffff"
-      },
-      "25": {
-        "$value": "#fafaf9"
-      },
-      "50": {
-        "$value": "#f4f4f2"
-      },
-      "100": {
-        "$value": "#e9e9e5"
-      },
-      "200": {
-        "$value": "#d6d6d0"
-      },
-      "300": {
-        "$value": "#b8b8b0"
-      },
-      "400": {
-        "$value": "#8f8f87"
-      },
-      "500": {
-        "$value": "#6b6b64"
-      },
-      "600": {
-        "$value": "#51514b"
-      },
-      "700": {
-        "$value": "#3b3b37"
-      },
-      "800": {
-        "$value": "#262624"
-      },
-      "850": {
-        "$value": "#1c1c1a"
-      },
-      "900": {
-        "$value": "#141413"
-      },
-      "950": {
-        "$value": "#0c0c0b"
-      }
-    },
-    "cobalt": {
-      "50": {
-        "$value": "#eef2ff"
-      },
-      "100": {
-        "$value": "#dfe6ff"
-      },
-      "200": {
-        "$value": "#c0ccff"
-      },
-      "300": {
-        "$value": "#94a6ff"
-      },
-      "400": {
-        "$value": "#6478ff"
-      },
-      "500": {
-        "$value": "#3f50f5"
-      },
-      "600": {
-        "$value": "#2f3bd6"
-      },
-      "700": {
-        "$value": "#272fab"
-      },
-      "800": {
-        "$value": "#232a85"
-      },
-      "900": {
-        "$value": "#1d2363"
-      }
-    },
-    "ember": {
-      "50": {
-        "$value": "#fff4ee"
-      },
-      "100": {
-        "$value": "#ffe5d6"
-      },
-      "200": {
-        "$value": "#ffc6a8"
-      },
-      "300": {
-        "$value": "#ff9c70"
-      },
-      "400": {
-        "$value": "#fb7140"
-      },
-      "500": {
-        "$value": "#ec521f"
-      },
-      "600": {
-        "$value": "#cf3c12"
-      },
-      "700": {
-        "$value": "#a82e11"
-      },
-      "800": {
-        "$value": "#852814"
-      },
-      "900": {
-        "$value": "#6a2313"
-      }
-    },
     "jade": {
       "50": {
         "$value": "#ecfdf5"
@@ -246,16 +138,19 @@
         "$value": "13px"
       },
       "md": {
-        "$value": "14px"
+        "$value": "15px"
       },
       "lg": {
-        "$value": "16px"
+        "$value": "17px"
       },
       "xl": {
-        "$value": "20px"
+        "$value": "22px"
       },
       "2xl": {
-        "$value": "28px"
+        "$value": "32px"
+      },
+      "3xl": {
+        "$value": "44px"
       }
     },
     "weight": {
@@ -297,6 +192,18 @@
           "ui-monospace",
           "monospace"
         ]
+      }
+    },
+    "tracking": {
+      "$type": "dimension",
+      "tight": {
+        "$value": "-0.02em"
+      },
+      "snug": {
+        "$value": "-0.01em"
+      },
+      "normal": {
+        "$value": "0em"
       }
     }
   },

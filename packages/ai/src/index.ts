@@ -3,3 +3,4 @@ export { useTextStream, type StreamStatus, type TextSource } from './stream/useT
 export { replayStream, chunkText, type ReplayOptions } from './stream/replay.js';
 export { CopySuggestion, type CopySuggestionProps } from './CopySuggestion/CopySuggestion.js';
 export { wordDiff, type DiffPart } from './diff/wordDiff.js';
+export { PromptComposer, type PromptComposerProps } from './PromptComposer/PromptComposer.js';

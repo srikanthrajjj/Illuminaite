@@ -3,7 +3,10 @@
   background: var(--color-surface-canvas);
   font-family: var(--brand-font-sans);
   font-size: var(--density-font-size);
+  letter-spacing: var(--font-tracking-snug);
+  font-feature-settings: 'ss01', 'cv11';
   -webkit-font-smoothing: antialiased;
   color-scheme: light;
 }
 .ill-theme[data-mode='dark'] { color-scheme: dark; }
+.ill-theme ::selection { background: var(--effect-glow-strong); }

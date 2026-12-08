@@ -19,7 +19,7 @@ Node 22+ and pnpm 10+.
 | --- | --- |
 | `@illuminaite/tokens` | DTCG token source (`src/*.tokens.json`) compiled to runtime-themeable CSS variables and a typed TS map |
 | `@illuminaite/react` | Core components on React Aria: `ThemeProvider`, `Button` |
-| `@illuminaite/ai` | AI-native components: `StreamingMessage`, `useTextStream`, `replayStream`, `CopySuggestion` |
+| `@illuminaite/ai` | AI-native components: `PromptComposer`, `StreamingMessage`, `useTextStream`, `replayStream`, `CopySuggestion` |
 | `@illuminaite/voice` | Brand voice files, `lintCopy`, suggester adapters; `@illuminaite/voice/claude` for the server |
 | `apps/storybook` | The workspace: docs, playgrounds, a11y and contrast tests |
 
@@ -47,6 +47,18 @@ const suggest = createClaudeSuggester({ voice: voices.mitra }); // reads ANTHROP
 import { createHttpSuggester } from '@illuminaite/voice';
 <CopySuggestion suggester={createHttpSuggester('/api/copy')} ... />
 ```
+
+## Change the whole theme from one colour
+
+Each brand is one line in `packages/tokens/src/brands.json` (`seed`, `radius`, `font`). The theme engine (`@illuminaite/tokens/engine`) generates the full accent and neutral scales in OKLCH, for light and dark, and picks readable text colours by measured contrast. Mitra is neon green `#39FF88`, dark-first.
+
+At runtime, pass a seed to re-theme a subtree instantly:
+
+```tsx
+<ThemeProvider seed="#39FF88" radius={12} mode="dark">…</ThemeProvider>
+```
+
+Try it in Storybook under **Theme Studio**.
 
 ## How theming works
 

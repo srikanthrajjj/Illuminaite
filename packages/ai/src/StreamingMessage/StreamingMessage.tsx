@@ -34,15 +34,20 @@ export function StreamingMessage({
   const waitingForFirstToken = streaming && text.length === 0;
   return (
     <div {...rest} className={['ill-stream', className].filter(Boolean).join(' ')} data-status={status}>
+      <span className="ill-stream__progress" aria-hidden />
       {(author || (streaming && onStop)) && (
         <div className="ill-stream__header">
+          <span className="ill-stream__agent" aria-hidden data-active={streaming || undefined}>
+            <span className="ill-stream__agent-core">{typeof author === 'string' ? author.charAt(0) : ''}</span>
+          </span>
           {author && <span className="ill-stream__author">{author}</span>}
+          <span className="ill-stream__spacer" />
           {streaming && onStop && <Button size="sm" variant="ghost" onPress={onStop}>{stopLabel}</Button>}
         </div>
       )}
       <div className="ill-stream__body" aria-live="polite" aria-busy={streaming}>
         {waitingForFirstToken ? (
-          <span className="ill-stream__thinking">{thinkingLabel}<span className="ill-stream__ellipsis" aria-hidden /></span>
+          <span className="ill-stream__thinking">{thinkingLabel}</span>
         ) : (
           <p className="ill-stream__text">
             {text}

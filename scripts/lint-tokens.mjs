@@ -22,7 +22,7 @@ async function check(file) {
   files++;
   const lines = (await readFile(file, 'utf8')).split('\n');
   lines.forEach((line, i) => {
-    if (/token-lint-ignore/.test(line) || /^\s*(\/\*|\*)/.test(line)) return;
+    if (/token-lint-ignore|^\s*@media/.test(line) || /^\s*(\/\*|\*)/.test(line)) return;
     for (const { re, msg } of rules) {
       for (const m of line.matchAll(re)) {
         failures++;

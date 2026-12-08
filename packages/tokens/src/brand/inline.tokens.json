@@ -1,37 +1,102 @@
 {
   "brand": {
     "accent": {
-      "$type": "color",
       "50": {
-        "$value": "{color.ember.50}"
+        "$value": "#fff2ee"
       },
       "100": {
-        "$value": "{color.ember.100}"
+        "$value": "#fee3db"
       },
       "200": {
-        "$value": "{color.ember.200}"
+        "$value": "#fecec0"
       },
       "300": {
-        "$value": "{color.ember.300}"
+        "$value": "#fdb7a3"
       },
       "400": {
-        "$value": "{color.ember.400}"
+        "$value": "#fc8f70"
       },
       "500": {
-        "$value": "{color.ember.500}"
+        "$value": "#f15928"
       },
       "600": {
-        "$value": "{color.ember.600}"
+        "$value": "#aa360e"
       },
       "700": {
-        "$value": "{color.ember.700}"
+        "$value": "#8c2803"
       },
       "800": {
-        "$value": "{color.ember.800}"
+        "$value": "#6d1e03"
       },
       "900": {
-        "$value": "{color.ember.900}"
+        "$value": "#511200"
+      },
+      "950": {
+        "$value": "#310801"
+      },
+      "$type": "color",
+      "seed": {
+        "$value": "#ec521f"
       }
+    },
+    "neutral": {
+      "0": {
+        "$value": "#ffffff"
+      },
+      "25": {
+        "$value": "#fdf9f8"
+      },
+      "50": {
+        "$value": "#f7f2f1"
+      },
+      "100": {
+        "$value": "#e9e5e4"
+      },
+      "200": {
+        "$value": "#d7d3d2"
+      },
+      "300": {
+        "$value": "#bab6b5"
+      },
+      "400": {
+        "$value": "#959190"
+      },
+      "500": {
+        "$value": "#74716f"
+      },
+      "600": {
+        "$value": "#585453"
+      },
+      "700": {
+        "$value": "#3f3c3b"
+      },
+      "800": {
+        "$value": "#292625"
+      },
+      "850": {
+        "$value": "#1c1918"
+      },
+      "900": {
+        "$value": "#141110"
+      },
+      "925": {
+        "$value": "#0e0c0b"
+      },
+      "950": {
+        "$value": "#090706"
+      },
+      "1000": {
+        "$value": "#040303"
+      },
+      "$type": "color"
+    },
+    "on-seed": {
+      "$type": "color",
+      "$value": "#0a0b0d"
+    },
+    "on-accent-600": {
+      "$type": "color",
+      "$value": "#ffffff"
     },
     "font": {
       "$type": "fontFamily",
@@ -45,13 +110,13 @@
     "radius": {
       "$type": "dimension",
       "control": {
-        "$value": "{radius.sm}"
+        "$value": "8px"
       },
       "surface": {
-        "$value": "{radius.md}"
+        "$value": "12px"
       },
       "pill": {
-        "$value": "{radius.pill}"
+        "$value": "999px"
       }
     }
   }

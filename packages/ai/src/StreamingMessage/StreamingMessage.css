@@ -1,46 +1,134 @@
+/* AI surface: glass card with a gradient hairline that brightens while the model works. */
 .ill-stream {
+  --_edge: var(--effect-glass-border);
+  position: relative;
   display: grid;
   gap: var(--space-3);
-  padding: var(--component-stream-padding);
-  background: var(--component-stream-bg);
-  border: 1px solid var(--component-stream-border);
-  border-radius: var(--component-stream-radius);
+  padding: var(--space-5);
+  max-width: 72ch;
   color: var(--color-text-primary);
-  max-width: 68ch;
+  background: var(--effect-glass);
+  backdrop-filter: blur(var(--effect-blur));
+  border-radius: var(--component-stream-radius);
+  box-shadow: var(--effect-shadow-raised);
+  overflow: hidden;
 }
-.ill-stream__header { display: flex; align-items: center; justify-content: space-between; min-height: var(--space-6); }
-.ill-stream__author { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); }
-.ill-stream__body { min-height: 1.6em; }
-.ill-stream__text { margin: 0; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ill-stream::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(140deg, var(--_edge), transparent 40%, transparent 60%, var(--_edge));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); /* token-lint-ignore: mask uses alpha only */
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  transition: background var(--motion-slow);
+}
+.ill-stream[data-status='streaming'] { --_edge: var(--effect-glow-strong); }
+
+/* A thin light that travels along the top edge while streaming. */
+.ill-stream__progress {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, var(--ai-accent), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  transition: opacity var(--motion-base);
+}
+.ill-stream[data-status='streaming'] .ill-stream__progress {
+  opacity: 1;
+  animation: ill-travel calc(var(--motion-slow) * 5) cubic-bezier(var(--ease-standard)) infinite;
+}
+@keyframes ill-travel { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+
+.ill-stream__header { display: flex; align-items: center; gap: var(--space-3); min-height: var(--space-8); }
+.ill-stream__spacer { flex: 1; }
+.ill-stream__author { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); letter-spacing: var(--font-tracking-snug); }
+
+/* Agent mark: a conic ring that turns while the agent is working. */
+.ill-stream__agent {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--brand-radius-control);
+  background: conic-gradient(from var(--_angle, 0deg), var(--ai-accent), transparent 35%, transparent 65%, var(--ai-accent));
+}
+.ill-stream__agent[data-active] { animation: ill-turn calc(var(--motion-slow) * 6) linear infinite; }
+@property --_angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes ill-turn { to { --_angle: 360deg; } }
+.ill-stream__agent-core {
+  display: grid;
+  place-items: center;
+  width: calc(100% - var(--focus-width) * 2);
+  height: calc(100% - var(--focus-width) * 2);
+  border-radius: calc(var(--brand-radius-control) - var(--focus-width));
+  background: var(--color-surface-raised);
+  color: var(--ai-accent);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.ill-stream__body { min-height: 1.7em; }
+.ill-stream__text {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  line-height: 1.7;
+  letter-spacing: var(--font-tracking-snug);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
 .ill-stream__caret {
   display: inline-block;
-  width: 2px;
-  height: 1.1em;
-  margin-inline-start: 2px;
-  vertical-align: -0.15em;
+  width: var(--focus-width);
+  height: 1.15em;
+  margin-inline-start: var(--focus-width);
+  vertical-align: -0.18em;
+  border-radius: var(--focus-width);
   background: var(--component-stream-caret-color);
+  box-shadow: 0 0 var(--space-2) var(--effect-glow-strong);
   animation: ill-caret var(--component-stream-caret-blink) steps(1) infinite;
 }
 @keyframes ill-caret { 50% { opacity: 0; } }
-.ill-stream__thinking { color: var(--color-text-muted); font-size: var(--font-size-sm); }
-.ill-stream__ellipsis::after {
-  content: '';
-  display: inline-block;
-  width: 1.2em;
-  text-align: start;
-  animation: ill-ellipsis calc(var(--motion-slow) * 4) steps(4) infinite;
+
+/* Shimmering label while waiting for the first token. */
+.ill-stream__thinking {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  color: transparent;
+  background: linear-gradient(90deg, var(--color-text-muted) 0%, var(--color-text-muted) 35%, var(--color-text-primary) 50%, var(--color-text-muted) 65%, var(--color-text-muted) 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: ill-shimmer calc(var(--motion-slow) * 6) linear infinite;
 }
-@keyframes ill-ellipsis { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+@keyframes ill-shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+
 .ill-stream__note { margin: 0; font-size: var(--font-size-xs); color: var(--color-text-muted); }
 .ill-stream__error {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
   border-radius: var(--brand-radius-control);
   background: var(--color-danger-subtle);
   color: var(--color-danger-text);
   font-size: var(--font-size-sm);
 }
-.ill-stream__footer { border-top: 1px solid var(--color-border-subtle); padding-top: var(--space-3); }
+.ill-stream__footer {
+  border-top: 1px solid var(--color-border-subtle);
+  padding-top: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ill-stream__agent[data-active], .ill-stream__progress, .ill-stream__thinking { animation: none !important; }
+  .ill-stream__thinking { color: var(--color-text-muted); }
+}

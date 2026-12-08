@@ -3,69 +3,72 @@
     "$type": "color",
     "surface": {
       "canvas": {
-        "$value": "{color.neutral.950}"
+        "$value": "{brand.neutral.950}"
       },
       "base": {
-        "$value": "{color.neutral.900}"
+        "$value": "{brand.neutral.925}"
       },
       "raised": {
-        "$value": "{color.neutral.850}"
+        "$value": "{brand.neutral.900}"
+      },
+      "overlay": {
+        "$value": "{brand.neutral.850}"
       },
       "sunken": {
-        "$value": "{color.neutral.950}"
+        "$value": "{brand.neutral.1000}"
       },
       "inverse": {
-        "$value": "{color.neutral.50}"
+        "$value": "{brand.neutral.50}"
       }
     },
     "text": {
       "primary": {
-        "$value": "{color.neutral.50}"
+        "$value": "{brand.neutral.50}"
       },
       "secondary": {
-        "$value": "{color.neutral.300}"
+        "$value": "{brand.neutral.300}"
       },
       "muted": {
-        "$value": "{color.neutral.400}"
+        "$value": "{brand.neutral.400}"
       },
       "inverse": {
-        "$value": "{color.neutral.900}"
+        "$value": "{brand.neutral.900}"
       },
       "on-accent": {
-        "$value": "{color.neutral.950}"
+        "$value": "{brand.on-seed}"
       }
     },
     "border": {
       "subtle": {
-        "$value": "{color.neutral.800}"
+        "$value": "{brand.neutral.850}"
       },
       "default": {
-        "$value": "{color.neutral.700}"
+        "$value": "{brand.neutral.800}"
       },
       "strong": {
-        "$value": "{color.neutral.600}"
+        "$value": "{brand.neutral.700}"
       }
     },
     "accent": {
       "default": {
-        "$value": "{brand.accent.400}"
+        "$value": "{brand.accent.seed}"
       },
       "hover": {
-        "$value": "{brand.accent.300}"
-      },
-      "pressed": {
         "$value": "{brand.accent.200}"
       },
+      "pressed": {
+        "$value": "{brand.accent.300}"
+      },
       "subtle": {
-        "$value": "{brand.accent.900}"
+        "$value": "{brand.accent.950}"
       },
       "text": {
-        "$value": "{brand.accent.300}"
+        "$value": "{brand.accent.seed}"
       }
     },
     "focus": {
       "ring": {
-        "$value": "{brand.accent.400}"
+        "$value": "{brand.accent.seed}"
       }
     },
     "danger": {
@@ -105,16 +108,16 @@
   "ai": {
     "$type": "color",
     "accent": {
-      "$value": "{brand.accent.300}"
+      "$value": "{brand.accent.seed}"
     },
     "caret": {
-      "$value": "{brand.accent.300}"
+      "$value": "{brand.accent.seed}"
     },
     "surface": {
-      "$value": "{brand.accent.900}"
+      "$value": "{brand.accent.950}"
     },
     "border": {
-      "$value": "{brand.accent.700}"
+      "$value": "{brand.accent.800}"
     },
     "source-highlight": {
       "$value": "{color.amber.900}"
@@ -132,7 +135,7 @@
     },
     "diff": {
       "added": {
-        "$value": "{color.jade.900}"
+        "$value": "{brand.accent.900}"
       },
       "removed": {
         "$value": "{color.crimson.900}"

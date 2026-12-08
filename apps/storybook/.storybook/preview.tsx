@@ -19,10 +19,10 @@ const preview: Preview = {
       toolbar: { title: 'Density', icon: 'component', items: [{ value: 'comfortable', title: 'Comfortable' }, { value: 'compact', title: 'Compact' }], dynamicTitle: true },
     },
   },
-  initialGlobals: { brand: 'mitra', mode: 'light', density: 'comfortable' },
+  initialGlobals: { brand: 'mitra', mode: 'dark', density: 'comfortable' },
   decorators: [
     (Story, { globals }) => (
-      <ThemeProvider brand={globals.brand} mode={globals.mode} density={globals.density} style={{ padding: 32, minHeight: '100%' }}>
+      <ThemeProvider brand={globals.brand} mode={globals.mode} density={globals.density} style={{ padding: 40, minHeight: '100%', boxSizing: 'border-box' }}>
         <Story />
       </ThemeProvider>
     ),
@@ -31,7 +31,7 @@ const preview: Preview = {
     layout: 'fullscreen',
     a11y: { test: 'error' },
     controls: { expanded: true },
-    options: { storySort: { order: ['Introduction', 'Foundations', 'Core', 'AI'] } },
+    options: { storySort: { order: ['Introduction', 'Theme Studio', 'Showcase', 'Foundations', 'Core', 'AI'] } },
   },
 };
 export default preview;
