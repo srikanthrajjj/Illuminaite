@@ -1,6 +1,6 @@
 {
   "$schema": "../voice.schema.json",
-  "brand": "mitra",
+  "brand": "illuminaite",
   "summary": "Calm, expert colleague. Plain words, confident, never cute.",
   "tone": { "formality": 0.6, "warmth": 0.5, "energy": 0.3 },
   "limits": {

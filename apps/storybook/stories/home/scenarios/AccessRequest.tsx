@@ -59,7 +59,7 @@ export function AccessRequest({ onStatus }: ScenarioProps) {
   return (
     <>
       <main className="hm-main">
-        <PageHeader eyebrow="Request · Software access" meta="Today, 10:30" title="Salesforce for the Q1 audit." subtitle="One question. Mitra finds the policy, fills the form and follows up for you." />
+        <PageHeader eyebrow="Request · Software access" meta="Today, 10:30" title="Salesforce for the Q1 audit." subtitle="One question. Illuminaite finds the policy, fills the form and follows up for you." />
         <AskEcho>I need Salesforce access for the Q1 audit. What do I need to do?</AskEcho>
         <AgentByline context="Checked the access policy and the app catalog" state={phase === 'submitted' ? 'working' : 'idle'}>{message}</AgentByline>
 
@@ -79,7 +79,7 @@ export function AccessRequest({ onStatus }: ScenarioProps) {
         <section className="hm-form" aria-label="Your request">
           <header className="hm-form-head">
             <IconTile tone="panel" size="md">{I.key}</IconTile>
-            <div className="hm-form-title"><b>Your request</b><span>{phase === 'draft' ? 'Filled in by Mitra. Check it, then submit.' : <>Submitted · <span className="hm-mono">REQ-4910</span></>}</span></div>
+            <div className="hm-form-title"><b>Your request</b><span>{phase === 'draft' ? 'Filled in by Illuminaite. Check it, then submit.' : <>Submitted · <span className="hm-mono">REQ-4910</span></>}</span></div>
             <Tag tone={phase === 'done' ? 'success' : phase === 'submitted' ? 'highlight' : 'neutral'}>{phase === 'done' ? 'Access granted' : phase === 'submitted' ? 'In approval' : 'Draft'}</Tag>
           </header>
           <div className="hm-form-grid">
@@ -138,7 +138,7 @@ export function AccessRequest({ onStatus }: ScenarioProps) {
             { label: 'Policy', value: <span className="hm-mono">AP-07</span> },
           ]} />
         </section>
-        <ControlNote>Mitra fills in the form, but people approve access. Nothing is granted without the approvals above.</ControlNote>
+        <ControlNote>Illuminaite fills in the form, but people approve access. Nothing is granted without the approvals above.</ControlNote>
       </aside>
     </>
   );

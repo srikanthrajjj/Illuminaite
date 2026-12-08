@@ -15,7 +15,7 @@ import * as SidebarStories from '../stories/Sidebar.stories';
 import * as HomeStories from '../stories/home/Home.stories';
 
 const all = { ...composeStories(ButtonStories), ...composeStories(StreamStories), ...composeStories(CopyStories), ...composeStories(ComposerStories), ...composeStories(DirectionStories), ...composeStories(WorkspaceStories), ...composeStories(SidebarStories), ...composeStories(HomeStories) };
-const themes = (['mitra', 'inline'] as const).flatMap((brand) => (['light', 'dark'] as const).map((mode) => ({ brand, mode })));
+const themes = (['illuminaite', 'inline'] as const).flatMap((brand) => (['light', 'dark'] as const).map((mode) => ({ brand, mode })));
 
 describe.each(themes)('$brand / $mode', ({ brand, mode }) => {
   afterEach(cleanup);

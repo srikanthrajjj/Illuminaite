@@ -3,10 +3,10 @@ import { lintCopy, voices, createMockSuggester, userPrompt, systemPrompt } from 
 
 describe('lintCopy', () => {
   it('passes good copy', () => {
-    expect(lintCopy('Enter a date after today to schedule the report.', 'error', voices.mitra)).toEqual([]);
+    expect(lintCopy('Enter a date after today to schedule the report.', 'error', voices.illuminaite)).toEqual([]);
   });
   it('flags banned terms with a range', () => {
-    const [issue] = lintCopy('Oops, try again.', 'error', voices.mitra);
+    const [issue] = lintCopy('Oops, try again.', 'error', voices.illuminaite);
     expect(issue?.rule).toBe('banned-term');
     expect(issue?.range).toEqual([0, 4]);
   });
@@ -15,18 +15,18 @@ describe('lintCopy', () => {
     expect(rules).toEqual(expect.arrayContaining(['blame', 'length', 'next-step']));
   });
   it('allows exclamation marks only in Inline', () => {
-    expect(lintCopy('Saved!', 'label', voices.mitra).map((i) => i.rule)).toContain('exclamation');
+    expect(lintCopy('Saved!', 'label', voices.illuminaite).map((i) => i.rule)).toContain('exclamation');
     expect(lintCopy('Saved!', 'label', voices.inline)).toEqual([]);
   });
   it('prefers sign in over log in', () => {
-    expect(lintCopy('Log in', 'button', voices.mitra)[0]?.message).toContain('sign in');
+    expect(lintCopy('Log in', 'button', voices.illuminaite)[0]?.message).toContain('sign in');
   });
 });
 
 describe('prompts', () => {
   it('include voice rules and known problems', () => {
-    expect(systemPrompt(voices.mitra)).toContain('Calm, expert colleague');
-    expect(userPrompt({ text: 'Oops!', kind: 'error' }, voices.mitra)).toContain('Known problems');
+    expect(systemPrompt(voices.illuminaite)).toContain('Calm, expert colleague');
+    expect(userPrompt({ text: 'Oops!', kind: 'error' }, voices.illuminaite)).toContain('Known problems');
   });
 });
 

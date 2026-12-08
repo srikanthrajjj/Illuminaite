@@ -29,7 +29,7 @@ describe('AskDock', () => {
   it('sends on Enter, keeps Shift+Enter as a new line, and clears', async () => {
     const sent: string[] = [];
     render(<AskDock onSubmit={(t) => sent.push(t)} />);
-    const box = screen.getByRole('textbox', { name: 'Ask Mitra' });
+    const box = screen.getByRole('textbox', { name: 'Ask Illuminaite' });
     await userEvent.type(box, 'roll it back{Shift>}{Enter}{/Shift}now{Enter}');
     expect(sent).toEqual(['roll it back\nnow']);
     expect((box as HTMLTextAreaElement).value).toBe('');
@@ -38,7 +38,7 @@ describe('AskDock', () => {
     render(<><button>elsewhere</button><AskDock onSubmit={() => {}} /></>);
     screen.getByRole('button', { name: 'elsewhere' }).focus();
     await userEvent.keyboard('/');
-    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Ask Mitra' }));
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Ask Illuminaite' }));
   });
   it('turns send into stop while working with an empty box', () => {
     render(<AskDock onSubmit={() => {}} isWorking onStop={() => {}} />);

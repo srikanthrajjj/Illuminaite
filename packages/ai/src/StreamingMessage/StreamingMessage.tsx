@@ -97,7 +97,7 @@ const Chevron = () => (<svg viewBox="0 0 16 16" aria-hidden><path d="m6 4 4 4-4 
 export type AgentMarkState = 'idle' | 'working' | 'error';
 
 /**
- * Mitra's agent mark, "Facet": an accent tile with a cut diamond.
+ * Illuminaite's agent mark, "Facet": an accent tile with a cut diamond.
  * Still when idle. While working, the cut turns in quarter steps, so motion
  * always means "something is happening". Flat fills only, no gradient or glow.
  * The cut is a true mask, so the mark sits correctly on any surface.

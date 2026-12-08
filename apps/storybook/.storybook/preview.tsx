@@ -8,7 +8,7 @@ const preview: Preview = {
   globalTypes: {
     brand: {
       description: 'Product brand',
-      toolbar: { title: 'Brand', icon: 'paintbrush', items: [{ value: 'mitra', title: 'Mitra' }, { value: 'inline', title: 'Inline' }], dynamicTitle: true },
+      toolbar: { title: 'Brand', icon: 'paintbrush', items: [{ value: 'illuminaite', title: 'Illuminaite' }, { value: 'inline', title: 'Inline' }], dynamicTitle: true },
     },
     mode: {
       description: 'Colour mode',
@@ -19,7 +19,7 @@ const preview: Preview = {
       toolbar: { title: 'Density', icon: 'component', items: [{ value: 'comfortable', title: 'Comfortable' }, { value: 'compact', title: 'Compact' }], dynamicTitle: true },
     },
   },
-  initialGlobals: { brand: 'mitra', mode: 'dark', density: 'comfortable' },
+  initialGlobals: { brand: 'illuminaite', mode: 'dark', density: 'comfortable' },
   decorators: [
     (Story, { globals, parameters }) => (
       <ThemeProvider brand={globals.brand} mode={globals.mode} density={globals.density} style={{ padding: parameters.bleed ? 0 : 40, minHeight: '100%', boxSizing: 'border-box' }}>
@@ -31,7 +31,7 @@ const preview: Preview = {
     layout: 'fullscreen',
     a11y: { test: 'error' },
     controls: { expanded: true },
-    options: { storySort: { order: ['Introduction', 'Mitra One', 'Theme Studio', 'Showcase', 'Foundations', 'Core', 'AI'] } },
+    options: { storySort: { order: ['Introduction', 'Illuminaite One', 'Theme Studio', 'Showcase', 'Foundations', 'Core', 'AI'] } },
   },
 };
 export default preview;

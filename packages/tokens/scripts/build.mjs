@@ -14,7 +14,7 @@ const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const src = (p) => path.join(root, 'src', p);
 const dist = path.join(root, 'dist');
 
-export const BRANDS = ['mitra', 'inline'];
+export const BRANDS = ['illuminaite', 'inline'];
 export const MODES = ['light', 'dark'];
 export const DENSITIES = ['comfortable', 'compact'];
 const THEME_ROOT = '[data-brand]';
@@ -22,7 +22,7 @@ const THEME_ROOT = '[data-brand]';
 // Everything needed to resolve references; only `source` files are emitted per block.
 const ALL = [
   src('primitive/primitive.tokens.json'),
-  src('brand/mitra.tokens.json'),
+  src('brand/illuminaite.tokens.json'),
   src('mode/light.tokens.json'),
   src('density/comfortable.tokens.json'),
   src('semantic.tokens.json'),
@@ -101,7 +101,7 @@ async function main() {
     await block(src('primitive/primitive.tokens.json'), ':root'),
   ];
   for (const b of BRANDS) {
-    const sel = b === 'mitra' ? `:root, [data-brand="${b}"]` : `[data-brand="${b}"]`;
+    const sel = b === 'illuminaite' ? `:root, [data-brand="${b}"]` : `[data-brand="${b}"]`;
     parts.push(await block(src(`brand/${b}.tokens.json`), sel));
   }
   for (const m of MODES) {

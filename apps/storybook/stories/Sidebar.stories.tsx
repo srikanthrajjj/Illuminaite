@@ -76,11 +76,11 @@ function Demo({ defaultCollapsed = false, resizable = true, peekOnHover = true, 
   return (
     <div className="sbd" dir={dir} data-mobile-preview={mobile || undefined}>
       <SidebarProvider defaultCollapsed={defaultCollapsed} mobileQuery={mobile ? '(min-width: 0px)' : undefined}>
-        <Sidebar label="Mitra" resizable={resizable} peekOnHover={peekOnHover} query={query}>
+        <Sidebar label="Illuminaite" resizable={resizable} peekOnHover={peekOnHover} query={query}>
           <SidebarHeader>
             <button type="button" className="sbd-ws" data-sb-focus="">
               <AgentMark size="md" />
-              <span className="sbd-ws-text"><b>Mitra</b><span>Payments workspace</span></span>
+              <span className="sbd-ws-text"><b>Illuminaite</b><span>Payments workspace</span></span>
               <span className="sbd-ws-chev">{Icons.updown}</span>
             </button>
             <SidebarTrigger />

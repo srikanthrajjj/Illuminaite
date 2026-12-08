@@ -67,7 +67,7 @@ describe('StreamingMessage + useTextStream', () => {
 describe('CopySuggestion', () => {
   function Host() {
     const [v, setV] = useState('Oops! Just refresh the page');
-    return <><output data-testid="v">{v}</output><CopySuggestion value={v} kind="error" voice={voices.mitra} suggester={createMockSuggester({ delayMs: 0 })} onChange={setV} /></>;
+    return <><output data-testid="v">{v}</output><CopySuggestion value={v} kind="error" voice={voices.illuminaite} suggester={createMockSuggester({ delayMs: 0 })} onChange={setV} /></>;
   }
 
   it('lints, suggests, applies and undoes', async () => {

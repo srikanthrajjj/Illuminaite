@@ -5,7 +5,7 @@ import { createMockSuggester, voices, type CopyKind } from '@illuminaite/voice';
 
 interface Args { text: string; kind: CopyKind; fail: boolean; delayMs: number }
 
-function Demo({ text, kind, fail, delayMs, brand }: Args & { brand: 'mitra' | 'inline' }) {
+function Demo({ text, kind, fail, delayMs, brand }: Args & { brand: 'illuminaite' | 'inline' }) {
   const [value, setValue] = useState(text);
   return (
     <div style={{ display: 'grid', gap: 16, maxWidth: 640 }}>
@@ -36,7 +36,7 @@ const meta: Meta<Args> = {
       },
     },
   },
-  render: (args, { globals }) => <Demo {...args} brand={globals.brand ?? 'mitra'} />,
+  render: (args, { globals }) => <Demo {...args} brand={globals.brand ?? 'illuminaite'} />,
 };
 export default meta;
 

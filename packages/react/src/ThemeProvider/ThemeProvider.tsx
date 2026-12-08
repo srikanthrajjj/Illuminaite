@@ -24,7 +24,7 @@ export interface ThemeProviderProps extends HTMLAttributes<HTMLDivElement> {
  * var() chains resolve correctly, including for nested themes.
  */
 export function ThemeProvider({
-  brand = 'mitra', mode = 'dark', density = 'comfortable', seed, radius, font, className, style, children, ...rest
+  brand = 'illuminaite', mode = 'dark', density = 'comfortable', seed, radius, font, className, style, children, ...rest
 }: ThemeProviderProps) {
   const seedStyle = useMemo(() => (seed ? brandStyle({ seed, radius, font }) : undefined), [seed, radius, font]);
   return (

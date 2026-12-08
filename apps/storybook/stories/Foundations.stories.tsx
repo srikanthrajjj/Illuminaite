@@ -56,7 +56,7 @@ export const BrandMatrix: StoryObj = {
   parameters: { layout: 'fullscreen' },
   render: () => (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
-      {(['mitra', 'inline'] as const).flatMap((brand) =>
+      {(['illuminaite', 'inline'] as const).flatMap((brand) =>
         (['light', 'dark'] as const).map((mode) => (
           <ThemeProvider key={brand + mode} brand={brand} mode={mode} style={{ padding: 28, display: 'grid', gap: 16, alignContent: 'start' }}>
             <strong style={{ fontSize: 13, textTransform: 'capitalize' }}>{brand} · {mode}</strong>

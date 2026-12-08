@@ -22,7 +22,7 @@ function Assistant() {
           <div style={{ justifySelf: 'end', maxWidth: '80%', padding: '12px 16px', borderRadius: 'var(--brand-radius-surface)', background: 'var(--color-surface-overlay)', fontSize: 'var(--font-size-md)' }}>
             {asked}
           </div>
-          <StreamingMessage author="Mitra" text={s.text} status={s.status} error={s.error}
+          <StreamingMessage author="Illuminaite" text={s.text} status={s.status} error={s.error}
             reasoning={s.reasoning} steps={s.steps} sources={DEMO_SOURCES} onRetry={() => asked && ask(asked)} />
         </div>
       )}
