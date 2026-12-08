@@ -1,0 +1,22 @@
+{
+  "density": {
+    "control": {
+      "height": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "padding-x": {
+        "$value": "{space.3}"
+      },
+      "padding-y": {
+        "$value": "{space.1}"
+      }
+    },
+    "gap": {
+      "$value": "{space.2}"
+    },
+    "font-size": {
+      "$value": "{font.size.sm}"
+    }
+  }
+}

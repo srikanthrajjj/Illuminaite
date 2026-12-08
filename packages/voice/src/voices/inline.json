@@ -1,0 +1,35 @@
+{
+  "$schema": "../voice.schema.json",
+  "brand": "inline",
+  "summary": "Quick, friendly and direct. Short sentences, active verbs.",
+  "tone": { "formality": 0.35, "warmth": 0.75, "energy": 0.6 },
+  "limits": {
+    "button": { "maxWords": 3 },
+    "label": { "maxWords": 4 },
+    "title": { "maxWords": 7 },
+    "error": { "maxWords": 20, "requireNextStep": true },
+    "empty": { "maxWords": 20, "requireNextStep": true },
+    "ai-message": { "maxWords": 45 }
+  },
+  "banned": [
+    { "term": "simply", "reason": "Implies the user should find it easy" },
+    { "term": "magic", "reason": "AI should explain itself, not feel like magic" },
+    { "term": "click here", "reason": "Name the action instead" },
+    { "term": "invalid", "reason": "Say what is wrong and how to fix it" },
+    { "term": "utilize", "reason": "Use 'use'" },
+    { "term": "leverage", "reason": "Jargon" }
+  ],
+  "preferred": [
+    { "instead": "sign in", "of": ["log in", "login"] }
+  ],
+  "rules": [
+    "Start with a verb where you can.",
+    "Never blame the user.",
+    "Sentence case. One exclamation mark per screen at most, only for real success.",
+    "AI messages say what they are unsure about."
+  ],
+  "examples": [
+    { "kind": "error", "bad": "Error: invalid email.", "good": "Check the email address. It needs an @ and a domain." },
+    { "kind": "button", "bad": "Click here to proceed", "good": "Continue" }
+  ]
+}

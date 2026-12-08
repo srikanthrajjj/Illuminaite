@@ -1,0 +1,32 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction" />
+
+# Illuminaite
+
+One design system for **Illuminaite** and **Inline**, dark-first. Use the toolbar above to switch **Brand**, **Mode** and **Density**, or open **Theme Studio** to re-theme everything from a single colour.
+
+## How it is organised
+
+| Section | What lives there |
+| --- | --- |
+| Theme Studio | Pick one brand colour, radius and typeface; every component updates live; copy the config |
+| Showcase | Components composed into a real assistant screen |
+| Foundations | Tokens: colour, type, space, radius, motion, plus a brand and mode matrix |
+| Core | Accessible building blocks (Button first) |
+| AI | AI-native components: prompt composer, streaming message, copy suggestion |
+
+## Rules every component follows
+
+1. **Tokens only.** No raw colours, sizes or durations. CI fails if one appears.
+2. **Every state has a story.** Default, hover, focus, disabled, loading, error, empty.
+3. **Accessible by default.** Built on React Aria; axe runs on every story in both brands and modes.
+4. **Words are checked.** Default copy is linted against each brand's voice file.
+
+## Adding a component
+
+```bash
+pnpm new MyComponent --tier core   # or --tier ai
+```
+
+This creates the component, its styles, stories, a test and a spec page. Fill in the spec, then build until the stories pass.

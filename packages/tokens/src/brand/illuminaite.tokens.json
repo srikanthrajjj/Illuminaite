@@ -1,0 +1,147 @@
+{
+  "brand": {
+    "accent": {
+      "50": {
+        "$value": "#eaffc8"
+      },
+      "100": {
+        "$value": "#def3bc"
+      },
+      "200": {
+        "$value": "#c1ee67"
+      },
+      "300": {
+        "$value": "#b2dd5a"
+      },
+      "400": {
+        "$value": "#9ac246"
+      },
+      "500": {
+        "$value": "#7ea12b"
+      },
+      "600": {
+        "$value": "#536e06"
+      },
+      "700": {
+        "$value": "#43590c"
+      },
+      "800": {
+        "$value": "#324501"
+      },
+      "900": {
+        "$value": "#233100"
+      },
+      "950": {
+        "$value": "#131c01"
+      },
+      "$type": "color",
+      "seed": {
+        "$value": "#c6f36b"
+      }
+    },
+    "neutral": {
+      "0": {
+        "$value": "#ffffff"
+      },
+      "25": {
+        "$value": "#f6fcf6"
+      },
+      "50": {
+        "$value": "#eff6ef"
+      },
+      "100": {
+        "$value": "#e2e8e2"
+      },
+      "200": {
+        "$value": "#d0d6d0"
+      },
+      "300": {
+        "$value": "#b3b9b3"
+      },
+      "400": {
+        "$value": "#979d97"
+      },
+      "500": {
+        "$value": "#707671"
+      },
+      "600": {
+        "$value": "#575d57"
+      },
+      "700": {
+        "$value": "#515752"
+      },
+      "800": {
+        "$value": "#3c413c"
+      },
+      "850": {
+        "$value": "#323732"
+      },
+      "900": {
+        "$value": "#282d28"
+      },
+      "925": {
+        "$value": "#212521"
+      },
+      "950": {
+        "$value": "#1b201b"
+      },
+      "1000": {
+        "$value": "#141914"
+      },
+      "$type": "color"
+    },
+    "panel": {
+      "$type": "color",
+      "ink": {
+        "$value": "#011c10"
+      },
+      "deep": {
+        "$value": "#0b281c"
+      },
+      "base": {
+        "$value": "#1b372a"
+      },
+      "raised": {
+        "$value": "#2a4739"
+      },
+      "line": {
+        "$value": "#375446"
+      },
+      "muted": {
+        "$value": "#adc4b8"
+      },
+      "text": {
+        "$value": "#eef8f3"
+      }
+    },
+    "on-seed": {
+      "$type": "color",
+      "$value": "#0a0b0d"
+    },
+    "on-accent-600": {
+      "$type": "color",
+      "$value": "#ffffff"
+    },
+    "font": {
+      "$type": "fontFamily",
+      "sans": {
+        "$value": "{font.family.geist}"
+      },
+      "mono": {
+        "$value": "{font.family.mono}"
+      }
+    },
+    "radius": {
+      "$type": "dimension",
+      "control": {
+        "$value": "10px"
+      },
+      "surface": {
+        "$value": "15px"
+      },
+      "pill": {
+        "$value": "999px"
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "illuminaite-design-system",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "lint:tokens": "node scripts/lint-tokens.mjs",
+    "lint:copy": "pnpm --filter @illuminaite/voice lint:copy",
+    "storybook": "pnpm --filter @illuminaite/storybook dev",
+    "build-storybook": "pnpm --filter @illuminaite/storybook build",
+    "test:a11y": "pnpm --filter @illuminaite/storybook test:a11y",
+    "new": "node scripts/new-component.mjs",
+    "check": "pnpm build && pnpm typecheck && pnpm test && pnpm lint:tokens && pnpm lint:copy",
+    "changeset": "changeset"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.29.0",
+    "turbo": "^2.5.0",
+    "typescript": "^5.9.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}
