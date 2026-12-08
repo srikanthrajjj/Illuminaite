@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { SidebarTrigger, useSidebar, type SidebarItemStatus } from '@illuminaite/react';
 import type { PlanStepStatus } from '@illuminaite/ai';
 
-/* Shared pieces for the Mitra home scenarios: bold icons, the top bar, and a tiny run engine. */
+/* Shared pieces for the Illuminaite home scenarios: bold icons, the top bar, and a tiny run engine. */
 
 const svg = (d: ReactNode) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{d}</svg>;
 export const I = {

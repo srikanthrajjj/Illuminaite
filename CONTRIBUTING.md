@@ -1,6 +1,6 @@
 # Contributing
 
-1. **Prove before you promote.** Build new ideas inside Mitra or Inline first. A component moves here when a second screen needs it.
+1. **Prove before you promote.** Build new ideas inside Illuminaite or Inline first. A component moves here when a second screen needs it.
 2. **Spec first.** `pnpm new` creates a `*.spec.md`. Agree purpose, props, states, accessibility and copy before building.
 3. **Tokens first.** Add any new component tokens to `packages/tokens/src/semantic.tokens.json`. Never hard-code colours, sizes or durations.
 4. **Every state has a story.** Default, hover, focus, disabled, loading, error, empty where they apply.

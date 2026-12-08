@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 const css = await readFile(new URL('../dist/tokens.css', import.meta.url), 'utf8');
 
 test('every brand, mode and density has a block', () => {
-  for (const sel of ['[data-brand="mitra"]', '[data-brand="inline"]', '[data-mode="dark"]', '[data-density="compact"]']) {
+  for (const sel of ['[data-brand="illuminaite"]', '[data-brand="inline"]', '[data-mode="dark"]', '[data-density="compact"]']) {
     assert.ok(css.includes(sel), `missing ${sel}`);
   }
 });

@@ -38,7 +38,7 @@ function Frame({ title, lead, children }: { title: string; lead: string; childre
     <Ctx.Provider value={{ option, mode }}>
       <ThemeProvider mode={mode} seed={seed} radius={6} className="md" style={{ minHeight: '100vh' }}>
         <div className="md-bar">
-          <span className="md-eyebrow">Mitra One direction</span>
+          <span className="md-eyebrow">Illuminaite One direction</span>
           <div className="md-seg" role="group" aria-label="Accent option">
             {OPTIONS.map((o) => (
               <button key={o.id} type="button" aria-pressed={o.id === option} onClick={() => setOption(o.id)}>{o.name}</button>
@@ -97,7 +97,7 @@ function OverviewPage() {
     ['Dense when working, calm when reading', 'Tables and forms are compact and scannable. AI answers get generous measure and line height.'],
   ];
   return (
-    <Frame title="Mitra One" lead="A proposal for Mitra's visual language: a calm, precise enterprise surface with one electric accent that marks action, life and intelligence. Switch the accent and mode above to compare.">
+    <Frame title="Illuminaite One" lead="A proposal for Illuminaite's visual language: a calm, precise enterprise surface with one electric accent that marks action, life and intelligence. Switch the accent and mode above to compare.">
       <Section title="Principles">
       <div className="md-grid md-grid-3">
         {principles.map(([t, d], i) => (
@@ -114,7 +114,7 @@ function OverviewPage() {
           <dt>Surfaces</dt><dd>Glass and glow removed. Flat tinted neutrals separated by 1px hairlines. Shadows only on things that float.</dd>
           <dt>Accent</dt><dd>One green, used on roughly 5% of the screen: primary action, focus, selection, AI and live status.</dd>
           <dt>Shape</dt><dd>Radius tightened from 12 to 6 on controls and 10 on cards. Pills only for counts.</dd>
-          <dt>AI</dt><dd>Orb replaced by Facet, a flat agent mark whose cut turns only while Mitra is working. Reasoning becomes a one-line summary.</dd>
+          <dt>AI</dt><dd>Orb replaced by Facet, a flat agent mark whose cut turns only while Illuminaite is working. Reasoning becomes a one-line summary.</dd>
           <dt>Type</dt><dd>Geist with Geist Mono for IDs and numbers. Tighter display sizes, a 15px body for reading, 13px for dense UI.</dd>
         </dl>
       </Section>
@@ -315,7 +315,7 @@ function AgentFlow() {
       <Section title="1 · Ask and prepare" note="The agent answers with what it found, the tool it used and its sources, then proposes an action instead of a paragraph.">
         <div className="md-ai">
           <span style={{ paddingTop: 1 }}><AgentMark size="sm" /></span>
-          <div className="md-ai-head"><b>Mitra</b><span className="md-muted">Checked 3 sources in 2.1s</span></div>
+          <div className="md-ai-head"><b>Illuminaite</b><span className="md-muted">Checked 3 sources in 2.1s</span></div>
           <div className="md-ai-body">
             <div className="md-tool">
               <span>{I.check}</span>
@@ -394,7 +394,7 @@ function AgentFlow() {
 
 function CompositionsPage() {
   return (
-    <Frame title="In context" lead="The direction applied to Mitra's core moment: a person asks, the agent prepares an action, the person approves, and it runs with a visible history.">
+    <Frame title="In context" lead="The direction applied to Illuminaite's core moment: a person asks, the agent prepares an action, the person approves, and it runs with a visible history.">
       <AgentFlow />
 
       <Section title="Data" note="Dense and quiet. Mono for numbers, tinted badges for state, accent only for the selected row.">
@@ -451,7 +451,7 @@ function SideBySidePage() {
     <div>
       <ThemeProvider mode="dark" seed={seed} radius={6} className="md">
         <div className="md-bar">
-          <span className="md-eyebrow">Mitra One direction</span>
+          <span className="md-eyebrow">Illuminaite One direction</span>
           <div className="md-seg" role="group" aria-label="Accent option">
             {OPTIONS.map((o) => (
               <button key={o.id} type="button" aria-pressed={o.id === option} onClick={() => setOption(o.id)}>{o.name}</button>
@@ -491,7 +491,7 @@ function DoDontPage() {
       stage: <div style={{ width: 200, padding: 20, borderRadius: 20, background: 'linear-gradient(135deg, color-mix(in oklab, var(--color-accent-default) 40%, transparent), transparent)', boxShadow: '0 0 40px color-mix(in oklab, var(--color-accent-default) 50%, transparent)' }}><span style={{ fontSize: 13 }}>Incident summary</span></div> },
   ];
   return (
-    <Frame title="Do and don't" lead="The visual rules that keep Mitra One consistent as more teams build on it.">
+    <Frame title="Do and don't" lead="The visual rules that keep Illuminaite One consistent as more teams build on it.">
       <div className="md-grid md-grid-2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
         {pairs.map((p) => (
           <div key={p.title} className="md-card md-dd">
@@ -508,7 +508,7 @@ function DoDontPage() {
   );
 }
 
-const meta: Meta = { title: 'Mitra One/Direction', parameters: { layout: 'fullscreen', bleed: true } };
+const meta: Meta = { title: 'Illuminaite One/Direction', parameters: { layout: 'fullscreen', bleed: true } };
 export default meta;
 
 export const Overview: StoryObj = { render: () => <OverviewPage /> };

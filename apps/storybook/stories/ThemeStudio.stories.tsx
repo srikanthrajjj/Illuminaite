@@ -106,10 +106,10 @@ function Studio() {
           <Button variant="danger">Delete</Button>
           <Button isLoading>Saving</Button>
         </div>
-        <StreamingMessage author="Mitra" status="streaming" onStop={() => {}}
+        <StreamingMessage author="Illuminaite" status="streaming" onStop={() => {}}
           text="Three incidents need attention today. The payment outage in EU-West is the most urgent, with 1,240 failed checkouts since" />
         <PromptComposer onSubmit={() => {}} starters={['Summarise open incidents', 'Draft a status update']} />
-        <CopySuggestion value={text} kind="error" voice={voices.mitra} suggester={createMockSuggester({ delayMs: 600 })} onChange={setText} />
+        <CopySuggestion value={text} kind="error" voice={voices.illuminaite} suggester={createMockSuggester({ delayMs: 600 })} onChange={setText} />
       </main>
     </ThemeProvider>
   );

@@ -36,7 +36,7 @@ export interface AgentBylineProps extends HTMLAttributes<HTMLDivElement> {
   children?: ReactNode;
 }
 /** The agent's name and what it is doing, followed by its message. */
-export function AgentByline({ name = 'Mitra', context, state = 'idle', children, className, ...rest }: AgentBylineProps) {
+export function AgentByline({ name = 'Illuminaite', context, state = 'idle', children, className, ...rest }: AgentBylineProps) {
   return (
     <div {...rest} className={cx('ill-byline', className)}>
       <div className="ill-byline__head">

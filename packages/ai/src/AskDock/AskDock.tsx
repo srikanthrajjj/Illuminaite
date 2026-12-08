@@ -38,7 +38,7 @@ export interface AskDockProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSu
  * Suggestions ride above it; scope, sources and state sit inside it.
  */
 export function AskDock({
-  value, onChange, onSubmit, placeholder = 'Ask Mitra anything, or describe what you need', label = 'Ask Mitra',
+  value, onChange, onSubmit, placeholder = 'Ask Illuminaite anything, or describe what you need', label = 'Ask Illuminaite',
   suggestions, scope, sources = [], tools, isWorking = false, workingLabel = 'Working. You can add detail or change course.',
   onStop, onVoice, focusKey = '/', className, ...rest
 }: AskDockProps) {

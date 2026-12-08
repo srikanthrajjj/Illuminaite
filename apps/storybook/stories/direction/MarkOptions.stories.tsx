@@ -54,7 +54,7 @@ function Pair({ working, size }: Props) {
 }
 
 const CONCEPTS: { id: string; name: string; Mark: (p: Props) => ReactNode; idea: string; motion: string }[] = [
-  { id: 'mono', name: 'A · Monogram', Mark: Monogram, idea: 'A single-stroke M on an accent tile. Clear brand ownership; works as an app icon and favicon.', motion: 'The stroke traces itself, like Mitra writing.' },
+  { id: 'mono', name: 'A · Monogram', Mark: Monogram, idea: 'A single-stroke M on an accent tile. Clear brand ownership; works as an app icon and favicon.', motion: 'The stroke traces itself, like Illuminaite writing.' },
   { id: 'ap', name: 'B · Aperture', Mark: Aperture, idea: 'A ring with an opening and a core. Reads as "focus" and "lens on your data". Very light on the page.', motion: 'The opening travels round the ring.' },
   { id: 'facet', name: 'C · Facet (chosen)', Mark: Facet, idea: 'A solid tile with a cut diamond. Precise and engineered, closest to Linear and Vercel in feel.', motion: 'The cut turns a quarter step at a time.' },
   { id: 'pair', name: 'D · Pair', Mark: Pair, idea: 'Two overlapping circles: the person and the agent. Tells the human-approves story without words.', motion: 'The circles draw together, then part.' },
@@ -86,7 +86,7 @@ function Page() {
             </div>
             <div className="mk-inline">
               <Mark working size={22} />
-              <b>Mitra</b>
+              <b>Illuminaite</b>
               <span className="md-muted">Searching incidents</span>
             </div>
             <p className="mk-note">{idea}</p>
@@ -98,6 +98,6 @@ function Page() {
   );
 }
 
-const meta: Meta = { title: 'Mitra One/Agent mark options', parameters: { layout: 'fullscreen', bleed: true } };
+const meta: Meta = { title: 'Illuminaite One/Agent mark options', parameters: { layout: 'fullscreen', bleed: true } };
 export default meta;
 export const Options: StoryObj = { render: () => <Page /> };

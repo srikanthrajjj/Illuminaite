@@ -12,7 +12,7 @@ import { StolenLaptop } from './scenarios/StolenLaptop';
 import './home.css';
 
 /*
- * Mitra home: four everyday jobs in one shell. Each keeps running when you switch away,
+ * Illuminaite home: four everyday jobs in one shell. Each keeps running when you switch away,
  * and the Recent list shows its live state.
  */
 
@@ -34,11 +34,11 @@ function Home({ initialMode = 'light', scenario = 'incident' }: { initialMode?: 
   const anyWorking = Object.values(status).some((s) => s?.status === 'working');
 
   return (
-    <SidebarProvider storageKey="mitra-home-sidebar">
-      <ThemeProvider brand="mitra" mode={mode} className="hm">
-        <Sidebar label="Mitra" appearance="brand">
+    <SidebarProvider storageKey="illuminaite-home-sidebar">
+      <ThemeProvider brand="illuminaite" mode={mode} className="hm">
+        <Sidebar label="Illuminaite" appearance="brand">
           <SidebarHeader>
-            <span className="hm-logo"><AgentMark size="md" state={anyWorking ? 'working' : 'idle'} /><span className="hm-logo-word">mitra</span></span>
+            <span className="hm-logo"><AgentMark size="md" state={anyWorking ? 'working' : 'idle'} /><span className="hm-logo-word">illuminaite</span></span>
             <SidebarTrigger />
           </SidebarHeader>
           <div className="hm-cta"><Button variant="highlight" iconStart={I.plus}>New request</Button></div>
@@ -77,7 +77,7 @@ function Home({ initialMode = 'light', scenario = 'incident' }: { initialMode?: 
 }
 
 const meta: Meta<typeof Home> = {
-  title: 'Showcase/Mitra home',
+  title: 'Showcase/Illuminaite home',
   component: Home,
   argTypes: { scenario: { control: 'inline-radio', options: ['incident', 'sla', 'access', 'laptop'] }, initialMode: { control: 'inline-radio', options: ['light', 'dark'] } },
   parameters: {

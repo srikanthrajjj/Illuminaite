@@ -1,6 +1,6 @@
 # Illuminaite
 
-One AI-native design system for **Mitra** and **Inline**: shared tokens, accessible React components, AI components (streaming, copy suggestion) and a brand voice engine, managed in Storybook.
+One AI-native design system for **Illuminaite** and **Inline**: shared tokens, accessible React components, AI components (streaming, copy suggestion) and a brand voice engine, managed in Storybook.
 
 ## Quick start
 
@@ -31,7 +31,7 @@ import { StreamingMessage, useTextStream } from '@illuminaite/ai';
 import '@illuminaite/react/styles.css';
 import '@illuminaite/ai/styles.css';
 
-<ThemeProvider brand="mitra" mode="dark" density="compact">
+<ThemeProvider brand="illuminaite" mode="dark" density="compact">
   <Button onPress={save}>Save</Button>
 </ThemeProvider>
 ```
@@ -42,7 +42,7 @@ Copy suggestions call your backend, never the model directly from the browser:
 // server (e.g. POST /api/copy)
 import { createClaudeSuggester } from '@illuminaite/voice/claude';
 import { voices } from '@illuminaite/voice';
-const suggest = createClaudeSuggester({ voice: voices.mitra }); // reads ANTHROPIC_API_KEY
+const suggest = createClaudeSuggester({ voice: voices.illuminaite }); // reads ANTHROPIC_API_KEY
 // client
 import { createHttpSuggester } from '@illuminaite/voice';
 <CopySuggestion suggester={createHttpSuggester('/api/copy')} ... />
@@ -50,7 +50,7 @@ import { createHttpSuggester } from '@illuminaite/voice';
 
 ## Change the whole theme from one colour
 
-Each brand is one line in `packages/tokens/src/brands.json` (`seed`, `radius`, `font`). The theme engine (`@illuminaite/tokens/engine`) generates the full accent and neutral scales in OKLCH, for light and dark, and picks readable text colours by measured contrast. Mitra is neon green `#39FF88`, dark-first.
+Each brand is one line in `packages/tokens/src/brands.json` (`seed`, `radius`, `font`). The theme engine (`@illuminaite/tokens/engine`) generates the full accent and neutral scales in OKLCH, for light and dark, and picks readable text colours by measured contrast. Illuminaite is neon green `#39FF88`, dark-first.
 
 At runtime, pass a seed to re-theme a subtree instantly:
 

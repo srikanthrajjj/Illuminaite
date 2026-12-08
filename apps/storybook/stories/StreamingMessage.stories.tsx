@@ -11,7 +11,7 @@ function Playground({ speedMs, thinkMs, failAfter }: PlaygroundArgs) {
   useEffect(() => { d.run(); }, [d.run]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div style={{ display: 'grid', gap: 24, maxWidth: 720 }}>
-      <StreamingMessage author="Mitra" text={d.text} status={d.status} error={d.error}
+      <StreamingMessage author="Illuminaite" text={d.text} status={d.status} error={d.error}
         reasoning={d.reasoning} steps={d.steps} sources={DEMO_SOURCES} onRetry={d.run} />
       <div><Button variant="secondary" size="sm" onPress={d.run}>Replay</Button></div>
     </div>
@@ -25,7 +25,7 @@ const meta: Meta<PlaygroundArgs> = {
     docs: {
       description: {
         component:
-          'An AI answer as it streams. No bubble: the answer sits on the canvas next to the agent mark, which moves only while Mitra is working. Reasoning previews live and then folds into "Thought for Ns". Tool steps show progress. Each new word resolves from blur. Sources and actions appear when it finishes. Screen readers hear the finished message once.',
+          'An AI answer as it streams. No bubble: the answer sits on the canvas next to the agent mark, which moves only while Illuminaite is working. Reasoning previews live and then folds into "Thought for Ns". Tool steps show progress. Each new word resolves from blur. Sources and actions appear when it finishes. Screen readers hear the finished message once.',
       },
     },
   },
@@ -50,22 +50,22 @@ const done = [
 
 export const Thinking: StoryObj = {
   render: () => (
-    <StreamingMessage author="Mitra" text="" status="streaming" reasoning={DEMO_REASONING.slice(0, 180)}
+    <StreamingMessage author="Illuminaite" text="" status="streaming" reasoning={DEMO_REASONING.slice(0, 180)}
       steps={[{ id: 'search', label: 'Searching incident records', status: 'running' }]} />
   ),
 };
 export const Streaming: StoryObj = {
-  render: () => <StreamingMessage author="Mitra" text={DEMO_ANSWER.slice(0, 120)} status="streaming" reasoning={DEMO_REASONING} steps={done} />,
+  render: () => <StreamingMessage author="Illuminaite" text={DEMO_ANSWER.slice(0, 120)} status="streaming" reasoning={DEMO_REASONING} steps={done} />,
 };
 export const Complete: StoryObj = {
   render: () => (
-    <StreamingMessage author="Mitra" text={DEMO_ANSWER} status="complete" reasoning={DEMO_REASONING} steps={done}
+    <StreamingMessage author="Illuminaite" text={DEMO_ANSWER} status="complete" reasoning={DEMO_REASONING} steps={done}
       sources={DEMO_SOURCES} onRetry={() => {}} />
   ),
 };
-export const Interrupted: StoryObj = { render: () => <StreamingMessage author="Mitra" text={DEMO_ANSWER.slice(0, 90)} status="interrupted" /> };
+export const Interrupted: StoryObj = { render: () => <StreamingMessage author="Illuminaite" text={DEMO_ANSWER.slice(0, 90)} status="interrupted" /> };
 export const Failed: StoryObj = {
-  render: () => <StreamingMessage author="Mitra" text={DEMO_ANSWER.slice(0, 60)} status="error" error={new Error('The connection to the model was lost. Try again.')} onRetry={() => {}} />,
+  render: () => <StreamingMessage author="Illuminaite" text={DEMO_ANSWER.slice(0, 60)} status="error" error={new Error('The connection to the model was lost. Try again.')} onRetry={() => {}} />,
 };
 export const Mark: StoryObj = {
   name: 'Agent mark',

@@ -30,7 +30,7 @@ interface Step { id: StepId; icon: ReactNode; title: string; detail: string; sta
 const START: Step[] = [
   { id: 'rebalance', icon: I.route, title: 'Move 12 VPN tickets', detail: 'From Network L2 to Network L1, who own the VPN runbook', status: 'ready', owner: 'Network', rev: 0 },
   { id: 'kb', icon: I.book, title: 'Publish a known error', detail: 'KB draft: “VPN drops after client 5.2” with the workaround', status: 'review', owner: 'Knowledge', rev: 0 },
-  { id: 'notify', icon: I.users, title: 'Tell the two managers', detail: 'Short note with the numbers and the plan, to Lena and Arjun', status: 'ready', owner: 'Mitra', rev: 0 },
+  { id: 'notify', icon: I.users, title: 'Tell the two managers', detail: 'Short note with the numbers and the plan, to Lena and Arjun', status: 'ready', owner: 'Illuminaite', rev: 0 },
 ];
 
 export function SlaInsights({ onStatus }: ScenarioProps) {
@@ -64,7 +64,7 @@ export function SlaInsights({ onStatus }: ScenarioProps) {
   return (
     <>
       <main className="hm-main">
-        <PageHeader eyebrow="Insight · Service levels" meta="Mon 1 – Sun 7 Dec" title="Who’s missing SLA this week?" subtitle="Ask in plain words. Mitra reads the records you can see and shows its working." />
+        <PageHeader eyebrow="Insight · Service levels" meta="Mon 1 – Sun 7 Dec" title="Who’s missing SLA this week?" subtitle="Ask in plain words. Illuminaite reads the records you can see and shows its working." />
         <AskEcho>Which teams are breaching SLA this week, and why?</AskEcho>
         <AgentByline context="Read 1,284 incidents and their SLA records">
           {phase === 'done' ? <>Done. 12 tickets moved, the known error is live, and both managers have the numbers. I’ll check the breach rate again on Wednesday.</> : <>Two groups are over the 10% target. Network L2 is the outlier, and most of it is one problem.</>}
@@ -94,7 +94,7 @@ export function SlaInsights({ onStatus }: ScenarioProps) {
 
         <PlanCard
           title={phase === 'done' ? 'Fixes applied' : 'Get Network L2 back under target'}
-          meta={['Suggested by Mitra', '3 actions', 'Est. breach rate after: 12%']}
+          meta={['Suggested by Illuminaite', '3 actions', 'Est. breach rate after: 12%']}
           badge={phase === 'done' ? 'Done' : phase === 'running' ? 'Running' : 'Suggested'}
           noteIcon={I.clock}
           note={phase === 'done' ? 'Next check: Wednesday 09:00' : 'About 2 hours of triage saved'}
@@ -133,7 +133,7 @@ export function SlaInsights({ onStatus }: ScenarioProps) {
           onVoice={() => {}}
           isWorking={phase === 'running'}
           scope={{ icon: I.chart, label: 'SLA, this week' }}
-          sources={['Mitra records', 'Slack']}
+          sources={['Illuminaite records', 'Slack']}
           placeholder="Ask a follow-up, like “only the EMEA desk”"
           suggestions={<>
             <Chip icon={I.table} selected={table} onPress={() => setTable((t) => !t)}>Show as a table</Chip>
@@ -159,7 +159,7 @@ export function SlaInsights({ onStatus }: ScenarioProps) {
             { label: 'Left out', value: 'HR cases (you can’t see them)' },
           ]} />
         </section>
-        <ControlNote>Mitra only reads records you’re allowed to see, and shows the query behind every number. Nothing changes until you run the fixes.</ControlNote>
+        <ControlNote>Illuminaite only reads records you’re allowed to see, and shows the query behind every number. Nothing changes until you run the fixes.</ControlNote>
       </aside>
     </>
   );

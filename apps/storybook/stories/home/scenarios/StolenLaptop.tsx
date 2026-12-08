@@ -72,7 +72,7 @@ export function StolenLaptop({ onStatus }: ScenarioProps) {
   return (
     <>
       <main className="hm-main">
-        <PageHeader eyebrow="Request · Lost or stolen device" meta="Today, 09:12" title="Let’s get you back to work." subtitle="Mitra plans the steps with every team. You make the calls." />
+        <PageHeader eyebrow="Request · Lost or stolen device" meta="Today, 09:12" title="Let’s get you back to work." subtitle="Illuminaite plans the steps with every team. You make the calls." />
         <AskEcho>My laptop was stolen at the airport this morning.</AskEcho>
         <AgentByline context="Working with Security, Endpoint and IT Services" state={phase === 'running' ? 'working' : 'idle'}>{message}</AgentByline>
 
@@ -125,7 +125,7 @@ export function StolenLaptop({ onStatus }: ScenarioProps) {
               <li><b>Security</b> Revoke 6 sessions (Google, Slack, GitHub, Zoom, Figma, VPN) · reset MFA · temporary password by SMS</li>
               <li><b>Endpoint</b> {lockOnly ? 'Lock and track · keep wipe available for 72 hours' : 'Lock now · wipe when it next connects · remove from trusted devices'}</li>
               <li><b>IT Services</b> Reserve MacBook Pro 14" from stock · restore profile · courier to {hotel ? 'Hotel Nikko by tomorrow 10:00' : 'your office by Thursday'}</li>
-              <li><b>Mitra</b> Open a request · attach police report placeholder · notify your manager</li>
+              <li><b>Illuminaite</b> Open a request · attach police report placeholder · notify your manager</li>
             </ol>
           </section>
         )}
@@ -137,7 +137,7 @@ export function StolenLaptop({ onStatus }: ScenarioProps) {
           scope={{ icon: I.laptop, label: 'Stolen laptop' }}
           sources={['Okta', 'Jamf', 'Google']}
           tools={<button type="button" className="hm-iconbtn" aria-label="Attach a file">{I.clip}</button>}
-          placeholder={phase === 'running' ? 'Add detail or change course…' : 'Ask a follow-up, or tell Mitra what to change'}
+          placeholder={phase === 'running' ? 'Add detail or change course…' : 'Ask a follow-up, or tell Illuminaite what to change'}
           suggestions={<>
             <Chip icon={I.hotel} selected={hotel} onPress={shipToHotel} disabled={phase !== 'draft'}>Ship it to my hotel</Chip>
             <Chip icon={I.lock} selected={lockOnly} onPress={toggleLockOnly} disabled={phase !== 'draft'}>Lock only, don’t wipe</Chip>

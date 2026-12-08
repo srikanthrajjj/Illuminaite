@@ -52,7 +52,7 @@ const pairs: [fg: string, bg: string, min: number][] = [
   ['color-focus-ring', 'color-surface-base', 3],
 ];
 
-describe.each([['mitra', 'light'], ['mitra', 'dark'], ['inline', 'light'], ['inline', 'dark']])('%s / %s', (brand, mode) => {
+describe.each([['illuminaite', 'light'], ['illuminaite', 'dark'], ['inline', 'light'], ['inline', 'dark']])('%s / %s', (brand, mode) => {
   const get = resolveTheme(brand, mode);
   it.each(pairs)('%s on %s', (fg, bg, min) => {
     expect(ratio(get(fg), get(bg))).toBeGreaterThanOrEqual(min);

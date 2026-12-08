@@ -10,7 +10,7 @@ import { AgentMark } from '@illuminaite/ai';
 import './workspace.css';
 
 /*
- * Mitra workspace: a different take on "chat".
+ * Illuminaite workspace: a different take on "chat".
  * Each request becomes a run: the ask is the title, the plan is visible and live,
  * the answer is a short brief with record chips and citations, and any change to
  * The change arrives as an editable action that a person approves from the dock.
@@ -130,7 +130,7 @@ function Workspace() {
   const [askedAt, setAskedAt] = useState('');
   const [steps, setSteps] = useState<Step[]>([]);
   const [paused, setPaused] = useState(false);
-  const [steer, setSteer] = useState<{ t: string; you: string; mitra: string }[]>([]);
+  const [steer, setSteer] = useState<{ t: string; you: string; illuminaite: string }[]>([]);
   const [words, setWords] = useState(0);
   const [prio, setPrio] = useState('P2');
   const [group, setGroup] = useState<string | null>(null);
@@ -173,7 +173,7 @@ function Workspace() {
       at(briefLen * 34 + 250, () => {
         if (runId.current !== id) return;
         setPhase(drafted ? 'proposed' : 'answered');
-        addLog(drafted ? 'Mitra prepared an incident for approval' : 'Mitra answered without proposing changes');
+        addLog(drafted ? 'Illuminaite prepared an incident for approval' : 'Illuminaite answered without proposing changes');
       });
       return;
     }
@@ -218,10 +218,10 @@ function Workspace() {
   };
 
   const addSteer = (you: string) => {
-    const mitra = /page|on-?call/i.test(you)
+    const illuminaite = /page|on-?call/i.test(you)
       ? 'Understood. I won’t page on-call. I’ll note in the incident that paging was held.'
       : 'Noted. I’ll apply this to the rest of the run.';
-    setSteer((s) => [...s, { t: now(), you, mitra }]);
+    setSteer((s) => [...s, { t: now(), you, illuminaite }]);
     addLog(`You steered: ${you}`);
   };
 
@@ -328,14 +328,14 @@ function Workspace() {
   const approvals = 2 + (phase === 'proposed' || phase === 'waiting' ? 1 : 0);
 
   return (
-    <SidebarProvider storageKey="mitra-workspace-sidebar">
+    <SidebarProvider storageKey="illuminaite-workspace-sidebar">
     <ThemeProvider mode={mode} className="ws">
       {/* Rail */}
-      <Sidebar label="Mitra" query={filter}>
+      <Sidebar label="Illuminaite" query={filter}>
         <SidebarHeader>
           <button type="button" className="sbd-ws" data-sb-focus="">
-            <AgentMark size="md" label="Mitra" state={busy ? 'working' : failed ? 'error' : 'idle'} />
-            <span className="sbd-ws-text"><b>Mitra</b><span>Payments workspace</span></span>
+            <AgentMark size="md" label="Illuminaite" state={busy ? 'working' : failed ? 'error' : 'idle'} />
+            <span className="sbd-ws-text"><b>Illuminaite</b><span>Payments workspace</span></span>
             <span className="sbd-ws-chev">{Icons.updown}</span>
           </button>
           <SidebarTrigger />
@@ -382,7 +382,7 @@ function Workspace() {
       <header className="ws-top">
         <span className="ws-mobile-trigger"><SidebarTrigger /></span>
         <div className="ws-crumb"><span className="ws-muted">Payments</span><span className="ws-muted">/</span><b>{ask ? ask : 'New run'}</b></div>
-        <span className="ws-env">Mitra · production</span>
+        <span className="ws-env">Illuminaite · production</span>
         <span className="ws-grow" />
         <div className="ws-seg" role="group" aria-label="Mode">
           {(['dark', 'light'] as const).map((m) => (
@@ -397,9 +397,9 @@ function Workspace() {
           <div className="ws-col">
             {phase === 'empty' ? (
               <section className="ws-hello">
-                <span className="ws-kicker"><AgentMark size="sm" /> Mitra · Payments workspace</span>
+                <span className="ws-kicker"><AgentMark size="sm" /> Illuminaite · Payments workspace</span>
                 <h1>What needs attention?</h1>
-                <p>Describe a problem or a task. Mitra shows its plan as it works. You can steer it, skip steps, and nothing changes until someone approves.</p>
+                <p>Describe a problem or a task. Illuminaite shows its plan as it works. You can steer it, skip steps, and nothing changes until someone approves.</p>
                 <div className="ws-starters">
                   {STARTERS.map((s) => (
                     <button key={s.title} type="button" className="ws-starter" onClick={() => submit(s.title)}>
@@ -447,7 +447,7 @@ function Workspace() {
                         </span>
                         {s.state === 'failed' && (
                           <div className="ws-fail" role="alert">
-                            <div className="ws-fail-msg"><Icon i={Ico2.alert} /><span><b>Couldn’t read gateway logs.</b> {s.note}. Mitra never works around permissions.</span></div>
+                            <div className="ws-fail-msg"><Icon i={Ico2.alert} /><span><b>Couldn’t read gateway logs.</b> {s.note}. Illuminaite never works around permissions.</span></div>
                             <div className="ws-fail-actions">
                               <button type="button" className="ws-btn" data-v="secondary" data-size="sm" onClick={() => recover('alt')}>Use CDN edge logs instead<span className="ws-rec">Recommended</span></button>
                               <button type="button" className="ws-btn" data-v="ghost" data-size="sm" onClick={() => recover('access')}>Request access</button>
@@ -463,7 +463,7 @@ function Workspace() {
                       {steer.map((s, i) => (
                         <li key={i}>
                           <span className="ws-steer-you"><Icon i={Ico2.steer} s={12} />{s.you}</span>
-                          <span className="ws-steer-ack">{s.mitra}</span>
+                          <span className="ws-steer-ack">{s.illuminaite}</span>
                         </li>
                       ))}
                     </ul>
@@ -474,7 +474,7 @@ function Workspace() {
                 {words > 0 && (
                   <section className="ws-block" aria-label="Brief" aria-live="polite" aria-busy={phase === 'writing'}>
                     <div className="ws-block-head">
-                      <b>Brief</b><span>Summary of what Mitra found</span><span className="ws-grow" />
+                      <b>Brief</b><span>Summary of what Illuminaite found</span><span className="ws-grow" />
                       {phase !== 'writing' && <span className="ws-confidence" data-level={edge ? 'high' : 'low'}>{edge ? 'Cause likely' : 'Cause possible'} · {sourcesFor(edge).length} sources</span>}
                     </div>
                     <Brief parts={parts} words={words} />
@@ -523,7 +523,7 @@ function Workspace() {
                             {phase === 'proposed' && <button type="button" className="ws-select" onClick={() => { setGroup('Payments SRE'); addLog('You set assignment group: Payments SRE'); }}>Use Payments SRE</button>}
                           </dd>
                         )}
-                        <dt>Work notes</dt><dd data-ai>{noPage ? 'On-call paging held at requester’s instruction.' : 'Opened by Mitra from checkout error spike.'}</dd>
+                        <dt>Work notes</dt><dd data-ai>{noPage ? 'On-call paging held at requester’s instruction.' : 'Opened by Illuminaite from checkout error spike.'}</dd>
                       </dl>
                     ) : (
                       <ul className="ws-diff" role="tabpanel" aria-label="Changes">
@@ -601,7 +601,7 @@ function Workspace() {
               )}
               <AgentMark size="md" />
               <div className="ws-dock-text">
-                <b>Mitra wants to create an incident</b>
+                <b>Illuminaite wants to create an incident</b>
                 <span>{changeCount} changes · {prio} · {group ?? 'assignment group needed'}{noPage ? ' · on-call not paged' : ''}</span>
               </div>
               <span className="ws-grow" />
@@ -647,8 +647,8 @@ function Workspace() {
             </div>
             <div className="ws-input-row">
               <textarea
-                className="ws-input" rows={1} value={text} aria-label={steerable ? 'Steer Mitra' : 'Ask Mitra'}
-                placeholder={phase === 'empty' ? 'Describe a problem, or type / for commands' : steerable ? 'Steer Mitra: add a constraint or correction' : 'Start a new run, or type / for commands'}
+                className="ws-input" rows={1} value={text} aria-label={steerable ? 'Steer Illuminaite' : 'Ask Illuminaite'}
+                placeholder={phase === 'empty' ? 'Describe a problem, or type / for commands' : steerable ? 'Steer Illuminaite: add a constraint or correction' : 'Start a new run, or type / for commands'}
                 onChange={(e) => { setText(e.target.value); setMenu(e.target.value === '/'); }}
                 onKeyDown={onKey}
               />
@@ -667,7 +667,7 @@ function Workspace() {
         </section>
         <section>
           <h2 className="ws-ctx-h">In use · {records.length}</h2>
-          {records.length === 0 ? <p className="ws-muted" style={{ margin: 0, fontSize: 12.5 }}>Records Mitra reads appear here.</p> : (
+          {records.length === 0 ? <p className="ws-muted" style={{ margin: 0, fontSize: 12.5 }}>Records Illuminaite reads appear here.</p> : (
             <ul>{records.map((r) => <li key={r.name} data-new><span>{r.name}</span><span className="ws-muted" style={{ fontSize: 12 }}>{r.type}</span></li>)}</ul>
           )}
         </section>
@@ -677,7 +677,7 @@ function Workspace() {
           <div className="ws-perm" data-ok>{Ico.check}<span>Create and update incidents</span></div>
           <div className="ws-perm" data-gate>{Ico.lock}<span>Gateway logs need the log reader role</span></div>
           <div className="ws-perm" data-gate>{Ico.lock}<span>P1 incidents need Payments SRE lead approval</span></div>
-          <div className="ws-perm" data-gate>{Ico.lock}<span>Changes need CAB approval. Mitra can only draft them</span></div>
+          <div className="ws-perm" data-gate>{Ico.lock}<span>Changes need CAB approval. Illuminaite can only draft them</span></div>
         </section>
         <section>
           <h2 className="ws-ctx-h">Activity</h2>
@@ -690,11 +690,11 @@ function Workspace() {
 }
 
 const meta: Meta = {
-  title: 'Showcase/Mitra workspace',
+  title: 'Showcase/Illuminaite workspace',
   parameters: {
     layout: 'fullscreen', bleed: true,
-    docs: { description: { component: 'A run-based agent experience. Mitra shows a live plan you can pause, skip and steer; recovers from a permission failure with clear options; proposes an incident with fields and a before/after change list; lets you approve, route to someone else, and undo for 30 seconds afterwards.' } },
+    docs: { description: { component: 'A run-based agent experience. Illuminaite shows a live plan you can pause, skip and steer; recovers from a permission failure with clear options; proposes an incident with fields and a before/after change list; lets you approve, route to someone else, and undo for 30 seconds afterwards.' } },
   },
 };
 export default meta;
-export const Workspace_: StoryObj = { name: 'Mitra workspace', render: () => <Workspace /> };
+export const Workspace_: StoryObj = { name: 'Illuminaite workspace', render: () => <Workspace /> };

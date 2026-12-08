@@ -31,7 +31,7 @@ export function MajorIncident({ onStatus }: ScenarioProps) {
   const [teams, setTeams] = useState<('idle' | 'working' | 'done' | 'waiting')[]>(['waiting', 'idle', 'idle']);
   const [nudge, setNudge] = useState(0);
   const [feed, setFeed] = useState<Feed[]>([
-    { id: 3, time: '10:18', text: <>Mitra matched the spike to <b>CHG-877</b> (92%)</>, tone: 'agent' },
+    { id: 3, time: '10:18', text: <>Illuminaite matched the spike to <b>CHG-877</b> (92%)</>, tone: 'agent' },
     { id: 2, time: '09:44', text: <>Alert: <b>checkout-eu 5xx above 5%</b></>, tone: 'danger' },
     { id: 1, time: '09:38', text: <>CHG-877 deployed to eu-west-2</> },
   ]);
@@ -107,7 +107,7 @@ export function MajorIncident({ onStatus }: ScenarioProps) {
   return (
     <>
       <main className="hm-main">
-        <PageHeader eyebrow="Incident · INC-4127" meta="Opened 09:44 · 38 min" title="Checkout is failing in the EU." subtitle="Mitra pulled the alert, the recent changes and past incidents into one plan." />
+        <PageHeader eyebrow="Incident · INC-4127" meta="Opened 09:44 · 38 min" title="Checkout is failing in the EU." subtitle="Illuminaite pulled the alert, the recent changes and past incidents into one plan." />
         <AskEcho>Checkout is throwing 502s for EU customers since about 09:40. Can you take it?</AskEcho>
         <AgentByline context="Working with Payments SRE, Network and Comms" state={phase === 'running' ? 'working' : 'idle'}>{message}</AgentByline>
 
@@ -133,7 +133,7 @@ export function MajorIncident({ onStatus }: ScenarioProps) {
           <section ref={reviewRef} key={nudge} className="hm-stack" data-nudge={nudge > 0 || undefined} aria-label="Approve the rollback">
             <AnswerCard
               icon={I.undo}
-              title="Why Mitra points at CHG-877"
+              title="Why Illuminaite points at CHG-877"
               confidence={{ label: '92% match', tone: 'success' }}
               sources={[
                 { id: 'CHG-877', title: 'Gateway TLS config, eu-west-2', kind: 'Change' },
@@ -194,7 +194,7 @@ export function MajorIncident({ onStatus }: ScenarioProps) {
           scope={{ icon: I.siren, label: 'INC-4127' }}
           sources={['Datadog', 'PagerDuty', 'GitHub']}
           tools={<button type="button" className="hm-iconbtn" aria-label="Attach a file">{I.clip}</button>}
-          placeholder={phase === 'running' ? 'Add detail or change course…' : 'Ask about the incident, or tell Mitra what to change'}
+          placeholder={phase === 'running' ? 'Add detail or change course…' : 'Ask about the incident, or tell Illuminaite what to change'}
           suggestions={<>
             <Chip icon={I.search} selected={selected === 'rollback'} onPress={() => setSelected(selected === 'rollback' ? null : 'rollback')}>Show the evidence</Chip>
             <Chip icon={I.route} selected={changes} onPress={() => setChanges((c) => !c)}>What changed in the last 2 hours?</Chip>
@@ -231,7 +231,7 @@ export function MajorIncident({ onStatus }: ScenarioProps) {
           <Eyebrow>Timeline</Eyebrow>
           <ActivityFeed items={feed.slice(0, 6)} />
         </section>
-        <ControlNote>Mitra can propose a rollback, but it only runs after an approved emergency change. Every step is written to INC-4127.</ControlNote>
+        <ControlNote>Illuminaite can propose a rollback, but it only runs after an approved emergency change. Every step is written to INC-4127.</ControlNote>
       </aside>
     </>
   );

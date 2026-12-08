@@ -1,6 +1,6 @@
 {
   "$description": "One seed colour per brand. The theme engine (src/engine.js) generates every accent and neutral step, both modes, from it. Change a seed here to re-theme a product.",
-  "mitra": {
+  "illuminaite": {
     "seed": "#C6F36B",
     "radius": 10,
     "font": "geist",
