@@ -6,7 +6,7 @@ import { I, useTimers } from '../home/shell';
 /*
  * The incident flow end to end, one screen per stage and per person:
  * 1 Report (employee) → 2 Triage (agent) → 3 Plan and approve (agent + change owner)
- * → 4 Run (Mitra) → 5 Resolve and learn (everyone).
+ * → 4 Run (Illuminaite) → 5 Resolve and learn (everyone).
  */
 
 export type Stage = 0 | 1 | 2 | 3 | 4;
@@ -14,17 +14,17 @@ const STAGES: { t: string; p: string }[] = [
   { t: 'Report', p: 'Employee · Priya' },
   { t: 'Triage', p: 'Service desk · Meera' },
   { t: 'Plan and approve', p: 'Meera + change owner' },
-  { t: 'Run', p: 'Mitra, supervised' },
+  { t: 'Run', p: 'Illuminaite, supervised' },
   { t: 'Resolve and learn', p: 'Everyone' },
 ];
 
 type StepId = 'link' | 'pause' | 'rollback' | 'notify';
 interface Step { id: StepId; icon: ReactNode; title: string; detail: string; status: PlanStepStatus; statusLabel?: string; owner: string; undone?: boolean }
 const PLAN: Step[] = [
-  { id: 'link', icon: I.route, title: 'Link 7 reports to one incident', detail: 'Everyone gets updates from one place', status: 'ready', owner: 'Mitra' },
-  { id: 'pause', icon: I.clock, title: 'Pause VPN client 6.2 rollout', detail: 'Stops 340 more laptops getting it tonight · device management', status: 'ready', owner: 'Mitra' },
+  { id: 'link', icon: I.route, title: 'Link 7 reports to one incident', detail: 'Everyone gets updates from one place', status: 'ready', owner: 'Illuminaite' },
+  { id: 'pause', icon: I.clock, title: 'Pause VPN client 6.2 rollout', detail: 'Stops 340 more laptops getting it tonight · device management', status: 'ready', owner: 'Illuminaite' },
   { id: 'rollback', icon: I.undo, title: 'Roll back 7 laptops to 6.1', detail: 'Silent reinstall, about 4 minutes each · needs change owner', status: 'review', statusLabel: 'Needs approval', owner: 'Endpoint team' },
-  { id: 'notify', icon: I.megaphone, title: 'Tell the 7 people what happened', detail: 'In chat and email, with a "still broken?" button', status: 'ready', owner: 'Mitra' },
+  { id: 'notify', icon: I.megaphone, title: 'Tell the 7 people what happened', detail: 'In chat and email, with a "still broken?" button', status: 'ready', owner: 'Illuminaite' },
 ];
 
 export function IncidentFlow({ initialStage = 0 }: { initialStage?: Stage }) {
@@ -75,7 +75,7 @@ export function IncidentFlow({ initialStage = 0 }: { initialStage?: Stage }) {
   return (
     <div className="it-flow">
       <PageHeader eyebrow="User flow · Incident" title="From “my VPN keeps dropping” to fixed for everyone."
-        subtitle="Each stage shows who is in the loop. Mitra does the legwork; people decide where it matters." />
+        subtitle="Each stage shows who is in the loop. Illuminaite does the legwork; people decide where it matters." />
 
       <ol className="it-rail" aria-label="Incident stages">
         {STAGES.map((s, i) => (
@@ -92,9 +92,9 @@ export function IncidentFlow({ initialStage = 0 }: { initialStage?: Stage }) {
       {stage === 0 && (
         <div className="it-stage" key="s0">
           <div className="it-stage-main">
-            <span className="it-persona"><span className="it-av">PN</span><span>Seen by <b>Priya</b>, sales rep, in Mitra chat or Slack</span></span>
+            <span className="it-persona"><span className="it-av">PN</span><span>Seen by <b>Priya</b>, sales rep, in Illuminaite chat or Slack</span></span>
             <AskEcho>My VPN keeps dropping every few minutes since this morning. I have a client call at 11.</AskEcho>
-            <AgentByline context="Checked your laptop, the VPN service and similar reports" state="idle">
+            <AgentByline name="Illuminaite" context="Checked your laptop, the VPN service and similar reports" state="idle">
               {fixTried === 'no'
                 ? <>Sorry about that. Your laptop got VPN client <b>6.2</b> yesterday, and 6 colleagues on 6.2 report the same thing. There’s a quick fix that works for most people. Want to try it first?</>
                 : <>Thanks for trying. I’ve drafted an incident with everything I know, so nobody needs to ask you again. Check it and send.</>}
@@ -103,7 +103,7 @@ export function IncidentFlow({ initialStage = 0 }: { initialStage?: Stage }) {
               <AnswerCard icon={I.wrench} title="Quick fix: switch the VPN gateway to Mumbai" confidence={{ label: 'Worked for 71%', tone: 'success' }}
                 sources={[{ id: 'KB-0412', title: 'VPN drops on client 6.2', kind: 'Knowledge' }]}
                 actions={<><Button size="sm" variant="highlight">That fixed it</Button><Button size="sm" variant="secondary" onPress={() => setFixTried('failed')}>Still dropping</Button></>}>
-                <ol className="it-steps"><li>Open the VPN app and choose <b>Gateway</b>.</li><li>Pick <b>Mumbai</b> instead of Auto.</li><li>Reconnect. Mitra checks the line for 2 minutes.</li></ol>
+                <ol className="it-steps"><li>Open the VPN app and choose <b>Gateway</b>.</li><li>Pick <b>Mumbai</b> instead of Auto.</li><li>Reconnect. Illuminaite checks the line for 2 minutes.</li></ol>
               </AnswerCard>
             )}
             {fixTried === 'failed' && (
@@ -117,7 +117,7 @@ export function IncidentFlow({ initialStage = 0 }: { initialStage?: Stage }) {
                   <div><dt>Already tried</dt><dd>Gateway switch (KB-0412)</dd></div>
                   <div><dt>Expected fix</dt><dd>Within 1 hour</dd></div>
                 </dl>
-                <div className="it-preview-foot"><span>Mitra keeps you updated here. You can reply any time.</span><Button size="sm" variant="ghost">Edit</Button>
+                <div className="it-preview-foot"><span>Illuminaite keeps you updated here. You can reply any time.</span><Button size="sm" variant="ghost">Edit</Button>
                   <Button size="sm" variant="highlight" iconEnd={I.arrow} isDisabled={submitted} onPress={() => { setSubmitted(true); at(500, () => go(1)); }}>{submitted ? 'Sent' : 'Send to IT'}</Button></div>
               </section>
             )}
@@ -125,7 +125,7 @@ export function IncidentFlow({ initialStage = 0 }: { initialStage?: Stage }) {
           <Side title="Why this beats a portal form" items={[
             ['No form', 'Priya wrote one sentence. Service, device, priority and logs were filled for her.'],
             ['Fix first', 'Known fixes are offered before a ticket exists, and deflections are counted.'],
-            ['Context', 'Mitra already knew 6 colleagues had the same problem.'],
+            ['Context', 'Illuminaite already knew 6 colleagues had the same problem.'],
           ]} />
         </div>
       )}
@@ -134,7 +134,7 @@ export function IncidentFlow({ initialStage = 0 }: { initialStage?: Stage }) {
         <div className="it-stage" key="s1">
           <div className="it-stage-main">
             <span className="it-persona"><span className="it-av">MK</span><span>Seen by <b>Meera</b>, service desk, in the case view</span></span>
-            <AgentByline context="INC-4131 · arrived 2 minutes ago" state="idle">
+            <AgentByline name="Illuminaite" context="INC-4131 · arrived 2 minutes ago" state="idle">
               This isn’t one person’s problem. <b>7 reports in 2 hours</b>, all on VPN client 6.2, which device management pushed to 340 laptops yesterday. I’d treat it as one incident with one fix.
             </AgentByline>
             <AnswerCard icon={I.compass} title="Suggested triage" confidence={{ label: '88% confident', tone: 'success' }}
@@ -144,13 +144,13 @@ export function IncidentFlow({ initialStage = 0 }: { initialStage?: Stage }) {
                 { label: 'Category', value: 'Remote access · VPN client' },
                 { label: 'Priority', value: 'P2 · 7 people, 2 with client calls today' },
                 { label: 'Likely cause', value: 'VPN client 6.2 rollout (change CHG-0198)' },
-                { label: 'Assign to', value: 'Endpoint team, with Mitra running the steps' },
+                { label: 'Assign to', value: 'Endpoint team, with Illuminaite running the steps' },
               ]} />
             </AnswerCard>
           </div>
           <Side title="Why this beats manual triage" items={[
             ['Pattern, not tickets', 'Similar reports are grouped before seven agents work seven tickets.'],
-            ['Cause, not category', 'Mitra links the recent change, with sources, instead of only a category.'],
+            ['Cause, not category', 'Illuminaite links the recent change, with sources, instead of only a category.'],
             ['One click', 'Accept or correct. Corrections improve the next triage.'],
           ]} />
         </div>
@@ -186,7 +186,7 @@ export function IncidentFlow({ initialStage = 0 }: { initialStage?: Stage }) {
       {stage === 3 && (
         <div className="it-stage" key="s3">
           <div className="it-stage-main">
-            <span className="it-persona"><span className="it-av" data-agent>M</span><span>Mitra runs it; <b>Meera</b> watches and can stop or undo</span></span>
+            <span className="it-persona"><span className="it-av" data-agent>I</span><span>Illuminaite runs it; <b>Meera</b> watches and can stop or undo</span></span>
             <PlanCard title={running === 'done' ? 'Fixed for all 7' : 'Running the plan'} meta={['INC-4131', '7 laptops']} badge={running === 'done' ? 'Done' : 'Running'} progress={progress}
               noteIcon={I.clock} note={running === 'done' ? 'Resolved in 18 minutes' : 'Live'}
               action={running === 'done' ? <Button variant="highlight" iconEnd={I.arrow} onPress={() => go(4)}>Close and learn</Button> : <Button variant="secondary">Stop</Button>}>
@@ -218,15 +218,15 @@ export function IncidentFlow({ initialStage = 0 }: { initialStage?: Stage }) {
               <div><b>340</b><span>laptops protected</span></div>
             </div>
             <span className="it-persona"><span className="it-av">PN</span><span><b>Priya</b> gets this in chat</span></span>
-            <AgentByline context="INC-4131 · resolved" state="idle">Your VPN is fixed. We rolled your laptop back to version 6.1, and your connection has been stable for 5 minutes. You’re good for your 11:00 call.</AgentByline>
+            <AgentByline name="Illuminaite" context="INC-4131 · resolved" state="idle">Your VPN is fixed. We rolled your laptop back to version 6.1, and your connection has been stable for 5 minutes. You’re good for your 11:00 call.</AgentByline>
             <div className="it-row"><span className="it-count">Was this sorted?</span>
               <div className="it-thumbs" role="group" aria-label="Rate the fix"><Chip selected={rating === 'up'} onPress={() => setRating('up')}>Yes, all good</Chip><Chip selected={rating === 'down'} onPress={() => setRating('down')}>Still a problem</Chip></div>
               {rating === 'down' && <Tag tone="warning">Reopened and sent to Meera</Tag>}
             </div>
             <section className="hm-doc" aria-label="Knowledge draft">
-              <div className="hm-doc-head"><span className="ill-eyebrow">Mitra drafted from this case · for Meera</span><Tag tone={kb === 'published' ? 'success' : 'neutral'}>{kb === 'published' ? 'Published' : 'Draft'}</Tag></div>
+              <div className="hm-doc-head"><span className="ill-eyebrow">Illuminaite drafted from this case · for Meera</span><Tag tone={kb === 'published' ? 'success' : 'neutral'}>{kb === 'published' ? 'Published' : 'Draft'}</Tag></div>
               <h3>VPN drops every few minutes after client 6.2</h3>
-              <dl><dt>Symptom</dt><dd>Connection drops every 3 to 5 minutes on client 6.2.</dd><dt>Fix</dt><dd>Roll back to 6.1. Mitra can do this for you; just ask.</dd><dt>Follow-up</dt><dd>Problem PRB-0077 opened for the vendor fix. 6.2 rollout stays paused.</dd></dl>
+              <dl><dt>Symptom</dt><dd>Connection drops every 3 to 5 minutes on client 6.2.</dd><dt>Fix</dt><dd>Roll back to 6.1. Illuminaite can do this for you; just ask.</dd><dt>Follow-up</dt><dd>Problem PRB-0077 opened for the vendor fix. 6.2 rollout stays paused.</dd></dl>
               <div className="hm-review-actions">{kb === 'draft' ? <><Button size="sm" variant="ghost">Edit</Button><Button size="sm" variant="highlight" onPress={() => setKb('published')}>Publish</Button></> : <Tag tone="success">Next VPN report is answered from this</Tag>}</div>
             </section>
           </div>

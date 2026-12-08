@@ -4,15 +4,15 @@ import { AgentMark, AskDock } from '@illuminaite/ai';
 import { I, useTimers } from '../home/shell';
 
 /*
- * Service desk dashboard. Not a wall of widgets: Mitra writes the brief, surfaces the few
+ * Service desk dashboard. Not a wall of widgets: Illuminaite writes the brief, surfaces the few
  * decisions only a person can make, sorts the queue by predicted SLA risk, spots patterns
  * before they become major incidents, and keeps an undo-able ledger of everything it did.
  */
 
-type MitraState = 'resolving' | 'plan' | 'waiting' | 'triaged' | 'human';
+type IlluminaiteState = 'resolving' | 'plan' | 'waiting' | 'triaged' | 'human';
 interface Case {
   id: string; title: string; who: string; service: string; prio: 1 | 2 | 3 | 4;
-  slaLeft: number; slaTotal: number; mitra: MitraState; conf?: number; owner: string; mine?: boolean;
+  slaLeft: number; slaTotal: number; mitra: IlluminaiteState; conf?: number; owner: string; mine?: boolean;
   summary: string; plan: string[]; similar?: number;
 }
 const CASES: Case[] = [
@@ -23,16 +23,16 @@ const CASES: Case[] = [
   { id: 'REQ-2290', title: 'Access to finance reporting workspace', who: 'Arjun P · Finance', service: 'Identity', prio: 3, slaLeft: 190, slaTotal: 480, mitra: 'waiting', owner: 'AI',
     summary: 'Standard access. Peers in Finance already have it. Waiting on cost-centre owner approval, nudged 20 min ago.', plan: ['Approval from cost-centre owner', 'Add to finance-reporting group', 'Verify sign-in works'] },
   { id: 'INC-4129', title: 'Printer on floor 3 shows offline', who: 'Leela S · Ops', service: 'Facilities IT', prio: 4, slaLeft: 300, slaTotal: 960, mitra: 'resolving', conf: 95, owner: 'AI',
-    summary: 'Print server lost the queue after a restart. Mitra is re-adding it; no human needed.', plan: ['Re-add printer queue', 'Send test page', 'Confirm with requester'] },
+    summary: 'Print server lost the queue after a restart. Illuminaite is re-adding it; no human needed.', plan: ['Re-add printer queue', 'Send test page', 'Confirm with requester'] },
   { id: 'INC-4124', title: 'Outlook search returns nothing', who: 'Dev R · Legal', service: 'Email', prio: 3, slaLeft: 64, slaTotal: 480, mitra: 'human', conf: 54, owner: 'JT',
     summary: 'Low confidence. Index rebuild did not help. Needs an engineer to check the mailbox.', plan: ['Collect mailbox diagnostics', 'Escalate to Messaging team'] },
   { id: 'REQ-2287', title: 'New starter kit for Kavya (Mon)', who: 'HR system', service: 'Onboarding', prio: 3, slaLeft: 1440, slaTotal: 2880, mitra: 'resolving', conf: 99, owner: 'AI',
     summary: 'Joiner flow started from the HR record. Laptop ordered, accounts created, buddy assigned.', plan: ['Create accounts', 'Order laptop', 'Book day-one setup'] },
   { id: 'INC-4130', title: 'Payroll export job failed', who: 'Scheduler', service: 'Payroll', prio: 2, slaLeft: 95, slaTotal: 240, mitra: 'plan', conf: 81, owner: 'MK', mine: true,
-    summary: 'Nightly export hit a disk quota. Mitra proposes clearing 30-day temp files and re-running.', plan: ['Clear temp files older than 30 days', 'Re-run export', 'Notify Payroll'] },
+    summary: 'Nightly export hit a disk quota. Illuminaite proposes clearing 30-day temp files and re-running.', plan: ['Clear temp files older than 30 days', 'Re-run export', 'Notify Payroll'] },
 ];
 
-const MITRA: Record<MitraState, { label: string; tone: TagTone; working?: boolean }> = {
+const MITRA: Record<IlluminaiteState, { label: string; tone: TagTone; working?: boolean }> = {
   resolving: { label: 'Resolving', tone: 'success', working: true },
   plan: { label: 'Plan ready', tone: 'highlight' },
   waiting: { label: 'Waiting on approver', tone: 'neutral' },
@@ -52,9 +52,9 @@ function Spark({ d, tone }: { d: number[]; tone?: 'good' | 'bad' }) {
 
 interface Decision { id: string; kind: string; icon: ReactNode; tone: 'danger' | 'highlight' | 'warning'; title: string; body: string; yes: string; done?: string }
 const DECISIONS: Decision[] = [
-  { id: 'd1', kind: 'Emergency change · P1', icon: I.undo, tone: 'danger', title: 'Roll back the gateway change on checkout', body: 'Fixes INC-4127 (92% match). Reversible. Mitra re-applies the change in one step if errors persist.', yes: 'Approve rollback' },
-  { id: 'd2', kind: 'Mitra wants to act on 7 tickets', icon: I.route, tone: 'highlight', title: 'Group 7 VPN reports into one issue and pause the 6.2 rollout', body: 'Same client version, same symptom, 2 hours. Pausing affects 340 laptops queued for tonight.', yes: 'Approve both' },
-  { id: 'd3', kind: 'Low confidence · 54%', icon: I.help, tone: 'warning', title: 'Who should own the Outlook search case?', body: 'Index rebuild did not help. Mitra suggests the Messaging team, based on 3 similar cases.', yes: 'Send to Messaging' },
+  { id: 'd1', kind: 'Emergency change · P1', icon: I.undo, tone: 'danger', title: 'Roll back the gateway change on checkout', body: 'Fixes INC-4127 (92% match). Reversible. Illuminaite re-applies the change in one step if errors persist.', yes: 'Approve rollback' },
+  { id: 'd2', kind: 'Illuminaite wants to act on 7 tickets', icon: I.route, tone: 'highlight', title: 'Group 7 VPN reports into one issue and pause the 6.2 rollout', body: 'Same client version, same symptom, 2 hours. Pausing affects 340 laptops queued for tonight.', yes: 'Approve both' },
+  { id: 'd3', kind: 'Low confidence · 54%', icon: I.help, tone: 'warning', title: 'Who should own the Outlook search case?', body: 'Index rebuild did not help. Illuminaite suggests the Messaging team, based on 3 similar cases.', yes: 'Send to Messaging' },
 ];
 
 interface Entry { id: number; time: string; text: ReactNode; undone?: boolean; undo?: boolean }
@@ -107,7 +107,7 @@ export function Dashboard() {
   const kpis = [
     { id: 'all' as Filter, label: 'Open work', value: String(cases.length + 16), delta: '−9 vs yesterday', good: true, d: [31, 30, 33, 29, 27, 26, 23] },
     { id: 'risk' as Filter, label: 'At risk of SLA', value: String(cases.filter((c) => risk(c) !== 'ok').length), delta: 'next breach in 22m', good: false, d: [2, 3, 2, 4, 3, 5, 4] },
-    { id: 'mitra' as Filter, label: 'Resolved by Mitra today', value: '64%', delta: '+11 pts this week', good: true, d: [41, 46, 50, 53, 55, 60, 64] },
+    { id: 'mitra' as Filter, label: 'Resolved by Illuminaite today', value: '64%', delta: '+11 pts this week', good: true, d: [41, 46, 50, 53, 55, 60, 64] },
     { id: 'all' as Filter, label: 'Median time to resolve', value: '1h 12m', delta: '−38% vs last month', good: true, d: [190, 170, 150, 120, 110, 90, 72] },
     { id: 'all' as Filter, label: 'Employee satisfaction', value: '4.7', delta: '212 ratings', good: true, d: [4.2, 4.3, 4.4, 4.4, 4.6, 4.6, 4.7] },
   ];
@@ -117,9 +117,9 @@ export function Dashboard() {
       <PageHeader eyebrow="Service desk · IT" meta="Tuesday, 8 December · 21:28" title="Good evening, Srikanth."
         actions={<><Button variant="secondary" size="sm" iconStart={I.filter}>Customise</Button><Button variant="highlight" size="sm" iconStart={I.plus}>New incident</Button></>} />
 
-      <section className="it-brief" aria-label="Mitra's brief">
+      <section className="it-brief" aria-label="Illuminaite's brief">
         <AgentMark size="md" state={working ? 'working' : 'idle'} />
-        <p>Mitra handled <b>64% of today's work</b> without a person. One P1 is open on EU checkout and a rollback is ready. A VPN issue is spreading from one client update. <b>{open} decisions need you</b>; everything else is on track.</p>
+        <p>Illuminaite handled <b>64% of today's work</b> without a person. One P1 is open on EU checkout and a rollback is ready. A VPN issue is spreading from one client update. <b>{open} decisions need you</b>; everything else is on track.</p>
         <div className="it-brief-actions"><Button variant="highlight" size="sm" iconEnd={I.arrow} onPress={() => document.getElementById('it-decisions')?.scrollIntoView({ behavior: 'smooth' })}>Review decisions</Button></div>
       </section>
 
@@ -136,7 +136,7 @@ export function Dashboard() {
       <div className="it-grid">
         <div className="it-col">
           <section className="it-card" id="it-decisions" aria-labelledby="it-dec-h">
-            <div className="it-card-head"><h2 id="it-dec-h">Needs your decision</h2><span className="it-count">{open} open</span><span className="hm-grow" /><span className="it-count">Mitra only asks when policy or confidence requires it</span></div>
+            <div className="it-card-head"><h2 id="it-dec-h">Needs your decision</h2><span className="it-count">{open} open</span><span className="hm-grow" /><span className="it-count">Illuminaite only asks when policy or confidence requires it</span></div>
             <div className="it-decisions">
               {DECISIONS.map((d) => (
                 <article key={d.id} className="it-decision" data-state={decided[d.id] ? 'done' : undefined}>
@@ -156,14 +156,14 @@ export function Dashboard() {
               <h2 id="it-q-h">Queue, sorted by SLA risk</h2><span className="it-count">{rows.length}</span><span className="hm-grow" />
               <div className="it-filters" role="group" aria-label="Filter queue">
                 {(['all', 'mine', 'risk', 'mitra'] as Filter[]).map((f) => (
-                  <Chip key={f} selected={filter === f} onPress={() => setFilter(f)}>{{ all: 'All', mine: 'Mine', risk: 'At risk', mitra: 'Mitra handling' }[f]}</Chip>
+                  <Chip key={f} selected={filter === f} onPress={() => setFilter(f)}>{{ all: 'All', mine: 'Mine', risk: 'At risk', mitra: 'Illuminaite handling' }[f]}</Chip>
                 ))}
                 {scope && <Chip selected onPress={() => setScope(null)}>{scope} ×</Chip>}
               </div>
             </div>
-            {rows.length === 0 ? <div className="it-empty">Nothing here. Mitra will add cases as they arrive.</div> : (
+            {rows.length === 0 ? <div className="it-empty">Nothing here. Illuminaite will add cases as they arrive.</div> : (
               <table className="it-table">
-                <thead><tr><th>ID</th><th>Summary</th><th>P</th><th>SLA</th><th className="it-hide-sm">Mitra</th><th className="it-hide-sm">Owner</th></tr></thead>
+                <thead><tr><th>ID</th><th>Summary</th><th>P</th><th>SLA</th><th className="it-hide-sm">Agent</th><th className="it-hide-sm">Owner</th></tr></thead>
                 <tbody>
                   {rows.map((c) => {
                     const m = MITRA[c.mitra];
@@ -175,7 +175,7 @@ export function Dashboard() {
                         <td><span className="it-prio" data-p={c.prio}>P{c.prio}</span></td>
                         <td><span className="it-sla" data-risk={risk(c)}><span className="it-sla-bar"><span style={{ width: `${Math.max(4, (c.slaLeft / c.slaTotal) * 100)}%` }} /></span><span className="it-sla-text">{fmt(c.slaLeft)}</span></span></td>
                         <td className="it-hide-sm"><span className="it-mitra">{m.working ? <AgentMark size="sm" state="working" /> : null}<Tag tone={m.tone}>{m.label}{c.conf && c.mitra !== 'resolving' ? ` · ${c.conf}%` : ''}</Tag></span></td>
-                        <td className="it-hide-sm"><span className="it-owner"><span className="it-av" data-agent={c.owner === 'AI' || undefined}>{c.owner === 'AI' ? 'M' : c.owner}</span>{c.owner === 'AI' ? 'Mitra' : ''}</span></td>
+                        <td className="it-hide-sm"><span className="it-owner"><span className="it-av" data-agent={c.owner === 'AI' || undefined}>{c.owner === 'AI' ? 'I' : c.owner}</span>{c.owner === 'AI' ? 'Illuminaite' : ''}</span></td>
                       </tr>
                     );
                   })}
@@ -190,7 +190,7 @@ export function Dashboard() {
             <section className="it-drawer" aria-label={`Case ${sel.id}`} key={sel.id}>
               <div className="it-drawer-top"><span className="it-id">{sel.id}</span><span className="it-prio" data-p={sel.prio}>P{sel.prio}</span><span className="hm-grow" /><button type="button" className="it-undo" onClick={() => setSelected(null)} aria-label="Close case">Close</button></div>
               <h2>{sel.title}</h2>
-              <div className="it-drawer-sec"><span className="ill-eyebrow">Mitra's read</span><p>{sel.summary}</p></div>
+              <div className="it-drawer-sec"><span className="ill-eyebrow">Illuminaite's read</span><p>{sel.summary}</p></div>
               <div className="it-drawer-sec"><span className="ill-eyebrow">Triage</span>
                 <div className="it-triage"><Tag>{sel.service}</Tag><Tag>{`P${sel.prio}`}</Tag>{sel.conf && <Tag tone={sel.conf > 80 ? 'success' : 'warning'}>{`${sel.conf}% confident`}</Tag>}{sel.similar && <Tag tone="warning">{`${sel.similar} similar`}</Tag>}</div>
               </div>
@@ -199,25 +199,25 @@ export function Dashboard() {
               </div>
               <div className="it-drawer-actions">
                 {sel.mitra === 'resolving'
-                  ? <Tag tone="success">Mitra is running this plan</Tag>
-                  : <><Button size="sm" variant="highlight" iconEnd={I.arrow} onPress={() => handOff(sel)}>Let Mitra run it</Button><Button size="sm" variant="secondary">Edit plan</Button><Button size="sm" variant="ghost">Take it myself</Button></>}
+                  ? <Tag tone="success">Illuminaite is running this plan</Tag>
+                  : <><Button size="sm" variant="highlight" iconEnd={I.arrow} onPress={() => handOff(sel)}>Let Illuminaite run it</Button><Button size="sm" variant="secondary">Edit plan</Button><Button size="sm" variant="ghost">Take it myself</Button></>}
               </div>
             </section>
           ) : (
             <section className="it-signal" aria-labelledby="it-sig-h">
               <div className="it-card-head"><IconTile size="sm" tone="warning">{I.pulse}</IconTile><h3 id="it-sig-h">Pattern spotted: VPN drops</h3></div>
               <div className="it-dots" aria-hidden>{[1, 1, 2, 1, 1, 2, 1, 3, 5, 7, 9].map((v, i) => <span key={i} style={{ height: `${v * 10 + 8}%` }} data-hot={i > 6 || undefined} />)}</div>
-              <p>Reports tripled in 2 hours, all on VPN client 6.2. Mitra can link them and pause the rollout before tonight's batch of 340 laptops.</p>
+              <p>Reports tripled in 2 hours, all on VPN client 6.2. Illuminaite can link them and pause the rollout before tonight's batch of 340 laptops.</p>
               <div className="it-row"><Button size="sm" variant="highlight" onPress={() => decide(DECISIONS[1]!)} isDisabled={decided.d2}>{decided.d2 ? 'Handled' : 'Link and pause'}</Button><Button size="sm" variant="ghost">See the 7 reports</Button></div>
             </section>
           )}
 
           <section className="it-card" aria-labelledby="it-l-h">
-            <div className="it-card-head"><h2 id="it-l-h">What Mitra did</h2><span className="hm-grow" /><span className="it-count">Every action can be audited</span></div>
+            <div className="it-card-head"><h2 id="it-l-h">What Illuminaite did</h2><span className="hm-grow" /><span className="it-count">Every action can be audited</span></div>
             <ol className="it-ledger">
               {ledger.slice(0, 6).map((e) => (
                 <li key={e.id} data-undone={e.undone || undefined}>
-                  <span className="it-av" data-agent>M</span>
+                  <span className="it-av" data-agent>I</span>
                   <span>{e.text}<time>{e.time}</time></span>
                   {e.undo && !e.undone ? <button type="button" className="it-undo" onClick={() => setLedger((l) => l.map((x) => (x.id === e.id ? { ...x, undone: true } : x)))}>{I.undo}Undo</button> : e.undone ? <Tag>Undone</Tag> : <span />}
                 </li>
@@ -233,9 +233,9 @@ export function Dashboard() {
         </aside>
       </div>
 
-      <AskDock className="it-dock" onSubmit={submit} value={ask} onChange={setAsk} isWorking={working} workingLabel="Filtering the queue"
-        placeholder="Ask about the desk or tell Mitra what to do, e.g. show P1 and P2 breaching before 23:00"
-        suggestions={<><Chip onPress={() => submit('p1p2')}>Show P1 and P2 at risk</Chip><Chip>What's driving breaches this week?</Chip><Chip>Hand all printer cases to Mitra</Chip></>} />
+      <AskDock className="it-dock" label="Ask Illuminaite" onSubmit={submit} value={ask} onChange={setAsk} isWorking={working} workingLabel="Filtering the queue"
+        placeholder="Ask about the desk or tell Illuminaite what to do, e.g. show P1 and P2 breaching before 23:00"
+        suggestions={<><Chip onPress={() => submit('p1p2')}>Show P1 and P2 at risk</Chip><Chip>What's driving breaches this week?</Chip><Chip>Hand all printer cases to Illuminaite</Chip></>} />
     </div>
   );
 }

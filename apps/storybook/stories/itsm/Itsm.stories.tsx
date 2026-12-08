@@ -11,7 +11,7 @@ import '../home/home.css';
 import './itsm.css';
 
 /*
- * Mitra ITSM: the service desk dashboard and the incident user flow in one shell.
+ * Illuminaite ITSM: the service desk dashboard and the incident user flow in one shell.
  */
 
 type View = 'desk' | 'flow';
@@ -19,11 +19,11 @@ function Itsm({ view: initialView = 'desk', initialMode = 'light', stage = 0 }: 
   const [mode, setMode] = useState<'light' | 'dark'>(initialMode);
   const [view, setView] = useState<View>(initialView);
   return (
-    <SidebarProvider storageKey="mitra-itsm-sidebar">
+    <SidebarProvider storageKey="illuminaite-itsm-sidebar">
       <ThemeProvider brand="mitra" mode={mode} className="hm">
-        <Sidebar label="Mitra" appearance="brand">
+        <Sidebar label="Illuminaite" appearance="brand">
           <SidebarHeader>
-            <span className="hm-logo"><AgentMark size="md" /><span className="hm-logo-word">mitra</span></span>
+            <span className="hm-logo"><AgentMark size="md" /><span className="hm-logo-word">illuminaite</span></span>
             <SidebarTrigger />
           </SidebarHeader>
           <div className="hm-cta"><Button variant="highlight" iconStart={I.plus}>New incident</Button></div>
@@ -36,7 +36,7 @@ function Itsm({ view: initialView = 'desk', initialMode = 'light', stage = 0 }: 
               <SidebarItem label="Problems" icon={I.pulse} />
               <SidebarItem label="Changes" icon={I.route} />
             </SidebarSection>
-            <SidebarSection title="Mitra">
+            <SidebarSection title="Illuminaite">
               <SidebarItem label="Knowledge" icon={I.book} />
               <SidebarItem label="Workflows" icon={I.wrench} />
               <SidebarItem label="Insights" icon={I.chart} />
@@ -56,7 +56,7 @@ function Itsm({ view: initialView = 'desk', initialMode = 'light', stage = 0 }: 
 }
 
 const meta: Meta<typeof Itsm> = {
-  title: 'Showcase/Mitra ITSM',
+  title: 'Showcase/Illuminaite ITSM',
   component: Itsm,
   argTypes: {
     view: { control: 'inline-radio', options: ['desk', 'flow'] },
@@ -65,7 +65,7 @@ const meta: Meta<typeof Itsm> = {
   },
   parameters: {
     layout: 'fullscreen', bleed: true,
-    docs: { description: { component: 'Service desk dashboard and the incident flow: report, triage, plan and approve, run, resolve and learn. Mitra does the legwork; people decide where policy or confidence needs them.' } },
+    docs: { description: { component: 'Service desk dashboard and the incident flow: report, triage, plan and approve, run, resolve and learn. Illuminaite does the legwork; people decide where policy or confidence needs them.' } },
   },
 };
 export default meta;
