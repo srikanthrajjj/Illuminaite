@@ -7,8 +7,12 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Chromatic needs git history to find baselines
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -29,3 +33,13 @@ jobs:
         with:
           name: storybook-static
           path: apps/storybook/storybook-static
+      # Publishes Storybook to Chromatic: a shareable link per branch and PR, plus visual change review.
+      # Skipped until the CHROMATIC_PROJECT_TOKEN repository secret is added.
+      - name: Publish Storybook to Chromatic
+        if: env.CHROMATIC_PROJECT_TOKEN != ''
+        uses: chromaui/action@v18
+        with:
+          projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+          storybookBuildDir: apps/storybook/storybook-static
+          exitZeroOnChanges: true
+          onlyChanged: false
