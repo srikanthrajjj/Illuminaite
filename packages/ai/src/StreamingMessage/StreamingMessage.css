@@ -1,114 +1,192 @@
-/* AI surface: glass card with a gradient hairline that brightens while the model works. */
+/*
+ * AI message, current-generation style: no bubble or card. The answer sits on the
+ * canvas beside a living agent orb. Words resolve out of blur as they arrive,
+ * reasoning previews live then folds away, and actions appear once it is done.
+ */
 .ill-stream {
-  --_edge: var(--effect-glass-border);
-  position: relative;
+  --_orb: var(--space-6);
   display: grid;
-  gap: var(--space-3);
-  padding: var(--space-5);
+  grid-template-columns: var(--_orb) minmax(0, 1fr);
+  column-gap: var(--space-4);
   max-width: 72ch;
   color: var(--color-text-primary);
-  background: var(--effect-glass);
-  backdrop-filter: blur(var(--effect-blur));
-  border-radius: var(--component-stream-radius);
-  box-shadow: var(--effect-shadow-raised);
-  overflow: hidden;
 }
-.ill-stream::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  padding: 1px;
-  border-radius: inherit;
-  background: linear-gradient(140deg, var(--_edge), transparent 40%, transparent 60%, var(--_edge));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); /* token-lint-ignore: mask uses alpha only */
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-  transition: background var(--motion-slow);
-}
-.ill-stream[data-status='streaming'] { --_edge: var(--effect-glow-strong); }
+.ill-stream__rail { padding-top: var(--space-1); }
+.ill-stream__main { display: grid; gap: var(--space-3); min-width: 0; }
 
-/* A thin light that travels along the top edge while streaming. */
-.ill-stream__progress {
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 1px;
-  opacity: 0;
-  background: linear-gradient(90deg, transparent, var(--ai-accent), transparent);
-  background-size: 40% 100%;
-  background-repeat: no-repeat;
-  transition: opacity var(--motion-base);
-}
-.ill-stream[data-status='streaming'] .ill-stream__progress {
-  opacity: 1;
-  animation: ill-travel calc(var(--motion-slow) * 5) cubic-bezier(var(--ease-standard)) infinite;
-}
-@keyframes ill-travel { from { background-position: -40% 0; } to { background-position: 140% 0; } }
-
-.ill-stream__header { display: flex; align-items: center; gap: var(--space-3); min-height: var(--space-8); }
-.ill-stream__spacer { flex: 1; }
-.ill-stream__author { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); letter-spacing: var(--font-tracking-snug); }
-
-/* Agent mark: a conic ring that turns while the agent is working. */
-.ill-stream__agent {
+/* ---------- Agent orb ---------- */
+.ill-orb {
   position: relative;
-  display: grid;
-  place-items: center;
-  width: var(--space-8);
-  height: var(--space-8);
-  border-radius: var(--brand-radius-control);
-  background: conic-gradient(from var(--_angle, 0deg), var(--ai-accent), transparent 35%, transparent 65%, var(--ai-accent));
+  display: block;
+  width: var(--_orb, var(--space-6));
+  height: var(--_orb, var(--space-6));
+  isolation: isolate;
 }
-.ill-stream__agent[data-active] { animation: ill-turn calc(var(--motion-slow) * 6) linear infinite; }
-@property --_angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-@keyframes ill-turn { to { --_angle: 360deg; } }
-.ill-stream__agent-core {
-  display: grid;
-  place-items: center;
-  width: calc(100% - var(--focus-width) * 2);
-  height: calc(100% - var(--focus-width) * 2);
-  border-radius: calc(var(--brand-radius-control) - var(--focus-width));
-  background: var(--color-surface-raised);
-  color: var(--ai-accent);
+.ill-orb[data-size='sm'] { --_orb: var(--space-5); }
+.ill-orb__body, .ill-orb__aura { position: absolute; inset: 0; border-radius: 50%; }
+.ill-orb__body {
+  background:
+    radial-gradient(circle at 32% 28%, color-mix(in oklab, white 70%, transparent), transparent 42%),
+    conic-gradient(from var(--_spin, 0deg),
+      var(--ai-accent),
+      color-mix(in oklab, var(--ai-accent) 35%, var(--color-surface-canvas)),
+      color-mix(in oklab, var(--ai-accent) 70%, white),
+      var(--ai-accent));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, white 25%, transparent);
+  transition: transform var(--motion-slow) cubic-bezier(var(--ease-emphasized));
+}
+.ill-orb__aura {
+  z-index: -1;
+  background: var(--ai-accent);
+  filter: blur(var(--space-2));
+  opacity: 0.25;
+  transition: opacity var(--motion-slow);
+}
+.ill-orb[data-active] .ill-orb__body {
+  animation:
+    ill-orb-spin calc(var(--motion-slow) * 8) linear infinite,
+    ill-orb-breathe calc(var(--motion-slow) * 5) cubic-bezier(var(--ease-standard)) infinite alternate;
+}
+.ill-orb[data-active] .ill-orb__aura {
+  opacity: 0.6;
+  animation: ill-orb-aura calc(var(--motion-slow) * 5) cubic-bezier(var(--ease-standard)) infinite alternate;
+}
+@property --_spin { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes ill-orb-spin { to { --_spin: 360deg; } }
+@keyframes ill-orb-breathe {
+  0% { transform: scale(0.9); border-radius: 50%; }
+  50% { border-radius: 46% 54% 52% 48% / 52% 46% 54% 48%; }
+  100% { transform: scale(1.04); border-radius: 50%; }
+}
+@keyframes ill-orb-aura { from { transform: scale(0.85); opacity: 0.35; } to { transform: scale(1.35); opacity: 0.7; } }
+
+/* ---------- Header ---------- */
+.ill-stream__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--space-6);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
+}
+.ill-stream__spacer { flex: 1; }
+.ill-stream__author { font-weight: var(--font-weight-semibold); letter-spacing: var(--font-tracking-snug); }
+
+/* Thinking: a light sweeps through the label. */
+.ill-stream__thinking {
+  font-weight: var(--font-weight-medium);
+  color: transparent;
+  background: linear-gradient(100deg,
+    var(--color-text-muted) 0%, var(--color-text-muted) 38%,
+    var(--color-text-primary) 46%, var(--ai-accent) 50%, var(--color-text-primary) 54%,
+    var(--color-text-muted) 62%, var(--color-text-muted) 100%);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: ill-shimmer calc(var(--motion-slow) * 7) linear infinite;
+}
+@keyframes ill-shimmer { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+
+.ill-stream__thought {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  border-radius: var(--brand-radius-control);
+  transition: color var(--motion-fast);
+  animation: ill-fade var(--motion-slow) both;
+}
+.ill-stream__thought:hover { color: var(--color-text-secondary); }
+.ill-stream__thought:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); }
+.ill-stream__thought--static { cursor: default; }
+.ill-stream__thought svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--motion-base) cubic-bezier(var(--ease-emphasized)); }
+.ill-stream__thought[aria-expanded='true'] svg { transform: rotate(90deg); }
+
+/* ---------- Reasoning ---------- */
+.ill-stream__reasoning {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--motion-slow) cubic-bezier(var(--ease-emphasized)), opacity var(--motion-slow);
+  opacity: 0;
+}
+.ill-stream__reasoning > p {
+  min-height: 0;
+  overflow: hidden;
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  border-inline-start: 1px solid var(--color-border-default);
+  font-size: var(--font-size-sm);
+  line-height: 1.65;
+  color: var(--color-text-muted);
+  white-space: pre-wrap;
+}
+.ill-stream__reasoning[data-mode='open'] { grid-template-rows: 1fr; opacity: 1; }
+/* While thinking, show the latest lines rolling up under a fade. */
+.ill-stream__reasoning[data-mode='live'] { grid-template-rows: 1fr; opacity: 1; }
+.ill-stream__reasoning[data-mode='live'] > p {
+  max-height: 4.95em;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 55%);
+  mask-image: linear-gradient(to bottom, transparent, black 55%);
 }
 
-.ill-stream__body { min-height: 1.7em; }
+/* ---------- Steps ---------- */
+.ill-stream__steps { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.ill-stream__step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  animation: ill-rise var(--motion-slow) cubic-bezier(var(--ease-emphasized)) both;
+}
+.ill-stream__step-icon { display: grid; place-items: center; width: 1em; height: 1em; flex: none; }
+.ill-stream__step-icon svg { width: 100%; height: 100%; fill: none; stroke: var(--ai-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ill-stream__step[data-status='running'] .ill-stream__step-icon {
+  border-radius: 50%;
+  border: 2px solid color-mix(in oklab, var(--ai-accent) 25%, transparent);
+  border-top-color: var(--ai-accent);
+  box-sizing: border-box;
+  animation: ill-spin calc(var(--motion-slow) * 2.5) linear infinite;
+}
+.ill-stream__step[data-status='running'] .ill-stream__step-label {
+  color: transparent;
+  background: linear-gradient(100deg, var(--color-text-secondary) 40%, var(--color-text-primary) 50%, var(--color-text-secondary) 60%);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: ill-shimmer calc(var(--motion-slow) * 7) linear infinite;
+}
+.ill-stream__step[data-status='done'] { color: var(--color-text-muted); }
+.ill-stream__step[data-status='error'] { color: var(--color-danger-text); }
+@keyframes ill-spin { to { transform: rotate(360deg); } }
+
+/* ---------- Answer ---------- */
+.ill-stream__body:empty { display: none; }
 .ill-stream__text {
   margin: 0;
   font-size: var(--font-size-lg);
-  line-height: 1.7;
+  line-height: 1.72;
   letter-spacing: var(--font-tracking-snug);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
-.ill-stream__caret {
-  display: inline-block;
-  width: var(--focus-width);
-  height: 1.15em;
-  margin-inline-start: var(--focus-width);
-  vertical-align: -0.18em;
-  border-radius: var(--focus-width);
-  background: var(--component-stream-caret-color);
-  box-shadow: 0 0 var(--space-2) var(--effect-glow-strong);
-  animation: ill-caret var(--component-stream-caret-blink) steps(1) infinite;
+/* Each new word resolves from blur. Settled text is plain, so only new words animate. */
+.ill-stream__word {
+  animation: ill-reveal calc(var(--motion-slow) * 2) cubic-bezier(var(--ease-standard)) both;
 }
-@keyframes ill-caret { 50% { opacity: 0; } }
-
-/* Shimmering label while waiting for the first token. */
-.ill-stream__thinking {
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-medium);
-  color: transparent;
-  background: linear-gradient(90deg, var(--color-text-muted) 0%, var(--color-text-muted) 35%, var(--color-text-primary) 50%, var(--color-text-muted) 65%, var(--color-text-muted) 100%);
-  background-size: 250% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  animation: ill-shimmer calc(var(--motion-slow) * 6) linear infinite;
+@keyframes ill-reveal {
+  from { opacity: 0; filter: blur(var(--space-1)); color: var(--ai-accent); }
+  45% { opacity: 1; }
+  to { opacity: 1; filter: blur(0); }
 }
-@keyframes ill-shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
 
 .ill-stream__note { margin: 0; font-size: var(--font-size-xs); color: var(--color-text-muted); }
 .ill-stream__error {
@@ -121,14 +199,76 @@
   background: var(--color-danger-subtle);
   color: var(--color-danger-text);
   font-size: var(--font-size-sm);
+  animation: ill-rise var(--motion-slow) cubic-bezier(var(--ease-emphasized)) both;
 }
-.ill-stream__footer {
-  border-top: 1px solid var(--color-border-subtle);
-  padding-top: var(--space-3);
-  font-size: var(--font-size-sm);
+
+/* ---------- Sources ---------- */
+.ill-stream__sources { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.ill-stream__sources > li { animation: ill-rise var(--motion-slow) cubic-bezier(var(--ease-emphasized)) both; animation-delay: calc(var(--_i, 0) * var(--motion-fast) * 0.5); }
+.ill-stream__source {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 32ch;
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+  border-radius: var(--brand-radius-pill);
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  text-decoration: none;
+  transition: border-color var(--motion-fast), color var(--motion-fast), background var(--motion-fast);
+}
+a.ill-stream__source:hover { border-color: var(--ai-border); color: var(--color-text-primary); }
+a.ill-stream__source:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); }
+.ill-stream__source-n {
+  display: grid;
+  place-items: center;
+  min-width: var(--space-5);
+  height: var(--space-5);
+  border-radius: var(--brand-radius-pill);
+  background: color-mix(in oklab, var(--ai-accent) 16%, transparent);
+  color: var(--color-accent-text);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.ill-stream__source-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ill-stream__source-meta { color: var(--color-text-muted); white-space: nowrap; }
+
+/* ---------- Toolbar ---------- */
+.ill-stream__toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline-start: calc(var(--space-2) * -1);
+  animation: ill-fade var(--motion-slow) both;
+  animation-delay: var(--motion-base);
+}
+.ill-stream__tool {
+  display: grid;
+  place-items: center;
+  width: var(--space-8);
+  height: var(--space-8);
+  padding: 0;
+  border: 0;
+  border-radius: var(--brand-radius-control);
+  background: transparent;
   color: var(--color-text-muted);
+  cursor: pointer;
+  transition: background var(--motion-fast), color var(--motion-fast);
 }
+.ill-stream__tool svg { width: var(--space-4); height: var(--space-4); fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.ill-stream__tool[data-hovered] { background: var(--color-surface-overlay); color: var(--color-text-primary); }
+.ill-stream__tool[data-focus-visible] { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); }
+.ill-stream__tool[data-copied] { color: var(--color-accent-text); }
+
+.ill-stream__footer { font-size: var(--font-size-sm); color: var(--color-text-muted); }
+
+@keyframes ill-fade { from { opacity: 0; } }
+@keyframes ill-rise { from { opacity: 0; transform: translateY(var(--space-1)); } }
+
 @media (prefers-reduced-motion: reduce) {
-  .ill-stream__agent[data-active], .ill-stream__progress, .ill-stream__thinking { animation: none !important; }
+  .ill-orb__body, .ill-orb__aura, .ill-stream__thinking, .ill-stream__word,
+  .ill-stream__step-icon, .ill-stream__step-label { animation: none !important; }
   .ill-stream__thinking { color: var(--color-text-muted); }
 }

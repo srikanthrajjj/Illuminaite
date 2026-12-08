@@ -18,7 +18,7 @@ describe('StreamingMessage + useTextStream', () => {
   it('streams to completion and clears aria-busy', async () => {
     render(<Harness />);
     await userEvent.click(screen.getByText('go'));
-    await waitFor(() => expect(screen.getByText('Three incidents need review today.')).toBeTruthy());
+    await waitFor(() => expect(document.querySelector('.ill-stream__text')?.textContent).toBe('Three incidents need review today.'));
     const live = document.querySelector('[aria-live]')!;
     expect(live.getAttribute('aria-busy')).toBe('false');
     expect(document.querySelector('.ill-stream')!.getAttribute('data-status')).toBe('complete');
@@ -29,6 +29,33 @@ describe('StreamingMessage + useTextStream', () => {
     await userEvent.click(screen.getByText('go'));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('connection to the model was lost'));
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+  });
+
+  it('folds reasoning behind a toggle once the answer starts', async () => {
+    const { rerender } = render(<StreamingMessage text="" status="streaming" reasoning="Checking incidents first." />);
+    expect(document.querySelector('.ill-stream__reasoning')!.getAttribute('data-mode')).toBe('live');
+    rerender(<StreamingMessage text="Three incidents." status="complete" reasoning="Checking incidents first." />);
+    const toggle = await screen.findByRole('button', { name: /Thought for/ });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    await userEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('only animates newly arrived words', () => {
+    const { rerender } = render(<StreamingMessage text="One two" status="streaming" />);
+    rerender(<StreamingMessage text="One two three" status="streaming" />);
+    const words = [...document.querySelectorAll('.ill-stream__word')].map((w) => w.textContent);
+    expect(words.join('')).toBe('One two three');
+    expect(words.length).toBe(3);
+  });
+
+  it('shows sources and a copy action when complete', async () => {
+    const onCopy = vi.fn();
+    render(<StreamingMessage text="Done." status="complete" onCopy={onCopy} sources={[{ title: 'INC-1', href: '#a' }]} />);
+    expect(screen.getByRole('link', { name: /INC-1/ })).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Copy' }));
+    expect(onCopy).toHaveBeenCalledWith('Done.');
+    expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy();
   });
 
   it('shows a thinking state before the first token', () => {

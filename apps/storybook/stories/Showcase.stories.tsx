@@ -1,18 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { PromptComposer, StreamingMessage, replayStream, useTextStream } from '@illuminaite/ai';
-import { Button } from '@illuminaite/react';
-
-const ANSWERS: Record<string, string> = {
-  default:
-    'Three incidents need attention today. The payment outage in EU-West is the most urgent, with 1,240 failed checkouts since 09:10. ' +
-    'I am less certain about the cause: the pattern matches last week\'s certificate rotation, but I could not confirm it from the logs I can see.',
-};
+import { PromptComposer, StreamingMessage } from '@illuminaite/ai';
+import { DEMO_SOURCES, useAgentDemo } from './agentDemo';
 
 function Assistant() {
-  const s = useTextStream();
+  const s = useAgentDemo({ speedMs: 40, thinkMs: 2800 });
   const [asked, setAsked] = useState<string | null>(null);
-  const ask = (q: string) => { setAsked(q); s.start(() => replayStream(ANSWERS.default!, { delayMs: 45, stallMs: 900 })); };
+  const ask = (q: string) => { setAsked(q); s.run(); };
   return (
     <div style={{ display: 'grid', gap: 28, maxWidth: 760, margin: '0 auto', paddingTop: 24 }}>
       <header style={{ display: 'grid', gap: 10 }}>
@@ -28,9 +22,8 @@ function Assistant() {
           <div style={{ justifySelf: 'end', maxWidth: '80%', padding: '12px 16px', borderRadius: 'var(--brand-radius-surface)', background: 'var(--color-surface-overlay)', fontSize: 'var(--font-size-md)' }}>
             {asked}
           </div>
-          <StreamingMessage author="Mitra" text={s.text} status={s.status} error={s.error} onStop={s.stop}
-            onRetry={() => asked && ask(asked)}
-            footer={<div style={{ display: 'flex', gap: 8 }}><Button size="sm" variant="secondary">Open incident</Button><Button size="sm" variant="ghost">Copy</Button></div>} />
+          <StreamingMessage author="Mitra" text={s.text} status={s.status} error={s.error}
+            reasoning={s.reasoning} steps={s.steps} sources={DEMO_SOURCES} onRetry={() => asked && ask(asked)} />
         </div>
       )}
       <PromptComposer onSubmit={ask} isStreaming={s.status === 'streaming'} onStop={s.stop}

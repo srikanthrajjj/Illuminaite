@@ -3,7 +3,7 @@ export interface ReplayOptions {
   delayMs?: number;
   /** Throw after this many chunks, to test error states. */
   failAfter?: number;
-  /** Pause for this long once, after the first chunk, to test slow first tokens. */
+  /** Pause for this long before the first chunk, to test slow first tokens. */
   stallMs?: number;
 }
 
@@ -22,7 +22,7 @@ export async function* replayStream(chunks: string[] | string, opts: ReplayOptio
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
   for (let i = 0; i < list.length; i++) {
     if (failAfter !== undefined && i >= failAfter) throw new Error('The connection to the model was lost.');
-    if (i === 1 && stallMs) await wait(stallMs);
+    if (i === 0 && stallMs) await wait(stallMs);
     if (delayMs) await wait(delayMs);
     yield list[i]!;
   }
