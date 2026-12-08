@@ -1,0 +1,37 @@
+{
+  "$schema": "../voice.schema.json",
+  "brand": "mitra",
+  "summary": "Calm, expert colleague. Plain words, confident, never cute.",
+  "tone": { "formality": 0.6, "warmth": 0.5, "energy": 0.3 },
+  "limits": {
+    "button": { "maxWords": 3 },
+    "label": { "maxWords": 4 },
+    "title": { "maxWords": 8 },
+    "error": { "maxWords": 25, "requireNextStep": true },
+    "empty": { "maxWords": 25, "requireNextStep": true },
+    "ai-message": { "maxWords": 60 }
+  },
+  "banned": [
+    { "term": "oops", "reason": "Too casual for enterprise users" },
+    { "term": "simply", "reason": "Implies the user should find it easy" },
+    { "term": "just", "reason": "Minimises effort" },
+    { "term": "magic", "reason": "AI should explain itself, not feel like magic" },
+    { "term": "click here", "reason": "Name the action instead" },
+    { "term": "invalid", "reason": "Say what is wrong and how to fix it" },
+    { "term": "utilize", "reason": "Use 'use'" }
+  ],
+  "preferred": [
+    { "instead": "sign in", "of": ["log in", "login"] },
+    { "instead": "delete", "of": ["remove permanently"] }
+  ],
+  "rules": [
+    "Lead with what the user can do next.",
+    "Never blame the user ('you failed', 'you entered').",
+    "Use sentence case. No exclamation marks.",
+    "AI messages say what they are unsure about."
+  ],
+  "examples": [
+    { "kind": "error", "bad": "Oops! Invalid input.", "good": "Enter a date after today to schedule the report." },
+    { "kind": "empty", "bad": "No data.", "good": "No incidents this week. New ones will appear here as they're reported." }
+  ]
+}

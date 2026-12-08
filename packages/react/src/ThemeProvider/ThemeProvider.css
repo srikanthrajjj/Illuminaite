@@ -1,0 +1,9 @@
+.ill-theme {
+  color: var(--color-text-primary);
+  background: var(--color-surface-canvas);
+  font-family: var(--brand-font-sans);
+  font-size: var(--density-font-size);
+  -webkit-font-smoothing: antialiased;
+  color-scheme: light;
+}
+.ill-theme[data-mode='dark'] { color-scheme: dark; }

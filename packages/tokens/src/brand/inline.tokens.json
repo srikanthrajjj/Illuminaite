@@ -1,0 +1,58 @@
+{
+  "brand": {
+    "accent": {
+      "$type": "color",
+      "50": {
+        "$value": "{color.ember.50}"
+      },
+      "100": {
+        "$value": "{color.ember.100}"
+      },
+      "200": {
+        "$value": "{color.ember.200}"
+      },
+      "300": {
+        "$value": "{color.ember.300}"
+      },
+      "400": {
+        "$value": "{color.ember.400}"
+      },
+      "500": {
+        "$value": "{color.ember.500}"
+      },
+      "600": {
+        "$value": "{color.ember.600}"
+      },
+      "700": {
+        "$value": "{color.ember.700}"
+      },
+      "800": {
+        "$value": "{color.ember.800}"
+      },
+      "900": {
+        "$value": "{color.ember.900}"
+      }
+    },
+    "font": {
+      "$type": "fontFamily",
+      "sans": {
+        "$value": "{font.family.manrope}"
+      },
+      "mono": {
+        "$value": "{font.family.mono}"
+      }
+    },
+    "radius": {
+      "$type": "dimension",
+      "control": {
+        "$value": "{radius.sm}"
+      },
+      "surface": {
+        "$value": "{radius.md}"
+      },
+      "pill": {
+        "$value": "{radius.pill}"
+      }
+    }
+  }
+}

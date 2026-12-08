@@ -1,0 +1,19 @@
+{
+  "name": "@illuminaite/tokens",
+  "version": "0.1.0",
+  "description": "Design tokens for Illuminaite (DTCG source, compiled to CSS variables and TypeScript)",
+  "type": "module",
+  "files": ["dist", "src"],
+  "exports": {
+    "./tokens.css": "./dist/tokens.css",
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test scripts/*.test.mjs",
+    "typecheck": "true"
+  },
+  "devDependencies": {
+    "style-dictionary": "^5.0.0"
+  }
+}

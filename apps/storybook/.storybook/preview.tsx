@@ -1,0 +1,37 @@
+import type { Preview } from '@storybook/react-vite';
+import { ThemeProvider } from '@illuminaite/react';
+import '@illuminaite/react/styles.css';
+import '@illuminaite/ai/styles.css';
+import './fonts.css';
+
+const preview: Preview = {
+  globalTypes: {
+    brand: {
+      description: 'Product brand',
+      toolbar: { title: 'Brand', icon: 'paintbrush', items: [{ value: 'mitra', title: 'Mitra' }, { value: 'inline', title: 'Inline' }], dynamicTitle: true },
+    },
+    mode: {
+      description: 'Colour mode',
+      toolbar: { title: 'Mode', icon: 'mirror', items: [{ value: 'light', title: 'Light' }, { value: 'dark', title: 'Dark' }], dynamicTitle: true },
+    },
+    density: {
+      description: 'Density',
+      toolbar: { title: 'Density', icon: 'component', items: [{ value: 'comfortable', title: 'Comfortable' }, { value: 'compact', title: 'Compact' }], dynamicTitle: true },
+    },
+  },
+  initialGlobals: { brand: 'mitra', mode: 'light', density: 'comfortable' },
+  decorators: [
+    (Story, { globals }) => (
+      <ThemeProvider brand={globals.brand} mode={globals.mode} density={globals.density} style={{ padding: 32, minHeight: '100%' }}>
+        <Story />
+      </ThemeProvider>
+    ),
+  ],
+  parameters: {
+    layout: 'fullscreen',
+    a11y: { test: 'error' },
+    controls: { expanded: true },
+    options: { storySort: { order: ['Introduction', 'Foundations', 'Core', 'AI'] } },
+  },
+};
+export default preview;
