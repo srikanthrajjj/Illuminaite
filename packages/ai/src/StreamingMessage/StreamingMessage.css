@@ -29,7 +29,7 @@
 .ill-mark__cut { transform-box: view-box; transform-origin: 50% 50%; }
 /* Quarter turns with a rest between: reads as deliberate work, not a spinner. */
 .ill-mark[data-state='working'] .ill-mark__cut {
-  animation: ill-mark-turn calc(var(--motion-slow) * 5) cubic-bezier(var(--ease-emphasized)) infinite;
+  animation: ill-mark-turn calc(var(--motion-slow) * 5) var(--ease-emphasized) infinite;
 }
 @keyframes ill-mark-turn {
   0%, 25% { transform: rotate(0deg); }
@@ -81,14 +81,14 @@
 .ill-stream__thought:hover { color: var(--color-text-secondary); }
 .ill-stream__thought:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); }
 .ill-stream__thought--static { cursor: default; }
-.ill-stream__thought svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--motion-base) cubic-bezier(var(--ease-emphasized)); }
+.ill-stream__thought svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--motion-base) var(--ease-emphasized); }
 .ill-stream__thought[aria-expanded='true'] svg { transform: rotate(90deg); }
 
 /* ---------- Reasoning ---------- */
 .ill-stream__reasoning {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows var(--motion-slow) cubic-bezier(var(--ease-emphasized)), opacity var(--motion-slow);
+  transition: grid-template-rows var(--motion-slow) var(--ease-emphasized), opacity var(--motion-slow);
   opacity: 0;
 }
 .ill-stream__reasoning > p {
@@ -122,7 +122,7 @@
   gap: var(--space-2);
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
-  animation: ill-rise var(--motion-slow) cubic-bezier(var(--ease-emphasized)) both;
+  animation: ill-rise var(--motion-slow) var(--ease-emphasized) both;
 }
 .ill-stream__step-icon { display: grid; place-items: center; width: 1em; height: 1em; flex: none; }
 .ill-stream__step-icon svg { width: 100%; height: 100%; fill: none; stroke: var(--ai-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -158,7 +158,7 @@
 }
 /* Each new word resolves from blur. Settled text is plain, so only new words animate. */
 .ill-stream__word {
-  animation: ill-reveal calc(var(--motion-slow) * 2) cubic-bezier(var(--ease-standard)) both;
+  animation: ill-reveal calc(var(--motion-slow) * 2) var(--ease-standard) both;
 }
 @keyframes ill-reveal {
   from { opacity: 0; filter: blur(var(--space-1)); color: var(--ai-accent); }
@@ -177,12 +177,12 @@
   background: var(--color-danger-subtle);
   color: var(--color-danger-text);
   font-size: var(--font-size-sm);
-  animation: ill-rise var(--motion-slow) cubic-bezier(var(--ease-emphasized)) both;
+  animation: ill-rise var(--motion-slow) var(--ease-emphasized) both;
 }
 
 /* ---------- Sources ---------- */
 .ill-stream__sources { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.ill-stream__sources > li { animation: ill-rise var(--motion-slow) cubic-bezier(var(--ease-emphasized)) both; animation-delay: calc(var(--_i, 0) * var(--motion-fast) * 0.5); }
+.ill-stream__sources > li { animation: ill-rise var(--motion-slow) var(--ease-emphasized) both; animation-delay: calc(var(--_i, 0) * var(--motion-fast) * 0.5); }
 .ill-stream__source {
   display: inline-flex;
   align-items: center;

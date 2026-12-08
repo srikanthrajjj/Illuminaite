@@ -8,3 +8,8 @@ export {
   AskEcho, AgentByline, PlanCard, PlanStep, TeamList, ControlNote,
   type AskEchoProps, type AgentBylineProps, type PlanCardProps, type PlanStepProps, type PlanStepStatus, type TeamListProps,
 } from './Plan/Plan.js';
+export {
+  AnswerCard, Cite, ApprovalChain,
+  type AnswerCardProps, type AnswerSource, type ApprovalChainProps, type ApprovalStepData, type ApprovalState,
+} from './Answer/Answer.js';
+export { AskDock, type AskDockProps } from './AskDock/AskDock.js';

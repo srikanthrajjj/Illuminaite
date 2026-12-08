@@ -77,8 +77,8 @@
   background: var(--color-surface-raised);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--brand-radius-control);
-  animation: ill-rise var(--motion-slow) cubic-bezier(var(--ease-emphasized)) both;
-  transition: border-color var(--motion-fast), transform var(--motion-base) cubic-bezier(var(--ease-standard)), box-shadow var(--motion-base);
+  animation: ill-rise var(--motion-slow) var(--ease-emphasized) both;
+  transition: border-color var(--motion-fast), transform var(--motion-base) var(--ease-standard), box-shadow var(--motion-base);
 }
 .ill-copy__item:hover {
   border-color: var(--effect-glow-strong);

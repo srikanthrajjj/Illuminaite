@@ -10,7 +10,7 @@
   box-shadow: inset 0 0 0 1px var(--color-border-subtle);
   font-size: var(--font-size-md);
   color: var(--color-text-primary);
-  animation: ill-plan-rise var(--motion-slow) cubic-bezier(var(--ease-emphasized)) both;
+  animation: ill-plan-rise var(--motion-slow) var(--ease-emphasized) both;
 }
 .ill-ask__who { font-size: calc(var(--font-size-xs) - 1px); font-weight: var(--font-weight-semibold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); }
 .ill-ask__text { flex: 1; min-width: 0; }
@@ -35,14 +35,14 @@
   color: var(--color-panel-text);
   overflow: hidden;
   isolation: isolate;
-  animation: ill-plan-rise calc(var(--motion-slow) * 1.4) cubic-bezier(var(--ease-emphasized)) both;
+  animation: ill-plan-rise calc(var(--motion-slow) * 1.4) var(--ease-emphasized) both;
 }
 .ill-plan__head { display: flex; align-items: flex-start; gap: var(--space-4); padding: var(--space-5) var(--space-5) var(--space-4); }
 .ill-plan__titles { display: grid; gap: var(--space-1); min-width: 0; }
 .ill-plan__title { margin: 0; font-size: var(--font-size-xl); line-height: 1.2; letter-spacing: -0.02em; font-weight: var(--font-weight-medium); }
 .ill-plan__meta { margin: 0; display: flex; flex-wrap: wrap; font-size: var(--font-size-xs); color: var(--color-panel-muted); }
 .ill-plan__meta > span + span::before { content: '/'; margin-inline: var(--space-2); opacity: 0.6; }
-.ill-plan__badge { margin-inline-start: auto; flex: none; padding: var(--space-1) var(--space-2); border-radius: var(--radius-pill); font-size: var(--font-size-xs); background: var(--color-panel-raised); color: var(--color-panel-text); animation: ill-plan-pop var(--motion-slow) cubic-bezier(var(--ease-emphasized)) both; }
+.ill-plan__badge { margin-inline-start: auto; flex: none; padding: var(--space-1) var(--space-2); border-radius: var(--radius-pill); font-size: var(--font-size-xs); background: var(--color-panel-raised); color: var(--color-panel-text); animation: ill-plan-pop var(--motion-slow) var(--ease-emphasized) both; }
 
 .ill-plan__steps {
   list-style: none;
@@ -68,10 +68,10 @@
 .ill-plan__note-icon { display: inline-flex; width: var(--space-4); height: var(--space-4); }
 .ill-plan__note-icon svg { width: 100%; height: 100%; stroke-width: 2; }
 .ill-plan__action { margin-inline-start: auto; display: inline-flex; gap: var(--space-2); }
-.ill-plan__progress { position: absolute; inset: 0 auto auto 0; height: 2px; width: calc(var(--p) * 100%); background: var(--color-highlight-default); box-shadow: 0 0 var(--space-3) var(--color-highlight-default); transition: width var(--motion-slow) cubic-bezier(var(--ease-emphasized)); }
+.ill-plan__progress { position: absolute; inset: 0 auto auto 0; height: 2px; width: calc(var(--p) * 100%); background: var(--color-highlight-default); box-shadow: 0 0 var(--space-3) var(--color-highlight-default); transition: width var(--motion-slow) var(--ease-emphasized); }
 
 /* Step tile */
-.ill-step { display: flex; min-width: 0; animation: ill-plan-rise var(--motion-slow) cubic-bezier(var(--ease-emphasized)) both; }
+.ill-step { display: flex; min-width: 0; animation: ill-plan-rise var(--motion-slow) var(--ease-emphasized) both; }
 .ill-step:nth-child(2) { animation-delay: calc(var(--motion-fast) / 2); }
 .ill-step:nth-child(3) { animation-delay: var(--motion-fast); }
 .ill-step:nth-child(4) { animation-delay: calc(var(--motion-fast) * 1.5); }
@@ -89,7 +89,7 @@
   background: var(--color-surface-raised);
   color: var(--color-text-primary);
   box-shadow: inset 0 0 0 1px var(--color-border-subtle);
-  transition: translate var(--motion-base) cubic-bezier(var(--ease-emphasized)), box-shadow var(--motion-base) cubic-bezier(var(--ease-standard)), background-color var(--motion-slow) cubic-bezier(var(--ease-standard));
+  transition: translate var(--motion-base) var(--ease-emphasized), box-shadow var(--motion-base) var(--ease-standard), background-color var(--motion-slow) var(--ease-standard);
 }
 button.ill-step__btn { cursor: pointer; }
 button.ill-step__btn:hover { translate: 0 calc(var(--space-1) * -1); box-shadow: inset 0 0 0 1px var(--color-border-default), var(--effect-shadow-raised); }
@@ -103,17 +103,17 @@ button.ill-step__btn:focus-visible { outline: var(--focus-width) solid var(--col
 .ill-step__top { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
 .ill-step__tile { position: relative; display: inline-grid; }
 .ill-step__tile .ill-tile { transition: background-color var(--motion-slow), color var(--motion-slow); }
-.ill-step[data-status='done'] .ill-step__tile .ill-tile svg { animation: ill-plan-check var(--motion-slow) cubic-bezier(var(--ease-emphasized)) both; }
+.ill-step[data-status='done'] .ill-step__tile .ill-tile svg { animation: ill-plan-check var(--motion-slow) var(--ease-emphasized) both; }
 .ill-step__ring { position: absolute; inset: calc(var(--space-1) * -1); border-radius: calc(var(--radius-md) + var(--space-1)); border: 2px solid transparent; border-top-color: var(--color-accent-default); border-inline-end-color: var(--color-accent-default); animation: ill-plan-spin calc(var(--motion-slow) * 3) linear infinite; }
 .ill-step__index { margin-inline-start: auto; font-family: var(--brand-font-mono); font-size: var(--font-size-xs); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
-.ill-step__chev { display: inline-flex; width: var(--space-4); height: var(--space-4); color: var(--color-text-muted); transition: translate var(--motion-base) cubic-bezier(var(--ease-emphasized)); }
+.ill-step__chev { display: inline-flex; width: var(--space-4); height: var(--space-4); color: var(--color-text-muted); transition: translate var(--motion-base) var(--ease-emphasized); }
 .ill-step__chev svg { width: 100%; height: 100%; }
 button.ill-step__btn:hover .ill-step__chev { translate: calc(var(--space-1) / 2) 0; color: var(--color-text-primary); }
 .ill-step__title { font-size: var(--font-size-md); font-weight: var(--font-weight-medium); letter-spacing: -0.01em; line-height: 1.3; }
-.ill-step__detail { font-size: var(--font-size-xs); color: var(--color-text-muted); line-height: 1.45; animation: ill-plan-flash calc(var(--motion-slow) * 4) cubic-bezier(var(--ease-standard)); }
+.ill-step__detail { font-size: var(--font-size-xs); color: var(--color-text-muted); line-height: 1.45; animation: ill-plan-flash calc(var(--motion-slow) * 4) var(--ease-standard); }
 .ill-step:not([data-rev]) .ill-step__detail, .ill-step[data-rev='0'] .ill-step__detail { animation: none; }
 .ill-step__foot { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-4); }
-.ill-step__status { animation: ill-plan-pop var(--motion-base) cubic-bezier(var(--ease-emphasized)) both; }
+.ill-step__status { animation: ill-plan-pop var(--motion-base) var(--ease-emphasized) both; }
 .ill-step__owner { margin-inline-start: auto; font-size: calc(var(--font-size-xs) - 1px); color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Team list */
@@ -124,7 +124,7 @@ button.ill-step__btn:hover .ill-step__chev { translate: calc(var(--space-1) / 2)
 .ill-teams__text b { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); }
 .ill-teams__text span { font-size: var(--font-size-xs); color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ill-teams__state { margin-inline-start: auto; display: grid; place-items: center; width: var(--space-5); height: var(--space-5); color: var(--color-success-text); }
-.ill-teams__state svg { width: var(--space-4); height: var(--space-4); animation: ill-plan-check var(--motion-slow) cubic-bezier(var(--ease-emphasized)) both; }
+.ill-teams__state svg { width: var(--space-4); height: var(--space-4); animation: ill-plan-check var(--motion-slow) var(--ease-emphasized) both; }
 .ill-teams__spin { width: var(--space-3); height: var(--space-3); border-radius: 50%; border: 2px solid var(--color-accent-default); border-inline-end-color: transparent; animation: ill-plan-spin calc(var(--motion-slow) * 2.5) linear infinite; }
 .ill-teams__wait { width: calc(var(--space-2) - 1px); height: calc(var(--space-2) - 1px); rotate: 45deg; border-radius: 2px; background: var(--color-warning-default); }
 

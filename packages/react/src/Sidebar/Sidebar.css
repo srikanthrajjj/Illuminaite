@@ -9,7 +9,7 @@
   --sb-row: var(--space-8);
   --sb-pad: var(--space-2);
   --sb-icon-box: calc(var(--sb-rail-w) - var(--sb-pad) * 2);
-  --sb-ease: cubic-bezier(var(--ease-standard));
+  --sb-ease: var(--ease-standard);
 
   position: relative;
   flex: none;
@@ -57,7 +57,26 @@
   flex: none;
 }
 .ill-sb-footer { box-shadow: inset 0 1px 0 var(--color-border-subtle); }
-.ill-sb[data-state='rail'] .ill-sb-header, .ill-sb[data-state='rail'] .ill-sb-footer { flex-direction: column; justify-content: center; }
+.ill-sb[data-state='rail'] .ill-sb-footer { flex-direction: column; justify-content: center; }
+
+/*
+ * Rail header: nothing reflows. The brand stays put and the panel edge clips the wordmark;
+ * the expand trigger sits on top of the brand tile and swaps in on hover or focus.
+ */
+.ill-sb-header { position: relative; }
+.ill-sb-header > :not(.ill-sb-trigger) { transition: opacity var(--motion-fast) var(--sb-ease); }
+.ill-sb[data-state='rail'] .ill-sb-header > .ill-sb-trigger {
+  position: absolute;
+  inset-inline-start: var(--sb-pad);
+  top: 50%;
+  translate: 0 -50%;
+  width: var(--sb-icon-box);
+  height: var(--sb-icon-box);
+  opacity: 0;
+  transition: opacity var(--motion-fast) var(--sb-ease);
+}
+.ill-sb[data-state='rail'] .ill-sb-header:is(:hover, :has(.ill-sb-trigger:focus-visible)) > .ill-sb-trigger { opacity: 1; }
+.ill-sb[data-state='rail'] .ill-sb-header:is(:hover, :has(.ill-sb-trigger:focus-visible)) > :not(.ill-sb-trigger) { opacity: 0; }
 
 .ill-sb-trigger {
   all: unset;
@@ -175,7 +194,7 @@
   top: var(--sb-hov-top, 0);
   height: var(--sb-hov-h, 0);
   background: var(--color-surface-sunken);
-  transition: top var(--motion-slow) cubic-bezier(var(--ease-emphasized)), height var(--motion-slow) cubic-bezier(var(--ease-emphasized)), opacity var(--motion-base) var(--sb-ease);
+  transition: top var(--motion-slow) var(--ease-emphasized), height var(--motion-slow) var(--ease-emphasized), opacity var(--motion-base) var(--sb-ease);
 }
 .ill-sb-hover[data-show] { opacity: 1; }
 .ill-sb-hover[data-instant] { transition: opacity var(--motion-base) var(--sb-ease); }
@@ -374,7 +393,9 @@ button.ill-sb-section-title:focus-visible { outline: var(--focus-width) solid va
 .ill-sb-row:hover:has(.ill-sb-trailing) .ill-sb-badge { opacity: 0; }
 
 /* ---------------- rail state: labels fade and slide under the icon column */
-.ill-sb[data-state='rail'] .ill-sb-text { opacity: 0; translate: calc(var(--space-2) * -1) 0; pointer-events: none; }
+.ill-sb[data-state='rail'] .ill-sb-text { opacity: 0; translate: calc(var(--space-2) * -1) 0; pointer-events: none; transition-duration: var(--motion-fast), var(--sb-dur); }
+/* While collapsing, labels clip cleanly at the panel edge instead of growing ellipses. */
+.ill-sb[data-state='rail'] :is(.ill-sb-label, .ill-sb-desc) { text-overflow: clip; }
 .ill-sb[data-state='rail'] .ill-sb-item > .ill-sb-badge,
 .ill-sb[data-state='rail'] .ill-sb-item > .ill-sb-chev { opacity: 0; }
 .ill-sb[data-state='rail'] .ill-sb-item { padding-inline-end: 0; }
