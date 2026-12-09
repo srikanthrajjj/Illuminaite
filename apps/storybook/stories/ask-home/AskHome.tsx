@@ -6,7 +6,6 @@ import heroWebm from './assets/hero.webm';
 import heroPoster from './assets/hero-poster.webp';
 import logo from './assets/logo-light.png';
 import logoDark from './assets/logo-dark.png';
-import mark from './assets/ribbon-mark.webp';
 import { VpnJourney } from './VpnJourney';
 import './ask-home.css';
 import './vpn-journey.css';
@@ -229,7 +228,6 @@ export function AskHome({ name = 'Martin', initials = 'MW', collapsed: collapsed
         {run && play ? (
           <section className="ah-run" aria-live="polite" aria-label="Working on your request">
             <div className="ah-run-head">
-              <img className="ah-mark" src={mark} alt="" width={44} height={22} />
               <div>
                 <p className="ah-run-you">You asked</p>
                 <p className="ah-run-ask">“{run.ask}”</p>

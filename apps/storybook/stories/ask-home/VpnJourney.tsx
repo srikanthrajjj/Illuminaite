@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { DuoIcon, Glyph } from './icons';
-import mark from './assets/ribbon-mark.webp';
 
 /*
  * VPN support journey (simulated). One question at a time, investigation in a side panel,
@@ -329,7 +328,6 @@ export function VpnJourney({ ask, name, onExit }: VpnJourneyProps) {
     if (!body) return null;
     return (
       <div key={e.id} className="vj-ai">
-        <img className="vj-avatar" src={mark} alt="" width={28} height={14} />
         <div className="vj-ai-body">{body}</div>
       </div>
     );
@@ -352,8 +350,7 @@ export function VpnJourney({ ask, name, onExit }: VpnJourneyProps) {
           {entries.map(renderEntry)}
           {thinking && (
             <div className="vj-ai vj-thinking" aria-label="Illuminaite is thinking">
-              <img className="vj-avatar" src={mark} alt="" width={28} height={14} />
-              <span className="vj-shimmer" />
+                    <span className="vj-shimmer" />
             </div>
           )}
           <div ref={end} className="vj-end" />
