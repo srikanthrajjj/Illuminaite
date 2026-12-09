@@ -9,7 +9,7 @@ const meta: Meta<typeof AskHome> = {
   title: 'Concepts/Ask home',
   component: AskHome,
   parameters: { bleed: true, layout: 'fullscreen' },
-  args: { name: 'Priya', initials: 'PS', collapsed: false },
+  args: { name: 'Martin', initials: 'MW', collapsed: false },
 };
 export default meta;
 type Story = StoryObj<typeof AskHome>;
@@ -24,10 +24,13 @@ export const RailSidebar: Story = { args: { collapsed: true } };
 export const DarkMode: Story = { args: { mode: 'dark' } };
 
 /** Dark, after asking. */
-export const DarkAfterAsking: Story = { args: { mode: 'dark', initialAsk: 'My VPN isn’t connecting' } };
+export const DarkVpnJourney: Story = { name: 'VPN journey, dark', args: { mode: 'dark', initialAsk: 'My company VPN isn’t connecting. It keeps showing authentication failed.' } };
+
+/** The VPN journey: questions, investigation panel, confirmed fix, verification. */
+export const VpnJourneyStory: Story = { name: 'VPN journey', args: { initialAsk: 'My company VPN isn’t connecting. It keeps showing authentication failed.' } };
 
 /** After asking: the layer checks, proposes a fix and waits for approval. */
-export const AfterAsking: Story = { args: { initialAsk: 'My VPN isn’t connecting' } };
+export const AfterAsking: Story = { args: { initialAsk: 'My laptop is really slow' } };
 
 /** Sidebar on its own, both states side by side. */
 export const Sidebar: StoryObj = {

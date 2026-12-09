@@ -7,7 +7,9 @@ import heroPoster from './assets/hero-poster.webp';
 import logo from './assets/logo-light.png';
 import logoDark from './assets/logo-dark.png';
 import mark from './assets/ribbon-mark.webp';
+import { VpnJourney } from './VpnJourney';
 import './ask-home.css';
+import './vpn-journey.css';
 
 /*
  * Concept: the ask-first home for employees.
@@ -61,7 +63,7 @@ export function readIntent(text: string): Intent | null {
 }
 
 const STARTERS: { id: Intent['key'] | 'other'; icon: DuoIconName; title: string; sub: string; prompt: string }[] = [
-  { id: 'vpn', icon: 'wifi', title: 'VPN issue', sub: 'Connection or access', prompt: 'My VPN isn’t connecting' },
+  { id: 'vpn', icon: 'wifi', title: 'VPN issue', sub: 'Connection or access', prompt: 'My company VPN isn’t connecting. It keeps showing authentication failed.' },
   { id: 'access', icon: 'services', title: 'Request access', sub: 'Apps and permissions', prompt: 'I need access to ' },
   { id: 'device', icon: 'laptop', title: 'Device support', sub: 'Laptop or hardware', prompt: 'My laptop ' },
   { id: 'other', icon: 'plusTile', title: 'Something else', sub: 'Describe your request', prompt: '' },
@@ -125,7 +127,7 @@ export interface AskHomeProps {
   mode?: 'light' | 'dark';
 }
 
-export function AskHome({ name = 'Priya', initials = 'PS', collapsed: collapsedArg = false, initialAsk, mode: modeArg = 'light' }: AskHomeProps) {
+export function AskHome({ name = 'Martin', initials = 'MW', collapsed: collapsedArg = false, initialAsk, mode: modeArg = 'light' }: AskHomeProps) {
   const [collapsed, setCollapsed] = useState(collapsedArg);
   const [active, setActive] = useState('home');
   const [q, setQ] = useState('');
@@ -139,9 +141,11 @@ export function AskHome({ name = 'Priya', initials = 'PS', collapsed: collapsedA
   useEffect(() => setCollapsed(collapsedArg), [collapsedArg]);
   useEffect(() => setMode(modeArg), [modeArg]);
 
+  const [journey, setJourney] = useState<string | null>(null);
   const start = (text: string) => {
     const t = text.trim();
     if (!t) return;
+    if (readIntent(t)?.key === 'vpn') { setJourney(t); setQ(''); setPicked(null); setRun(null); return; }
     setRun({ ask: t, intent: readIntent(t) ?? readIntent('general request')!, phase: 'checking' });
     setStep(0); setQ(''); setPicked(null);
   };
@@ -157,14 +161,16 @@ export function AskHome({ name = 'Priya', initials = 'PS', collapsed: collapsedA
 
   const submit = (e: FormEvent) => { e.preventDefault(); if (!q.trim()) { input.current?.focus(); return; } start(q); };
   const pick = (s: (typeof STARTERS)[number]) => {
+    if (s.id === 'vpn') { start(s.prompt); return; }
     setPicked(s.id); setQ(s.prompt);
     requestAnimationFrame(() => { const el = input.current; if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
   };
+  const exitJourney = () => { setJourney(null); requestAnimationFrame(() => input.current?.focus()); };
   const reset = () => { setRun(null); setStep(0); requestAnimationFrame(() => input.current?.focus()); };
   const play = run ? PLAYBOOK[run.intent.key] : null;
 
   return (
-    <div className="ah" data-mode={mode} data-collapsed={collapsed || undefined}>
+    <div className="ah" data-mode={mode} data-collapsed={collapsed || undefined} data-journey={journey ? true : undefined}>
       <AskSidebar
         collapsed={collapsed}
         onCollapsedChange={setCollapsed}
@@ -187,6 +193,10 @@ export function AskHome({ name = 'Priya', initials = 'PS', collapsed: collapsedA
           <span className="ah-avatar" aria-label={`Signed in as ${name}`} role="img">{initials}</span>
         </header>
 
+        {journey ? (
+          <VpnJourney key={journey} ask={journey} name={name} onExit={exitJourney} />
+        ) : (
+          <div className="ah-home">
         <section className="ah-hero" aria-labelledby="ah-h1">
           <HeroLoop />
           <h1 id="ah-h1" className="ah-h1">What can I help with<span className="ah-q">?</span></h1>
@@ -272,6 +282,8 @@ export function AskHome({ name = 'Priya', initials = 'PS', collapsed: collapsedA
               })}
             </ul>
           </section>
+        )}
+          </div>
         )}
       </main>
     </div>

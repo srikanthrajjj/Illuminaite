@@ -10,13 +10,14 @@
   --ah-sage-2: #eef5ec;
   --ah-forest: #1f4d2e;         /* duotone primary */
   --ah-sage-ico: #a9bfa8;       /* duotone support */
-  --ah-green: #1d7a34;          /* action: 5.4:1 with white */
-  --ah-green-hi: #3a9e2f;       /* large display accent only (3.2:1, 54px bold) */
+  --ah-brand: #19af00;          /* brand green: accents, progress, indicators */
+  --ah-green: #118000;          /* brand green, text-safe: 5.1:1 with white */
+  --ah-green-hi: #19af00;       /* large display accent only */
   --ah-lime: #c6f36b;           /* brand highlight */
   --ah-attn: #b42318;
   --ah-attn-bg: #fde8e5;
   --ah-on-green: #ffffff;
-  --ah-green-hover: #176a2c;
+  --ah-green-hover: #0d6b00;
   --ah-glass: rgb(255 255 255 / .92);
   --ah-pressed: #f3fbea;
   --ah-todo: #7d8b80;
@@ -60,7 +61,8 @@
   --ah-green: #c6f36b;          /* lime action, forest text 11:1 */
   --ah-on-green: #142016;
   --ah-green-hover: #d4f88a;
-  --ah-green-hi: #a8e05a;
+  --ah-green-hi: #5fd13f;
+  --ah-brand: #5fd13f;
   --ah-attn: #ffb4a8;
   --ah-attn-bg: #4a2a26;
   --ah-glass: rgb(39 50 43 / .9);
@@ -251,7 +253,7 @@
 .ah-ask:focus-within, .ah-ask[data-filled] {
   background:
     linear-gradient(var(--ah-panel), var(--ah-panel)) padding-box,
-    conic-gradient(from var(--ah-spin), rgb(29 122 52 / .25), #3a9e2f, #c6f36b, rgb(29 122 52 / .25) 40%, rgb(29 122 52 / .25)) border-box;
+    conic-gradient(from var(--ah-spin), rgb(25 175 0 / .22), #19af00, #c6f36b, rgb(25 175 0 / .22) 40%, rgb(25 175 0 / .22)) border-box;
   box-shadow: 0 0 0 4px rgb(198 243 107 / .28), 0 14px 34px -14px rgb(40 120 40 / .3);
   animation: ah-spin-border 3.2s linear infinite;
 }
