@@ -1,23 +1,38 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import type { Tab } from './Workbench';
 import { DuoIcon, Glyph } from './icons';
 import type { Req } from './requests';
-import { AGENT } from './workbench-data';
 import './agent-home.css';
 
 /*
- * Network support home (agent persona). Today at a glance: queue KPIs, priority requests,
- * network health with the 07:40 policy change marked, request mix, and the top escalation
- * at a glance. "Review & take action" opens the R-2041 investigation workspace.
+ * Network support home (agent persona), ask-first. An ask bar with engineer shortcuts, five
+ * KPIs, then two rows: priority requests, active incidents, recommended next steps; network
+ * health (07:40 policy change marked), top issue categories, recent change events.
+ * Anything about R-2041 opens its investigation workspace on the right tab.
  * Simulated data.
  */
 
-export interface AgentHomeProps { req: Req; onOpen: () => void }
-
 const KPIS = [
-  { icon: 'listCheck', value: 12, label: 'My queue', extra: '+3 new', tone: 'green' },
-  { icon: 'boltLine', value: 2, label: 'High priority', tone: 'red' },
-  { icon: 'loader', value: 8, label: 'In progress', tone: 'green' },
-  { icon: 'checkCircle', value: 18, label: 'Resolved today', tone: 'green' },
+  { icon: 'layers', value: '12', label: 'My queue', extra: '+3 new', tone: 'green' },
+  { icon: 'boltLine', value: '2', label: 'High priority', tone: 'red' },
+  { icon: 'checkCircle', value: '18', label: 'Resolved today', tone: 'green' },
+  { icon: 'pulse', value: '99.1%', label: 'Network availability', delta: { dir: 'down', text: '0.6%', tone: 'bad' }, tone: 'green' },
+  { icon: 'users', value: '8', label: 'Users affected', delta: { dir: 'up', text: '5', tone: 'bad' }, tone: 'green' },
+] as const;
+
+type Go = { tab: Tab } | { scroll: string };
+
+const CHIPS: { icon: 'wifiLine' | 'pulse' | 'layers' | 'calendar'; label: string; go: Go }[] = [
+  { icon: 'wifiLine', label: 'Investigate a VPN issue', go: { tab: 'trace' } },
+  { icon: 'pulse', label: 'Check network health', go: { scroll: 'ag-health' } },
+  { icon: 'layers', label: 'Find related incidents', go: { tab: 'reports' } },
+  { icon: 'calendar', label: 'Summarize recent changes', go: { scroll: 'ag-changes' } },
+];
+
+const CHANGES = [
+  { icon: 'fileDoc', title: 'Gateway policy updated', meta: '07:40 AM · VPN-Remote-Access', hot: true },
+  { icon: 'refreshLine', title: 'VPN service restart', meta: 'Yesterday, 11:20 PM' },
+  { icon: 'shield', title: 'Firewall rules updated', meta: 'Dec 7, 6:15 PM' },
 ] as const;
 
 const TYPES = [
@@ -40,124 +55,191 @@ const WEEK_LABELS = ['Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Today'];
 
 const fmtHour = (h: number) => { const hh = Math.floor(h); const mm = Math.round((h - hh) * 60); const ap = hh < 12 ? 'AM' : 'PM'; const h12 = hh % 12 === 0 ? 12 : hh % 12; return `${h12}:${String(mm).padStart(2, '0')} ${ap}`; };
 
-export function AgentHome({ req, onOpen }: AgentHomeProps) {
+export interface AgentHomeProps {
+  req: Req;
+  /** Open the R-2041 workspace, optionally on a given investigate tab. */
+  onOpen: (tab?: Tab) => void;
+  /** Anything the home can't answer itself starts a conversation. */
+  onAsk?: (q: string) => void;
+}
+
+/* Read an engineer's ask: R-2041 topics open the workspace, health and changes jump to their card. */
+function route(q: string): Go | null {
+  if (/related|similar|other (users|reports)|incident/i.test(q)) return { tab: 'reports' };
+  if (/policy|gateway|cert|group|v14/i.test(q)) return { tab: 'policy' };
+  if (/vpn|aisha|r-?2041|sign.?in|auth/i.test(q)) return { tab: 'trace' };
+  if (/health|availab|latency|uptime/i.test(q)) return { scroll: 'ag-health' };
+  if (/change|deploy|restart|firewall/i.test(q)) return { scroll: 'ag-changes' };
+  return null;
+}
+
+export function AgentHome({ req, onOpen, onAsk }: AgentHomeProps) {
   const fixSent = /confirm|waiting for you/i.test(req.statusText) || req.status === 'completed';
   const done = req.status === 'completed';
-  const steps = [
-    { label: 'Request received', detail: '09:41 AM', state: 'done' },
-    { label: 'Investigated by Illuminaite', detail: '09:45 AM', state: 'done' },
-    { label: 'Pending network review', detail: fixSent ? 'Fix applied by you' : 'Your action required', state: fixSent ? 'done' : 'current' },
-    { label: 'Update and resolve', detail: done ? 'Confirmed by Aisha' : fixSent ? 'Waiting for Aisha to confirm' : 'Send outcome to Illuminaite', state: done ? 'done' : fixSent ? 'current' : 'todo' },
-  ];
+  const [q, setQ] = useState('');
+  const [flash, setFlash] = useState<string | null>(null);
+  const [miss, setMiss] = useState(false);
+
+  const go = (g: Go) => {
+    if ('tab' in g) { onOpen(g.tab); return; }
+    const el = document.getElementById(g.scroll);
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setFlash(g.scroll); window.setTimeout(() => setFlash(null), 1400);
+  };
+  const submit = (e?: FormEvent) => {
+    e?.preventDefault();
+    const t = q.trim(); if (!t) return;
+    const g = route(t);
+    if (g) { go(g); setQ(''); setMiss(false); } else if (onAsk) { onAsk(t); setQ(''); } else setMiss(true);
+  };
+
+  const recs = fixSent
+    ? [
+        { icon: 'play', text: done ? 'Link the 7 related VPN reports to R-2041 and close them' : 'Wait for Aisha to confirm the fix, then close R-2041', tab: 'reports' as Tab },
+        { icon: 'flask', text: 'Re-run the VPN access test for Aisha', tab: 'trace' as Tab },
+        { icon: 'nodes', text: 'Review 8 related VPN reports', tab: 'reports' as Tab },
+      ]
+    : [
+        { icon: 'play', text: 'Check the 07:40 gateway policy change against affected user groups', tab: 'policy' as Tab },
+        { icon: 'flask', text: 'Run VPN access test for Aisha', tab: 'trace' as Tab },
+        { icon: 'nodes', text: 'Review 8 related VPN reports', tab: 'reports' as Tab },
+      ];
 
   return (
     <div className="ag">
-      <header className="ag-hello">
-        <span className="ag-av-lg" aria-hidden>{AGENT.initials}</span>
-        <div>
-          <h1>{AGENT.name}</h1>
-          <p>Network Support Engineer · L2 Support</p>
-        </div>
-        <p className="ag-shift"><Glyph.clock />On shift until 18:00</p>
-      </header>
-
-      <div className="ag-grid">
-        <div className="ag-main">
-          <section className="ag-kpis" aria-label="Today">
-            {KPIS.map((k) => {
-              const I = Glyph[k.icon];
-              return (
-                <div key={k.label} className="ag-kpi" data-tone={k.tone}>
-                  <span className="ag-kpi-ico"><I /></span>
-                  <div>
-                    <b>{k.value}</b>
-                    <span>{k.label}{'extra' in k && <em>{k.extra}</em>}</span>
-                  </div>
-                </div>
-              );
-            })}
-          </section>
-
-          <section className="ag-card" aria-labelledby="ag-pri-h">
-            <div className="ag-card-head">
-              <h2 id="ag-pri-h"><DuoIcon.bolt size={22} />Priority requests <span>(2)</span></h2>
-              <button type="button" className="ag-link">View queue <Glyph.chevronRight /></button>
-            </div>
-            <ul className="ag-pri">
-              <li data-top>
-                <span className="ag-av" aria-hidden>AK</span>
-                <div className="ag-pri-main">
-                  <p className="ag-pri-tags"><span className="ag-id">{req.id}</span><span className="ag-pill" data-tone="high">High</span>{fixSent && <span className="ag-pill" data-tone="ok">{done ? 'Resolved' : 'Fix sent'}</span>}</p>
-                  <p className="ag-pri-title">VPN not connecting, authentication failed</p>
-                  <p className="ag-pri-who">Aisha Khan · Fundraising · Manchester</p>
-                  <div className="ag-pri-meta">
-                    <p><Glyph.clock />Open · 24 min ago</p>
-                    <p className="ag-pill" data-tone="ai"><Glyph.check />Investigated by Illuminaite</p>
-                  </div>
-                </div>
-                <button type="button" className="ah-primary ag-cta" onClick={onOpen}>{fixSent ? 'Open request' : 'Review & take action'}<Glyph.chevronRight /></button>
-              </li>
-              <li>
-                <span className="ag-av" aria-hidden>VR</span>
-                <div className="ag-pri-main">
-                  <p className="ag-pri-tags"><span className="ag-id">R-2048</span><span className="ag-pill" data-tone="med">Medium</span></p>
-                  <p className="ag-pri-title">Intermittent access to SharePoint</p>
-                  <p className="ag-pri-who">Vikram Rao · Finance</p>
-                  <div className="ag-pri-meta">
-                    <p><Glyph.clock />Open · 1 hr ago</p>
-                    <p className="ag-pill" data-tone="plain"><Glyph.check />Initial checks complete</p>
-                  </div>
-                </div>
-                <button type="button" className="ah-secondary ag-cta">Investigate<Glyph.chevronRight /></button>
-              </li>
-            </ul>
-          </section>
-
-          <div className="ag-row">
-            <HealthChart />
-            <TypesDonut />
+      <section className="ag-hero" aria-labelledby="ag-h1">
+        <h1 id="ag-h1">What can I help with <span>today?</span></h1>
+        <form className="ah-ask ag-ask" data-filled={q.trim() ? true : undefined} onSubmit={submit} role="search" aria-label="Ask Illuminaite">
+          <Glyph.search className="ag-ask-ico" />
+          <label htmlFor="ag-input" className="ah-sr">Ask about network, requests or incidents</label>
+          <textarea id="ag-input" rows={1} value={q} placeholder="Ask Illuminaite about network, requests or incidents…"
+            onChange={(e) => { setQ(e.target.value); setMiss(false); }}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }} />
+          <div className="ah-ask-tools">
+            <button type="button" className="ah-tool" aria-label="Attach a log or screenshot"><Glyph.paperclip /></button>
+            <button type="submit" className="ah-send" aria-label="Send"><Glyph.send /></button>
           </div>
-        </div>
+        </form>
+        <ul className="ag-chips" aria-label="Shortcuts">
+          {CHIPS.map((c) => { const I = Glyph[c.icon]; return (
+            <li key={c.label}><button type="button" className="ag-chip" onClick={() => go(c.go)}><I />{c.label}</button></li>
+          ); })}
+        </ul>
+        <p className="ag-ask-hint" aria-live="polite">{miss && 'In this demo, try a VPN issue, the gateway policy, related incidents, network health or recent changes.'}</p>
+      </section>
 
-        <aside className="ag-side" aria-label="Top escalation">
-          <section className="ag-card">
-            <div className="ag-glance-head">
-              <DuoIcon.approvals size={26} />
-              <div><h2>{req.id} at a glance</h2><p>VPN not connecting, Aisha Khan</p></div>
-              <span className="ag-pill" data-tone="high">High</span>
+      <section className="ag-kpis" aria-label="Today">
+        {KPIS.map((k) => {
+          const I = Glyph[k.icon];
+          return (
+            <div key={k.label} className="ag-kpi" data-tone={k.tone}>
+              <span className="ag-kpi-ico"><I /></span>
+              <div>
+                <b>{k.value}</b>
+                <span>{k.label}</span>
+              </div>
+              {'extra' in k && <em className="ag-badge">{k.extra}</em>}
+              {'delta' in k && (() => { const A = k.delta.dir === 'up' ? Glyph.trendUp : Glyph.trendDown; return (
+                <em className="ag-badge" data-tone={k.delta.tone}><A /><span className="ah-sr">{k.delta.dir === 'up' ? 'up' : 'down'} </span>{k.delta.text}</em>
+              ); })()}
             </div>
-            <ol className="ag-steps">
-              {steps.map((s) => (
-                <li key={s.label} data-state={s.state}>
-                  <span className="ag-step-mark" aria-hidden>{s.state === 'done' ? <Glyph.check /> : null}</span>
-                  <p><b>{s.label}</b><em>{s.detail}</em></p>
-                  <span className="ah-sr">{s.state === 'done' ? 'done' : s.state === 'current' ? 'current step' : 'not started'}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
+          );
+        })}
+      </section>
 
-          <section className="ag-card" aria-labelledby="ag-find-h">
-            <h2 id="ag-find-h" className="ag-h2-ico"><DuoIcon.investigate size={22} />Key findings</h2>
-            <ul className="ag-findings">
-              <li>12 VPN reports in the last 24 hours</li>
-              <li>8 potentially related to this issue</li>
-              <li>Gateway policy change at 07:40</li>
-              <li>Session refresh attempted, not resolved</li>
-            </ul>
-            <div className="ag-next">
-              <p className="ag-next-h"><DuoIcon.change size={22} />Recommended next step</p>
-              <p>{fixSent ? 'Fix applied. Wait for Aisha to confirm, then link the 7 related reports.' : 'Check the 07:40 policy change against Aisha’s user group.'}</p>
-              <button type="button" className="ag-link" onClick={onOpen}>Open investigation <Glyph.chevronRight /></button>
-            </div>
-          </section>
-        </aside>
+      <div className="ag-row3">
+        <section className="ag-card" aria-labelledby="ag-pri-h">
+          <div className="ag-card-head">
+            <h2 id="ag-pri-h"><DuoIcon.bolt size={22} />Priority requests <span>(2)</span></h2>
+            <button type="button" className="ag-link">View queue <Glyph.chevronRight /></button>
+          </div>
+          <ul className="ag-pri">
+            <li data-top>
+              <button type="button" className="ag-pri-btn" onClick={() => onOpen()}>
+                <span className="ag-av" aria-hidden>AK</span>
+                <span className="ag-pri-main">
+                  <span className="ag-pri-tags"><span className="ag-id">{req.id}</span><span className="ag-pill" data-tone="high">High</span>{fixSent && <span className="ag-pill" data-tone="ok">{done ? 'Resolved' : 'Fix sent'}</span>}</span>
+                  <span className="ag-pri-title">VPN not connecting, authentication failed</span>
+                  <span className="ag-pri-who">Aisha Khan · Fundraising · 24 min ago</span>
+                </span>
+                <Glyph.chevronRight className="ag-row-chev" />
+              </button>
+            </li>
+            <li>
+              <div className="ag-pri-btn" data-static>
+                <span className="ag-av" aria-hidden>VR</span>
+                <span className="ag-pri-main">
+                  <span className="ag-pri-tags"><span className="ag-id">R-2048</span><span className="ag-pill" data-tone="med">Medium</span></span>
+                  <span className="ag-pri-title">Intermittent access to SharePoint</span>
+                  <span className="ag-pri-who">Vikram Rao · Finance · 1 hr ago</span>
+                </span>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <section className="ag-card" aria-labelledby="ag-inc-h">
+          <div className="ag-card-head">
+            <h2 id="ag-inc-h"><DuoIcon.investigate size={22} />Active incidents</h2>
+            <button type="button" className="ag-link">View all <Glyph.chevronRight /></button>
+          </div>
+          <p className="ag-inc-count"><b>2</b><span className="ag-pill" data-tone="high">Ongoing</span></p>
+          <ul className="ag-inc">
+            <li data-tone="high">
+              <button type="button" onClick={() => onOpen('reports')}>
+                <span className="ag-inc-mark" aria-hidden />
+                <span><b>VPN authentication failures (8 users)</b><em>Since 07:42 AM · linked to R-2041</em></span>
+                <Glyph.chevronRight className="ag-row-chev" />
+              </button>
+            </li>
+            <li data-tone="med">
+              <button type="button">
+                <span className="ag-inc-mark" aria-hidden />
+                <span><b>Intermittent SharePoint access</b><em>Since 9:14 AM</em></span>
+                <Glyph.chevronRight className="ag-row-chev" />
+              </button>
+            </li>
+          </ul>
+        </section>
+
+        <section className="ag-card" aria-labelledby="ag-rec-h">
+          <div className="ag-card-head"><h2 id="ag-rec-h"><DuoIcon.change size={22} />Recommended by Illuminaite</h2></div>
+          <ul className="ag-recs">
+            {recs.map((r, i) => { const I = Glyph[r.icon as 'play']; return (
+              <li key={r.text}>
+                <button type="button" data-top={i === 0 || undefined} onClick={() => onOpen(r.tab)}><I /><span>{r.text}</span><Glyph.chevronRight className="ag-row-chev" /></button>
+              </li>
+            ); })}
+          </ul>
+        </section>
+      </div>
+
+      <div className="ag-row3">
+        <HealthChart flash={flash === 'ag-health'} />
+        <TypesDonut />
+        <section className="ag-card" id="ag-changes" data-flash={flash === 'ag-changes' || undefined} aria-labelledby="ag-chg-h">
+          <div className="ag-card-head">
+            <h2 id="ag-chg-h"><DuoIcon.chart size={22} />Recent change events</h2>
+            <button type="button" className="ag-link">View all <Glyph.chevronRight /></button>
+          </div>
+          <ul className="ag-changes">
+            {CHANGES.map((c) => { const I = Glyph[c.icon]; return (
+              <li key={c.title}>
+                <button type="button" data-top={'hot' in c || undefined} onClick={'hot' in c ? () => onOpen('policy') : undefined}>
+                  <span className="ag-chg-ico"><I /></span>
+                  <span><b>{c.title}</b><em>{c.meta}</em></span>
+                  {'hot' in c && <Glyph.chevronRight className="ag-row-chev" />}
+                </button>
+              </li>
+            ); })}
+          </ul>
+        </section>
       </div>
     </div>
   );
 }
 
-function HealthChart() {
+function HealthChart({ flash }: { flash?: boolean }) {
   const [range, setRange] = useState<'24h' | '7d'>('24h');
   const [hover, setHover] = useState<number | null>(null);
   const data = range === '24h' ? DAY : WEEK;
@@ -168,7 +250,7 @@ function HealthChart() {
     const ro = new ResizeObserver(([e]) => setW(Math.max(280, Math.round(e!.contentRect.width))));
     ro.observe(el); return () => ro.disconnect();
   }, []);
-  const H = 200, L = 44, R = 10, T = 10, B = 26;
+  const H = 190, L = 44, R = 10, T = 10, B = 26;
   const min = 96, max = 100;
   const xMax = range === '24h' ? 21 : 6;
   const x = (t: number) => L + (t / xMax) * (W - L - R);
@@ -198,7 +280,7 @@ function HealthChart() {
   };
 
   return (
-    <section className="ag-card ag-health" aria-labelledby="ag-health-h">
+    <section className="ag-card ag-health" id="ag-health" data-flash={flash || undefined} aria-labelledby="ag-health-h">
       <div className="ag-card-head">
         <h2 id="ag-health-h" className="ag-h2-ico"><DuoIcon.chart size={22} />Network health</h2>
         <label className="ag-select"><span className="ah-sr">Range</span>
@@ -254,7 +336,7 @@ function TypesDonut() {
   let acc = 0;
   return (
     <section className="ag-card ag-types" aria-labelledby="ag-types-h">
-      <div className="ag-card-head"><h2 id="ag-types-h">Top request types <span>(7 days)</span></h2></div>
+      <div className="ag-card-head"><h2 id="ag-types-h"><DuoIcon.automation size={22} />Top issue categories <span>(7 days)</span></h2></div>
       <div className="ag-donut-row">
         <div className="ag-donut">
           <svg viewBox="0 0 140 140" role="img" aria-label="48 requests in 7 days. VPN and remote access 42%.">

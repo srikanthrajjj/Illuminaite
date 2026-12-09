@@ -8,7 +8,7 @@ import logo from './assets/logo-light.png';
 import logoDark from './assets/logo-dark.png';
 import { VpnJourney } from './VpnJourney';
 import { playbookFor, type Playbook } from './playbooks';
-import { Workbench } from './Workbench';
+import { Workbench, type Tab as WbTab } from './Workbench';
 import { AgentHome } from './AgentHome';
 import { AGENT } from './workbench-data';
 import { MyRequests } from './MyRequests';
@@ -135,6 +135,7 @@ export interface AskHomeProps {
 
 export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: collapsedArg = false, initialAsk, initialView = 'home', initialRequest, mode: modeArg = 'light', initialPersona = 'employee', initialCase = false }: AskHomeProps) {
   const [caseOpen, setCaseOpen] = useState(initialCase);
+  const [caseTab, setCaseTab] = useState<WbTab>('trace');
   const [persona, setPersona] = useState<Persona>(initialPersona);
   const [menu, setMenu] = useState(false);
   useEffect(() => {
@@ -248,8 +249,8 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
 
         {view === 'workbench' ? (
           caseOpen
-            ? <Workbench key="wb" req={requests.find((r) => r.id === 'R-2041')!} onPatch={(p) => patchRequest('R-2041', p)} onBack={() => setCaseOpen(false)} onViewAsEmployee={() => switchPersona('employee', 'requests', 'R-2041')} />
-            : <AgentHome key="ag" req={requests.find((r) => r.id === 'R-2041')!} onOpen={() => setCaseOpen(true)} />
+            ? <Workbench key="wb" initialTab={caseTab} req={requests.find((r) => r.id === 'R-2041')!} onPatch={(p) => patchRequest('R-2041', p)} onBack={() => setCaseOpen(false)} onViewAsEmployee={() => switchPersona('employee', 'requests', 'R-2041')} />
+            : <AgentHome key="ag" req={requests.find((r) => r.id === 'R-2041')!} onOpen={(t) => { setCaseTab(t ?? 'trace'); setCaseOpen(true); }} />
         ) : view === 'requests' ? (
           <MyRequests requests={requests} onChange={patchRequest} key={openReq ?? 'list'} initialSelected={openReq} onNewRequest={() => navigate('home')} />
         ) : journey ? (

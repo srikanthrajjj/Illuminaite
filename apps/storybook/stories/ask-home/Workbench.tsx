@@ -17,7 +17,7 @@ import './workbench.css';
  * PolicyDiff, ReportsTable, FixPicker + ConfirmDialog, RunSteps, OutcomeComposer.
  */
 
-type Tab = 'trace' | 'policy' | 'reports';
+export type Tab = 'trace' | 'policy' | 'reports';
 type RunState = { id: FixId; step: number; done: boolean };
 const STATUSES = ['In progress', 'Waiting on employee', 'Fix applied, awaiting confirmation', 'Resolved'] as const;
 type Status = (typeof STATUSES)[number];
@@ -29,10 +29,11 @@ export interface WorkbenchProps {
   onPatch: (p: Partial<Req>) => void;
   onViewAsEmployee?: () => void;
   onBack?: () => void;
+  initialTab?: Tab;
 }
 
-export function Workbench({ req, onPatch, onViewAsEmployee, onBack }: WorkbenchProps) {
-  const [tab, setTab] = useState<Tab>('trace');
+export function Workbench({ req, onPatch, onViewAsEmployee, onBack, initialTab = 'trace' }: WorkbenchProps) {
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [traceRun, setTraceRun] = useState(0); // lines shown
   const [groupChecked, setGroupChecked] = useState(false);
   const [linked, setLinked] = useState(false);
