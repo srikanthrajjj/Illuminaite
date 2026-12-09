@@ -1,0 +1,50 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
+import { AskHome } from './AskHome';
+import { AskSidebar } from './AskSidebar';
+import { GROUPS, LINKS } from './AskHome';
+import { DuoIcon, type DuoIconName } from './icons';
+
+const meta: Meta<typeof AskHome> = {
+  title: 'Concepts/Ask home',
+  component: AskHome,
+  parameters: { bleed: true, layout: 'fullscreen' },
+  args: { name: 'Priya', initials: 'PS', hour: 9, collapsed: false },
+  argTypes: { hour: { control: { type: 'range', min: 0, max: 23 } } },
+};
+export default meta;
+type Story = StoryObj<typeof AskHome>;
+
+/** Employee home: one question, one input, four starters. Type to see intent read live. */
+export const Home: Story = {};
+
+/** Sidebar collapsed to the icon rail. Hover or focus Services to open its flyout. */
+export const RailSidebar: Story = { args: { collapsed: true } };
+
+/** After asking: the layer checks, proposes a fix and waits for approval. */
+export const AfterAsking: Story = { args: { initialAsk: 'My VPN isn’t connecting' } };
+
+/** Sidebar on its own, both states side by side. */
+export const Sidebar: StoryObj = {
+  render: function SidebarPair() {
+    const [a, setA] = useState('home');
+    return (
+      <div className="ah" style={{ gridTemplateColumns: 'auto auto', justifyContent: 'center', gap: 80 }}>
+        <AskSidebar collapsed onCollapsedChange={() => {}} links={LINKS} groups={GROUPS} active={a} onNavigate={setA} workspace={{ name: 'Brightwater', initial: 'B' }} />
+        <AskSidebar collapsed={false} onCollapsedChange={() => {}} links={LINKS} groups={GROUPS} active={a} onNavigate={setA} workspace={{ name: 'Brightwater', initial: 'B' }} />
+      </div>
+    );
+  },
+};
+
+const names = Object.keys(DuoIcon) as DuoIconName[];
+const Sheet = ({ dark }: { dark?: boolean }) => (
+  <div className="duo-sheet" data-dark={dark || undefined}>
+    <h2>Duotone icons{dark ? ', dark' : ''}</h2>
+    <p>24px grid, filled shapes. Forest carries the meaning, sage is the body. Colours are CSS variables (--duo-a, --duo-b).</p>
+    {names.map((n) => { const I = DuoIcon[n]; return <figure key={n}><I size={32} /><figcaption>{n}</figcaption></figure>; })}
+  </div>
+);
+/** The custom icon set, coded to match the sidebar reference. */
+export const Icons: StoryObj = { render: () => <Sheet /> };
+export const IconsDark: StoryObj = { render: () => <Sheet dark /> };
