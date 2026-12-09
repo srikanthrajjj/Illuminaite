@@ -50,11 +50,26 @@
 .vj-choice:active { transform: scale(.97); }
 .vj-choice-ico { color: var(--ah-green); width: 16px; height: 16px; }
 
-/* Thinking: one soft shimmer line, no dots */
-.vj-shimmer { display: block; width: 160px; height: 12px; margin-top: 9px; border-radius: 6px;
-  background: linear-gradient(90deg, var(--ah-sage-2) 0%, var(--ah-sage) 40%, var(--ah-sage-2) 80%); background-size: 200% 100%;
-  animation: vj-shim 1.1s linear infinite; }
-@keyframes vj-shim { to { background-position: -200% 0; } }
+/* Thinking: what it is doing, in words, with a soft green light passing through them.
+   A small orbit (one arc circling a still core) marks it as live. No dots, no sparkles. */
+.vj-thinking { align-items: center; gap: 12px; }
+.vj-orbit { position: relative; width: 18px; height: 18px; flex: none; }
+.vj-orbit::before { content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 55%, var(--ah-brand) 100%);
+  -webkit-mask: radial-gradient(circle, transparent 5.5px, #000 6px); mask: radial-gradient(circle, transparent 5.5px, #000 6px);
+  animation: ah-spin 1s linear infinite; }
+.vj-orbit::after { content: ''; position: absolute; inset: 6.5px; border-radius: 50%; background: var(--ah-brand); animation: vj-breathe 1.6s ease-in-out infinite; }
+@keyframes vj-breathe { 50% { transform: scale(.6); opacity: .55; } }
+.vj-think {
+  font-size: 15px; font-weight: 550; letter-spacing: -0.005em;
+  color: transparent;
+  background: linear-gradient(100deg, var(--ah-ink-3) 0%, var(--ah-ink-3) 38%, var(--ah-brand) 50%, var(--ah-ink-3) 62%, var(--ah-ink-3) 100%);
+  background-size: 250% 100%; background-position: 100% 0;
+  -webkit-background-clip: text; background-clip: text;
+  animation: vj-sweep 1.5s cubic-bezier(.4, 0, .2, 1) infinite, vj-swap .22s ease-out;
+}
+@keyframes vj-sweep { to { background-position: -150% 0; } }
+@keyframes vj-swap { from { opacity: 0; transform: translateY(4px); filter: blur(2px); } }
 
 /* Action proposal */
 .vj-action, .vj-handoff, .vj-summary, .vj-run {
@@ -159,8 +174,9 @@
 }
 @media (max-width: 720px) { .vj-traits { grid-template-columns: 1fr; } .vj-summary dl > div, .vj-handoff dl > div { grid-template-columns: 1fr; gap: 2px; } }
 @media (prefers-reduced-motion: reduce) {
+  .vj-think { color: var(--ah-ink-3); background: none; }
   .vj, .vj-log > *, .vj-choice, .vj-panel, .vj-findings li { animation: none; }
-  .vj-shimmer, .vj-bar span, .vj-timeline li[data-status='running'] .vj-node, .vj-steps li[data-status='running'] .vj-step-n { animation: none; }
+  .vj-orbit::before, .vj-orbit::after, .vj-think, .vj-bar span, .vj-timeline li[data-status='running'] .vj-node, .vj-steps li[data-status='running'] .vj-step-n { animation: none; }
 }
 @media (prefers-reduced-transparency: reduce) { .vj-panel { background: var(--ah-panel); backdrop-filter: none; } }
 

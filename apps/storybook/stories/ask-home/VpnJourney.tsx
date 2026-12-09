@@ -75,7 +75,7 @@ export function VpnJourney({ ask, name, onExit }: VpnJourneyProps) {
   const [pending, setPending] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Answers>({});
   const [stage, setStage] = useState<Stage>('asking');
-  const [thinking, setThinking] = useState(true);
+  const [thinking, setThinking] = useState<string | null>('Reading your message');
   const [tasks, setTasks] = useState<Task[]>([]);
   const [fix, setFix] = useState<Task[]>([]);
   const [findings, setFindings] = useState(0);
@@ -94,10 +94,10 @@ export function VpnJourney({ ask, name, onExit }: VpnJourneyProps) {
 
   const push = (e: Entry) => setEntries((xs) => [...xs, e]);
   /** AI speaks after a short think. */
-  const say = (ms: number, make: () => Entry | Entry[], after?: () => void) => {
-    setThinking(true);
-    later(ms, () => {
-      setThinking(false);
+  const say = (ms: number, make: () => Entry | Entry[], after?: () => void, label = 'Thinking it through') => {
+    setThinking(label);
+    later(ms + 450, () => {
+      setThinking(null);
       const out = make();
       setEntries((xs) => [...xs, ...(Array.isArray(out) ? out : [out])]);
       after?.();
@@ -106,7 +106,7 @@ export function VpnJourney({ ask, name, onExit }: VpnJourneyProps) {
   const ask_ = (i: number, ms = 700) => {
     const q = QUESTIONS[i]!;
     const id = nid();
-    say(ms, () => ({ id, role: 'ai', type: 'q', key: q.key, text: q.text, options: q.options }), () => setPending(id));
+    say(ms, () => ({ id, role: 'ai', type: 'q', key: q.key, text: q.text, options: q.options }), () => setPending(id), i === 0 ? 'Working out what to ask' : 'Noting that');
   };
 
   // Opening (guarded so a double effect in StrictMode doesn't repeat it)
@@ -114,7 +114,7 @@ export function VpnJourney({ ask, name, onExit }: VpnJourneyProps) {
   useEffect(() => {
     if (opened.current) return;
     opened.current = true;
-    say(800, () => ({ id: nid(), role: 'ai', type: 'text', text: 'I can help with that. Let’s figure out what’s happening.' }), () => ask_(0, 650));
+    say(800, () => ({ id: nid(), role: 'ai', type: 'text', text: 'I can help with that. Let’s figure out what’s happening.' }), () => ask_(0, 650), 'Reading your message');
   }, []);
 
   // live clock for running tasks
@@ -155,11 +155,11 @@ export function VpnJourney({ ask, name, onExit }: VpnJourneyProps) {
 
   const investigate = (a: Answers) => {
     setStage('investigating');
-    say(700, () => ({ id: nid(), role: 'ai', type: 'text', text: 'Thanks. I’ll check your VPN connection and look for any related issues.' }), () => {
+    say(700, () => ({ id: nid(), role: 'ai', type: 'text', text: 'Thanks. I’ll check your VPN connection and look for any related issues.' }), (() => {
       setPanel('open');
       const defs = INVESTIGATION.map((t) => (t.id === 'net' ? { ...t, detail: NETWORK_DETAIL[a.where ?? 'home'], tone: 'ok' as const } : t));
       runTasks(defs, TASK_MS, setTasks, (i) => { if (i >= 1) setFindings((f) => Math.min(4, f + (i === 3 ? 2 : 1))); }, () => explain(a));
-    });
+    }), 'Planning the checks');
   };
 
   const explain = (a: Answers) => {
@@ -178,7 +178,7 @@ export function VpnJourney({ ask, name, onExit }: VpnJourneyProps) {
         <p>You’re not the only one. 12 people reported VPN problems today and 8 look like yours. {timing}</p>
         <p className="vj-muted">I haven’t confirmed the root cause yet.</p>
       </>,
-    }), () => suggest());
+    }), () => suggest(), 'Connecting the findings');
   };
 
   const suggest = (ms = 1100) => {
@@ -186,7 +186,7 @@ export function VpnJourney({ ask, name, onExit }: VpnJourneyProps) {
     say(ms, () => [
       { id: nid(), role: 'ai', type: 'text', text: 'I found a possible connection issue. Let’s try refreshing your VPN authentication session first.' },
       { id, role: 'ai', type: 'action' },
-    ], () => { setStage('awaiting'); setPending(id); });
+    ], () => { setStage('awaiting'); setPending(id); }, 'Finding the safest fix');
   };
 
   const decline = () => {
@@ -196,7 +196,7 @@ export function VpnJourney({ ask, name, onExit }: VpnJourneyProps) {
     say(600, () => [
       { id: nid(), role: 'ai', type: 'text', text: 'No problem, nothing has been changed. You can refresh when you’re ready, or I can pass this to the support team with everything I’ve found.' },
       { id, role: 'ai', type: 'q', key: 'others', text: '', options: [] },
-    ], () => setPending(id));
+    ], () => setPending(id), 'Pausing, nothing changed');
   };
 
   const confirm = () => {
@@ -207,7 +207,7 @@ export function VpnJourney({ ask, name, onExit }: VpnJourneyProps) {
       runTasks(FIX, FIX_MS, setFix, () => {}, () => {
         const v = nid();
         setStage('verifying');
-        say(500, () => ({ id: v, role: 'ai', type: 'verify' }), () => setPending(v));
+        say(500, () => ({ id: v, role: 'ai', type: 'verify' }), () => setPending(v), 'Testing the connection');
       });
     });
   };
@@ -217,14 +217,14 @@ export function VpnJourney({ ask, name, onExit }: VpnJourneyProps) {
     push({ id: nid(), role: 'me', text: ok ? 'Yes, it’s working.' : 'Still not working.' });
     if (ok) {
       setResolvedAt(Date.now());
-      say(700, () => ({ id: nid(), role: 'ai', type: 'resolved' }), () => setStage('resolved'));
+      say(700, () => ({ id: nid(), role: 'ai', type: 'resolved' }), () => setStage('resolved'), 'Writing up what happened');
     } else {
       const h = nid();
       setStage('handoff');
       say(900, () => [
         { id: nid(), role: 'ai', type: 'text', text: 'Sorry it’s still not working. I’ve prepared a handoff to Network support with our whole conversation and everything I found, so you won’t have to explain it again.' },
         { id: h, role: 'ai', type: 'handoff' },
-      ], () => setPending(h));
+      ], () => setPending(h), 'Gathering everything for support');
     }
   };
 
@@ -232,13 +232,13 @@ export function VpnJourney({ ask, name, onExit }: VpnJourneyProps) {
     setPending(null); setStage('handoff');
     push({ id: nid(), role: 'me', text: 'Hand over to support' });
     const h = nid();
-    say(700, () => ({ id: h, role: 'ai', type: 'handoff' }), () => setPending(h));
+    say(700, () => ({ id: h, role: 'ai', type: 'handoff' }), () => setPending(h), 'Gathering everything for support');
   };
 
   const sendHandoff = () => {
     setPending(null); setStage('handedoff');
     push({ id: nid(), role: 'me', text: 'Send to support' });
-    say(700, () => ({ id: nid(), role: 'ai', type: 'text', text: <>Sent. Request <b>R-2041</b> is open with Network support and stays open until they confirm it’s fixed. They usually reply within 30 minutes, and you’ll get updates here and by email.</> }));
+    say(700, () => ({ id: nid(), role: 'ai', type: 'text', text: <>Sent. Request <b>R-2041</b> is open with Network support and stays open until they confirm it’s fixed. They usually reply within 30 minutes, and you’ll get updates here and by email.</> }), undefined, 'Sending to Network support');
   };
 
   // Free text in the composer: answers the open question, otherwise adds context.
@@ -250,7 +250,7 @@ export function VpnJourney({ ask, name, onExit }: VpnJourneyProps) {
     const open = entries.find((x) => x.id === pending);
     if (open && open.role === 'ai' && open.type === 'q' && open.text) { answer(open.key, t, t); return; }
     push({ id: nid(), role: 'me', text: t });
-    say(600, () => ({ id: nid(), role: 'ai', type: 'text', text: 'Thanks, I’ve added that to this request so support sees it too.' }));
+    say(600, () => ({ id: nid(), role: 'ai', type: 'text', text: 'Thanks, I’ve added that to this request so support sees it too.' }), undefined, 'Adding that to your request');
   };
 
   const panelOpen = panel === 'open';
@@ -349,8 +349,9 @@ export function VpnJourney({ ask, name, onExit }: VpnJourneyProps) {
         <div className="vj-log" role="log" aria-live="polite" aria-relevant="additions">
           {entries.map(renderEntry)}
           {thinking && (
-            <div className="vj-ai vj-thinking" aria-label="Illuminaite is thinking">
-                    <span className="vj-shimmer" />
+            <div className="vj-ai vj-thinking" role="status">
+              <span className="vj-orbit" aria-hidden />
+              <span className="vj-think" key={thinking} data-text={thinking}>{thinking}</span>
             </div>
           )}
           <div ref={end} className="vj-end" />
