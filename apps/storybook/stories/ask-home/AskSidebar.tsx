@@ -24,11 +24,18 @@ export interface AskSidebarProps {
 
 const badgeText = (n: number) => (n > 9 ? '9+' : String(n));
 
-export function AskSidebar({ collapsed, onCollapsedChange, links, groups, active, onNavigate, workspace, brand }: AskSidebarProps) {
+export function AskSidebar({ collapsed: railed, onCollapsedChange, links, groups, active, onNavigate, workspace, brand }: AskSidebarProps) {
   const [open, setOpen] = useState<Record<string, boolean>>(() => Object.fromEntries(groups.map((g, i) => [g.id, i === 0])));
   const [fly, setFly] = useState<string | null>(null);
   const closeTimer = useRef<number | undefined>(undefined);
   const flyId = useId();
+  // Hover-to-peek: a collapsed rail opens over the page while the pointer is on it.
+  const [peek, setPeek] = useState(false);
+  const peekTimer = useRef<number | undefined>(undefined);
+  const collapsed = railed && !peek;
+  const enter = () => { if (!railed) return; window.clearTimeout(peekTimer.current); peekTimer.current = window.setTimeout(() => setPeek(true), 60); };
+  const leave = () => { window.clearTimeout(peekTimer.current); peekTimer.current = window.setTimeout(() => setPeek(false), 160); };
+  useEffect(() => { if (!railed) setPeek(false); }, [railed]);
 
   const openFly = (id: string) => { window.clearTimeout(closeTimer.current); setFly(id); };
   const closeFly = () => { closeTimer.current = window.setTimeout(() => setFly(null), 140); };
@@ -40,6 +47,7 @@ export function AskSidebar({ collapsed, onCollapsedChange, links, groups, active
     return () => window.removeEventListener('keydown', onKey);
   }, [fly]);
   useEffect(() => setFly(null), [collapsed]);
+  useEffect(() => () => { window.clearTimeout(peekTimer.current); window.clearTimeout(closeTimer.current); }, []);
 
   const renderLink = (l: NavLink) => {
     const Icon = DuoIcon[l.icon];
@@ -63,16 +71,17 @@ export function AskSidebar({ collapsed, onCollapsedChange, links, groups, active
   };
 
   return (
-    <nav className="as" data-collapsed={collapsed || undefined} aria-label="Main">
+    <div className="as-slot" data-railed={railed || undefined} onMouseEnter={enter} onMouseLeave={leave}>
+    <nav className="as" data-collapsed={collapsed || undefined} data-peek={peek || undefined} aria-label="Main">
       <div className="as-head">
-        {brand ? <span className="as-brand">{brand}</span> : null}
+        {brand && !collapsed ? <span className="as-brand">{brand}</span> : null}
         <button
           type="button"
           className="as-toggle"
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          aria-expanded={!collapsed}
-          data-tip={collapsed ? 'Expand' : undefined}
-          onClick={() => onCollapsedChange(!collapsed)}
+          aria-label={railed ? 'Keep sidebar open' : 'Collapse sidebar'}
+          aria-expanded={!railed}
+          data-tip={collapsed ? 'Keep open' : undefined}
+          onClick={() => { setPeek(false); onCollapsedChange(!railed); }}
         >
           <Glyph.sidebar />
         </button>
@@ -166,5 +175,6 @@ export function AskSidebar({ collapsed, onCollapsedChange, links, groups, active
         )}
       </div>
     </nav>
+    </div>
   );
 }

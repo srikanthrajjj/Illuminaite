@@ -20,6 +20,12 @@ export const Home: Story = {};
 /** Sidebar collapsed to the icon rail. Hover or focus Services to open its flyout. */
 export const RailSidebar: Story = { args: { collapsed: true } };
 
+/** Lifted dark mode: grey-green surfaces, lime actions. Toggle with the moon button. */
+export const DarkMode: Story = { args: { mode: 'dark' } };
+
+/** Dark, after asking. */
+export const DarkAfterAsking: Story = { args: { mode: 'dark', initialAsk: 'My VPN isn’t connecting' } };
+
 /** After asking: the layer checks, proposes a fix and waits for approval. */
 export const AfterAsking: Story = { args: { initialAsk: 'My VPN isn’t connecting' } };
 

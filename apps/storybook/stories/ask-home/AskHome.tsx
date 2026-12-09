@@ -5,6 +5,7 @@ import heroMp4 from './assets/hero.mp4';
 import heroWebm from './assets/hero.webm';
 import heroPoster from './assets/hero-poster.webp';
 import logo from './assets/logo-light.png';
+import logoDark from './assets/logo-dark.png';
 import mark from './assets/ribbon-mark.webp';
 import './ask-home.css';
 
@@ -121,9 +122,10 @@ export interface AskHomeProps {
   initials?: string;
   collapsed?: boolean;
   initialAsk?: string;
+  mode?: 'light' | 'dark';
 }
 
-export function AskHome({ name = 'Priya', initials = 'PS', collapsed: collapsedArg = false, initialAsk }: AskHomeProps) {
+export function AskHome({ name = 'Priya', initials = 'PS', collapsed: collapsedArg = false, initialAsk, mode: modeArg = 'light' }: AskHomeProps) {
   const [collapsed, setCollapsed] = useState(collapsedArg);
   const [active, setActive] = useState('home');
   const [q, setQ] = useState('');
@@ -133,7 +135,9 @@ export function AskHome({ name = 'Priya', initials = 'PS', collapsed: collapsedA
   const input = useRef<HTMLTextAreaElement>(null);
   const intent = readIntent(q);
 
+  const [mode, setMode] = useState(modeArg);
   useEffect(() => setCollapsed(collapsedArg), [collapsedArg]);
+  useEffect(() => setMode(modeArg), [modeArg]);
 
   const start = (text: string) => {
     const t = text.trim();
@@ -160,7 +164,7 @@ export function AskHome({ name = 'Priya', initials = 'PS', collapsed: collapsedA
   const play = run ? PLAYBOOK[run.intent.key] : null;
 
   return (
-    <div className="ah" data-collapsed={collapsed || undefined}>
+    <div className="ah" data-mode={mode} data-collapsed={collapsed || undefined}>
       <AskSidebar
         collapsed={collapsed}
         onCollapsedChange={setCollapsed}
@@ -169,11 +173,14 @@ export function AskHome({ name = 'Priya', initials = 'PS', collapsed: collapsedA
         active={active}
         onNavigate={setActive}
         workspace={{ name: 'Brightwater', initial: 'B' }}
-        brand={collapsed ? null : <img className="ah-logo" src={logo} alt="Illuminaite" width={136} height={20} />}
+        brand={<img className="ah-logo" src={mode === 'dark' ? logoDark : logo} alt="Illuminaite" width={136} height={20} />}
       />
 
       <main className="ah-main">
         <header className="ah-top">
+          <button type="button" className="ah-theme" aria-label={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={() => setMode(mode === 'dark' ? 'light' : 'dark')}>
+            {mode === 'dark' ? <Glyph.sun /> : <Glyph.moon />}
+          </button>
           <button type="button" className="ah-bell" aria-label="Notifications, 3 new">
             <DuoIcon.bell size={24} /><span className="ah-bell-count" aria-hidden>3</span>
           </button>
