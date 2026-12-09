@@ -1,0 +1,93 @@
+/* Illuminaite app at Brightwater. Builds on home.css (hm-*) and itsm.css (it-*). */
+.ap-page { display: grid; gap: 20px; padding: 24px 32px 140px; max-width: 1320px; margin: 0 auto; box-sizing: border-box; }
+.ap-page .ill-pagehead__title { font-size: 30px; }
+.ap-narrow { max-width: 860px; }
+.ap-two { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.ap-sec { display: grid; gap: 12px; }
+.ap-list { display: grid; gap: 10px; }
+.ap-convo { display: grid; gap: 16px; }
+.ap-p { margin: 0; font-size: 13px; line-height: 20px; color: var(--color-text-secondary); }
+
+/* guide */
+.ap-guide { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 12px; padding: 10px 32px; background: var(--color-highlight-subtle); box-shadow: inset 0 -1px 0 var(--color-border-subtle); font-size: 13px; }
+.ap-guide-tag { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 3px 7px; border-radius: 6px; background: var(--color-panel-base); color: var(--color-highlight-default); }
+.ap-guide-text { flex: 1; color: var(--color-text-primary); }
+
+/* role switch */
+.ap-roles { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 12px; background: var(--color-surface-sunken); box-shadow: inset 0 0 0 1px var(--color-border-subtle); }
+.ap-roles-l { font-size: 11.5px; color: var(--color-text-muted); padding: 0 8px 0 6px; white-space: nowrap; }
+.ap-roles button { all: unset; cursor: pointer; position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 9px; font-size: 12.5px; font-weight: 500; color: var(--color-text-secondary); }
+.ap-roles button:hover { color: var(--color-text-primary); }
+.ap-roles button[aria-checked='true'] { background: var(--color-surface-base); color: var(--color-text-primary); box-shadow: 0 1px 2px color-mix(in oklab, black 12%, transparent), inset 0 0 0 1px var(--color-border-subtle); }
+.ap-roles button:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+.ap-av { width: 24px; height: 24px; border-radius: 7px; font-size: 10px; }
+.ap-badge { position: absolute; top: -4px; right: -2px; min-width: 15px; height: 15px; border-radius: 99px; display: grid; place-items: center; font-size: 9.5px; font-weight: 700; background: var(--color-highlight-default); color: var(--color-highlight-text); box-shadow: 0 0 0 2px var(--color-surface-sunken); }
+.ap-me { display: flex; align-items: center; gap: 10px; padding: 6px 8px; color: var(--color-panel-text); min-width: 0; }
+.ap-me > span:last-child { display: grid; min-width: 0; font-size: 13px; }
+.ap-me small { font-size: 11.5px; color: var(--color-panel-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-me .hm-avatar { background: var(--color-highlight-default); color: var(--color-highlight-text); flex: none; }
+.ill-sb[data-state='rail'] .ap-me > span:last-child { display: none; }
+
+/* notes */
+.ap-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ap-notes li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 12px; background: var(--color-surface-base); box-shadow: inset 0 0 0 1px var(--color-border-default); font-size: 13px; animation: hm-in 320ms cubic-bezier(.2,.8,.2,1) both; }
+.ap-notes li:not([data-read]) { box-shadow: inset 3px 0 0 var(--color-highlight-default), inset 0 0 0 1px var(--color-border-default); }
+.ap-notes time { font-size: 12px; color: var(--color-text-muted); }
+.ap-note-ico svg { width: 15px; height: 15px; color: var(--color-text-secondary); display: block; }
+
+/* request card */
+.ap-req { display: grid; gap: 10px; padding: 16px; border-radius: 16px; background: var(--color-surface-base); box-shadow: inset 0 0 0 1px var(--color-border-subtle); animation: hm-in 320ms cubic-bezier(.2,.8,.2,1) both; }
+.ap-req[data-status='exception'] { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-warning-default) 50%, transparent); }
+.ap-req-head { display: flex; align-items: center; gap: 8px; }
+.ap-req h3 { margin: 0; font-size: 14.5px; line-height: 20px; font-weight: 600; }
+.ap-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.ap-steps li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; font-size: 13px; color: var(--color-text-secondary); }
+.ap-steps li[data-state='pending'] { color: var(--color-text-muted); }
+.ap-steps li[data-state='running'] { color: var(--color-text-primary); font-weight: 500; }
+.ap-dot { width: 18px; height: 18px; border-radius: 6px; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--color-border-strong); }
+.ap-dot svg { width: 12px; height: 12px; }
+li[data-state='done'] .ap-dot { background: var(--color-success-default); color: var(--color-text-inverse); box-shadow: none; }
+li[data-state='running'] .ap-dot { box-shadow: inset 0 0 0 2px var(--color-highlight-default); animation: ap-pulse 1s ease-in-out infinite; }
+li[data-state='blocked'] .ap-dot { background: var(--color-warning-default); box-shadow: none; }
+.ap-sys { font-size: 11.5px; color: var(--color-text-muted); white-space: nowrap; }
+.ap-last { margin: 0; font-size: 12.5px; color: var(--color-text-secondary); }
+.ap-last b { font-weight: 600; color: var(--color-text-primary); margin-inline-end: 4px; font-variant-numeric: tabular-nums; }
+.ap-meta { margin: 0; font-size: 12px; color: var(--color-success-text); font-weight: 600; }
+@keyframes ap-pulse { 50% { box-shadow: inset 0 0 0 2px var(--color-highlight-default), 0 0 0 4px var(--color-highlight-subtle); } }
+
+/* manager */
+.ap-approval { display: grid; gap: 14px; padding: 20px; border-radius: 18px; background: var(--color-surface-base); box-shadow: inset 0 0 0 1px var(--color-border-default), var(--effect-shadow-raised); animation: hm-in 320ms cubic-bezier(.2,.8,.2,1) both; }
+.ap-approval[data-done] { box-shadow: inset 0 0 0 1px var(--color-border-subtle); }
+.ap-approval h3 { margin: 0; font-size: 17px; line-height: 24px; letter-spacing: -0.01em; }
+.ap-approval .ap-req { box-shadow: none; padding: 0; background: none; }
+.ap-bundle { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ap-bundle li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--color-surface-canvas); font-size: 13px; }
+.ap-bundle svg { width: 16px; height: 16px; flex: none; color: var(--color-text-secondary); }
+.ap-mini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ap-mini div { display: grid; gap: 2px; padding-top: 10px; border-top: 1px solid var(--color-border-subtle); }
+.ap-mini b { font-size: 22px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ap-mini span { font-size: 12px; color: var(--color-text-muted); }
+.ap-plain { list-style: none; margin: 0; padding: 0; display: grid; }
+.ap-plain li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--color-border-subtle); font-size: 13px; }
+.ap-plain li:first-child { border-top: 0; }
+
+/* desk */
+.ap-needs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ap-options { display: grid; gap: 8px; }
+.ap-options button { all: unset; cursor: pointer; display: grid; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--color-surface-base); box-shadow: inset 0 0 0 1px var(--color-border-default); font-size: 13px; }
+.ap-options button:first-child { box-shadow: inset 0 0 0 2px var(--color-highlight-default); }
+.ap-options button:hover { background: var(--color-highlight-subtle); }
+.ap-options button:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+.ap-options span { font-size: 12px; color: var(--color-text-muted); }
+
+/* admin */
+.ap-dials { display: grid; gap: 10px; }
+.ap-dial { display: grid; grid-template-columns: 130px minmax(0, 1fr) 150px; gap: 12px; align-items: center; font-size: 13px; }
+.ap-dial label { font-weight: 500; }
+.ap-dial output { font-size: 12.5px; color: var(--color-text-secondary); text-align: end; white-space: nowrap; }
+.ap-dial input { accent-color: var(--color-highlight-default); width: 100%; }
+.ap-src { margin: 0; font-size: 12px; line-height: 18px; color: var(--color-text-muted); }
+.ap-src a { color: var(--color-text-secondary); }
+
+@media (max-width: 1100px) { .ap-two, .ap-needs { grid-template-columns: minmax(0, 1fr); } .ap-role-n, .ap-roles-l { display: none; } }
+@media (max-width: 720px) { .ap-page { padding: 20px 14px 140px; } .ap-guide { padding: 10px 14px; flex-wrap: wrap; } .ap-dial { grid-template-columns: minmax(0, 1fr) auto; } .ap-dial input { grid-column: 1 / -1; grid-row: 2; } .ap-mini { grid-template-columns: minmax(0, 1fr); } }
