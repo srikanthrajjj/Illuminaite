@@ -172,4 +172,4 @@
 .ah-crumb-title { font-size: 16px; font-weight: 650; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vj-convo-head { justify-content: flex-end; padding: 0 0 8px; background: none; position: static; }
 .ah[data-mode='dark'] .vj-action[data-state='live'] { box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 0 0 1.5px var(--ah-brand), 0 14px 32px -18px rgb(0 0 0 / .6); }
-.ah[data-mode='dark'] .vj-action-ico { background: #35423a; }
+.ah[data-mode='dark'] .vj-action-ico { background: #323230; }

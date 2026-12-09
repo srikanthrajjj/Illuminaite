@@ -18,7 +18,8 @@
 .ah[data-mode='dark'] .mr-metrics > div[data-attn] dd { color: #ffc56b; }
 
 /* Filters: text tabs with a sliding-feel underline */
-.mr-filters { display: flex; gap: 4px; margin: 28px 0 6px; border-bottom: 1px solid var(--ah-line); overflow-x: auto; }
+.mr-filters { display: flex; gap: 4px; margin: 28px 0 6px; border-bottom: 1px solid var(--ah-line); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.mr-filters::-webkit-scrollbar { display: none; }
 .mr-filter { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px; border: 0; background: none; color: var(--ah-ink-3); font-size: 14.5px; font-weight: 550; cursor: pointer; white-space: nowrap; }
 .mr-filter:hover { color: var(--ah-ink); }
 .mr-filter[aria-selected='true'] { color: var(--ah-ink); }
