@@ -183,6 +183,12 @@ export function AskHome({ name = 'Martin', initials = 'MW', collapsed: collapsed
 
       <main className="ah-main">
         <header className="ah-top">
+          {journey && (
+            <div className="ah-crumb">
+              <button type="button" className="ah-back" aria-label="Back to home" data-tip="Home" onClick={exitJourney}><Glyph.arrowUp className="ah-back-ico" /></button>
+              <span className="ah-crumb-title">VPN won’t connect</span>
+            </div>
+          )}
           <button type="button" className="ah-theme" aria-label={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={() => setMode(mode === 'dark' ? 'light' : 'dark')}>
             {mode === 'dark' ? <Glyph.sun /> : <Glyph.moon />}
           </button>

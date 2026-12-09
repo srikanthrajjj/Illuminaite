@@ -336,15 +336,15 @@ export function VpnJourney({ ask, name, onExit }: VpnJourneyProps) {
   return (
     <div className="vj" data-panel={panel}>
       <section className="vj-convo" aria-label="Conversation with Illuminaite">
+        {panel === 'closed' && (
         <div className="vj-convo-head">
-          <button type="button" className="vj-back" onClick={onExit}><Glyph.arrowUp className="vj-back-ico" />Home</button>
-          <span className="vj-title">VPN won’t connect</span>
-          {panel === 'closed' && (
+          {(
             <button type="button" className="vj-activity-btn" onClick={() => setPanel('open')} aria-expanded={false} aria-controls="vj-panel">
               Activity <span className="vj-count">{doneTasks}/{tasks.length}</span>
             </button>
           )}
         </div>
+        )}
 
         <div className="vj-log" role="log" aria-live="polite" aria-relevant="additions">
           {entries.map(renderEntry)}
