@@ -7,6 +7,7 @@ import heroPoster from './assets/hero-poster.webp';
 import logo from './assets/logo-light.png';
 import logoDark from './assets/logo-dark.png';
 import { VpnJourney } from './VpnJourney';
+import { playbookFor, type Playbook } from './playbooks';
 import { MyRequests } from './MyRequests';
 import { REQUESTS, type Req } from './requests';
 import './ask-home.css';
@@ -55,7 +56,7 @@ type Intent = { key: 'vpn' | 'access' | 'device' | 'general'; label: string; hin
 const INTENTS: { re: RegExp; intent: Intent }[] = [
   { re: /vpn|wi-?fi|wifi|internet|network|connect/i, intent: { key: 'vpn', label: 'Network', hint: 'Sounds like a connection issue. I’ll check your VPN and device first.' } },
   { re: /access|licen[cs]e|permission|login|log in|sign in|account|password/i, intent: { key: 'access', label: 'Access', hint: 'Sounds like an access request. I’ll check who needs to approve it.' } },
-  { re: /laptop|battery|screen|slow|keyboard|monitor|device|printer|charger/i, intent: { key: 'device', label: 'Device', hint: 'Sounds like a device issue. I’ll run a health check on your laptop.' } },
+  { re: /laptop|computer|\bpc\b|battery|slow|freez|crash|keyboard|trackpad/i, intent: { key: 'device', label: 'Device', hint: 'Sounds like a device issue. I’ll run a health check on your laptop.' } },
 ];
 
 export function readIntent(text: string): Intent | null {
@@ -66,42 +67,9 @@ export function readIntent(text: string): Intent | null {
 const STARTERS: { id: Intent['key'] | 'other'; icon: DuoIconName; title: string; sub: string; prompt: string }[] = [
   { id: 'vpn', icon: 'wifi', title: 'VPN issue', sub: 'Connection or access', prompt: 'My company VPN isn’t connecting. It keeps showing authentication failed.' },
   { id: 'access', icon: 'services', title: 'Request access', sub: 'Apps and permissions', prompt: 'I need access to ' },
-  { id: 'device', icon: 'laptop', title: 'Device support', sub: 'Laptop or hardware', prompt: 'My laptop ' },
+  { id: 'device', icon: 'laptop', title: 'Device support', sub: 'Laptop or hardware', prompt: 'My laptop is really slow and keeps freezing.' },
   { id: 'other', icon: 'plusTile', title: 'Something else', sub: 'Describe your request', prompt: '' },
 ];
-
-type Run = { ask: string; intent: Intent; phase: 'checking' | 'proposed' | 'done' };
-
-const PLAYBOOK: Record<Intent['key'], { checks: string[]; finding: string; proposal: string; action: string; done: string }> = {
-  vpn: {
-    checks: ['Checked your VPN app, version 6.2', 'Checked the VPN service, healthy for everyone else', 'Checked your device certificate'],
-    finding: 'Your device certificate expired last night, so the VPN refuses to connect.',
-    proposal: 'Renew the certificate and reconnect. It takes about a minute and you won’t lose open work.',
-    action: 'Renew and reconnect',
-    done: 'You’re connected. I logged this as request R-2041 and closed it.',
-  },
-  access: {
-    checks: ['Found the app in the catalogue', 'Checked your role and team', 'Found the approver: your manager'],
-    finding: 'This app needs a licence and your manager’s approval.',
-    proposal: 'Send the request to your manager with the reason filled in. You can edit it first.',
-    action: 'Send for approval',
-    done: 'Sent. I’ll let you know as soon as it’s approved, usually within a day.',
-  },
-  device: {
-    checks: ['Ran a health check on your laptop', 'Checked recent updates', 'Checked battery and disk'],
-    finding: 'Battery health is 61% and two background updates are stuck.',
-    proposal: 'Clear the stuck updates now and book a battery replacement for this week.',
-    action: 'Fix and book',
-    done: 'Updates cleared. Battery swap booked for Thursday, 10:00, at the IT desk.',
-  },
-  general: {
-    checks: ['Read your request', 'Matched it to a service', 'Drafted the details'],
-    finding: 'This looks like something the IT support team handles.',
-    proposal: 'Create a request with the details below. A person will pick it up today.',
-    action: 'Create request',
-    done: 'Created request R-2042. You’ll get updates here and by email.',
-  },
-};
 
 /* Hero loop: muted, inline, paused for reduced motion (poster frame shows instead). */
 function HeroLoop() {
@@ -144,8 +112,6 @@ export function AskHome({ name = 'Martin', initials = 'MW', collapsed: collapsed
   const navigate = (id: string) => { setActive(id); setJourney(null); };
   const [q, setQ] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
-  const [run, setRun] = useState<Run | null>(null);
-  const [step, setStep] = useState(0);
   const input = useRef<HTMLTextAreaElement>(null);
   const intent = readIntent(q);
 
@@ -153,33 +119,46 @@ export function AskHome({ name = 'Martin', initials = 'MW', collapsed: collapsed
   useEffect(() => setCollapsed(collapsedArg), [collapsedArg]);
   useEffect(() => setMode(modeArg), [modeArg]);
 
-  const [journey, setJourney] = useState<string | null>(null);
+  /** Every ask opens a conversation, driven by the playbook its intent maps to. */
+  const [journey, setJourney] = useState<{ ask: string; pb: Playbook; n: number } | null>(null);
   const start = (text: string) => {
     const t = text.trim();
     if (!t) return;
-    if (readIntent(t)?.key === 'vpn') { setJourney(t); setQ(''); setPicked(null); setRun(null); return; }
-    setRun({ ask: t, intent: readIntent(t) ?? readIntent('general request')!, phase: 'checking' });
-    setStep(0); setQ(''); setPicked(null);
+    setJourney({ ask: t, pb: playbookFor(readIntent(t)?.key ?? 'general', t), n: Date.now() });
+    setQ(''); setPicked(null);
   };
   useEffect(() => { if (initialAsk) start(initialAsk); }, [initialAsk]);
 
-  useEffect(() => {
-    if (!run || run.phase !== 'checking') return;
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (step >= 3) { setRun((r) => (r ? { ...r, phase: 'proposed' } : r)); return; }
-    const t = window.setTimeout(() => setStep((s) => s + 1), reduce ? 0 : 650);
-    return () => window.clearTimeout(t);
-  }, [run, step]);
+  const CAT: Record<Playbook['key'], [string, Req['icon']]> = { vpn: ['Network', 'wifiLine'], device: ['Device', 'laptopLine'], access: ['Access', 'keyLine'], general: ['General', 'badgeLine'] };
+  const recordOutcome = (pb: Playbook, ask: string, o: 'resolved' | 'handedoff') => {
+    if (pb.key === 'vpn') {
+      patchRequest('R-2041', o === 'resolved'
+        ? { status: 'completed', statusText: 'Completed', latest: 'Fixed by refreshing your VPN session. You confirmed it works.', latestAt: 'Just now', progress: REQUESTS[0]!.progress.map((s) => ({ ...s, state: 'done' })), next: { text: 'Nothing else to do. Reopen it if the problem comes back.', cta: { kind: 'reopen', label: 'Reopen request' } } }
+        : { latest: 'Sent to Network support with the full conversation and findings.', latestAt: 'Just now' });
+      return;
+    }
+    const [category, icon] = CAT[pb.key];
+    const done = o === 'resolved';
+    const req: Req = {
+      id: pb.ref, title: pb.title, category, icon,
+      status: done ? 'completed' : 'in_progress', statusText: done ? 'Completed' : `With ${pb.team}`,
+      latest: done ? `${pb.resolved.title}. You confirmed it.` : `Sent to ${pb.team} with the full conversation and findings.`, latestAt: 'Just now',
+      opened: 'Today, just now', owner: done ? 'Illuminaite' : pb.team,
+      conversation: [{ from: 'you', text: ask, at: 'Now' }],
+      progress: ['Reported', 'Investigated', done ? 'Fixed' : 'With the team', 'Closed'].map((label, i) => ({ label, state: done || i < 2 ? 'done' : i === 2 ? 'current' : 'todo' })),
+      findings: pb.findings, actions: [{ actor: 'ai', who: 'Illuminaite', text: `Ran ${pb.taskMs.length} checks`, at: 'Now' }],
+      next: done ? { text: 'Nothing else to do. Reopen it if the problem comes back.', cta: { kind: 'reopen', label: 'Reopen request' } } : { text: `${pb.team} will reply here. You’ll get updates by email too.`, cta: { kind: 'message', label: `Message ${pb.team}` } },
+    };
+    setRequests((rs) => [req, ...rs.filter((r) => r.id !== req.id)]);
+  };
 
   const submit = (e: FormEvent) => { e.preventDefault(); if (!q.trim()) { input.current?.focus(); return; } start(q); };
   const pick = (s: (typeof STARTERS)[number]) => {
-    if (s.id === 'vpn') { start(s.prompt); return; }
+    if (s.id === 'vpn' || s.id === 'device') { start(s.prompt); return; }
     setPicked(s.id); setQ(s.prompt);
     requestAnimationFrame(() => { const el = input.current; if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
   };
   const exitJourney = () => { setJourney(null); requestAnimationFrame(() => input.current?.focus()); };
-  const reset = () => { setRun(null); setStep(0); requestAnimationFrame(() => input.current?.focus()); };
-  const play = run ? PLAYBOOK[run.intent.key] : null;
 
   return (
     <div className="ah" data-mode={mode} data-collapsed={collapsed || undefined} data-journey={journey ? true : undefined}>
@@ -199,7 +178,7 @@ export function AskHome({ name = 'Martin', initials = 'MW', collapsed: collapsed
           {journey && (
             <div className="ah-crumb">
               <button type="button" className="ah-back" aria-label="Back to home" data-tip="Home" onClick={exitJourney}><Glyph.arrowUp className="ah-back-ico" /></button>
-              <span className="ah-crumb-title">VPN won’t connect</span>
+              <span className="ah-crumb-title">{journey.pb.title}</span>
             </div>
           )}
           <button type="button" className="ah-theme" aria-label={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={() => setMode(mode === 'dark' ? 'light' : 'dark')}>
@@ -214,10 +193,8 @@ export function AskHome({ name = 'Martin', initials = 'MW', collapsed: collapsed
         {view === 'requests' ? (
           <MyRequests requests={requests} onChange={patchRequest} initialSelected={initialRequest} onNewRequest={() => navigate('home')} />
         ) : journey ? (
-          <VpnJourney key={journey} ask={journey} name={name} onExit={exitJourney} onOpenRequests={() => navigate('requests')}
-            onOutcome={(o) => patchRequest('R-2041', o === 'resolved'
-              ? { status: 'completed', statusText: 'Completed', latest: 'Fixed by refreshing your VPN session. You confirmed it works.', latestAt: 'Just now', progress: REQUESTS[0]!.progress.map((s) => ({ ...s, state: 'done' })), next: { text: 'Nothing else to do. Reopen it if the problem comes back.', cta: { kind: 'reopen', label: 'Reopen request' } } }
-              : { latest: 'Sent to Network support with the full conversation and findings.', latestAt: 'Just now' })} />
+          <VpnJourney key={journey.n} ask={journey.ask} playbook={journey.pb} onExit={exitJourney} onOpenRequests={() => navigate('requests')}
+            onOutcome={(o) => recordOutcome(journey.pb, journey.ask, o)} />
         ) : (
           <div className="ah-home">
         <section className="ah-hero" aria-labelledby="ah-h1">
@@ -249,44 +226,7 @@ export function AskHome({ name = 'Martin', initials = 'MW', collapsed: collapsed
           </p>
         </section>
 
-        {run && play ? (
-          <section className="ah-run" aria-live="polite" aria-label="Working on your request">
-            <div className="ah-run-head">
-              <div>
-                <p className="ah-run-you">You asked</p>
-                <p className="ah-run-ask">“{run.ask}”</p>
-              </div>
-              <button type="button" className="ah-link" onClick={reset}>New request</button>
-            </div>
-            <ol className="ah-checks">
-              {play.checks.map((c, i) => {
-                const state = i < step || run.phase !== 'checking' ? 'done' : i === step ? 'now' : 'todo';
-                return (
-                  <li key={c} data-state={state}>
-                    <span className="ah-check-mark" aria-hidden>{state === 'done' ? <Glyph.check /> : null}</span>
-                    {c}<span className="ah-sr">{state === 'done' ? ', done' : state === 'now' ? ', in progress' : ', waiting'}</span>
-                  </li>
-                );
-              })}
-            </ol>
-            {run.phase !== 'checking' && (
-              <div className="ah-proposal" data-done={run.phase === 'done' || undefined}>
-                {run.phase === 'proposed' ? (
-                  <>
-                    <p className="ah-finding">{play.finding}</p>
-                    <p className="ah-plan">{play.proposal}</p>
-                    <div className="ah-actions">
-                      <button type="button" className="ah-primary" onClick={() => setRun({ ...run, phase: 'done' })}>{play.action}</button>
-                      <button type="button" className="ah-secondary">Talk to a person</button>
-                    </div>
-                  </>
-                ) : (
-                  <p className="ah-done"><span className="ah-done-mark" aria-hidden><Glyph.check /></span>{play.done}</p>
-                )}
-              </div>
-            )}
-          </section>
-        ) : (
+        {(
           <section className="ah-starters" aria-labelledby="ah-starters-h">
             <h2 id="ah-starters-h">Start with a common request</h2>
             <ul>

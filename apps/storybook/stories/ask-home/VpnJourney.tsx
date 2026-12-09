@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { DuoIcon, Glyph } from './icons';
-import { HandoffCard, vpnHandoff } from './HandoffCard';
+import { HandoffCard } from './HandoffCard';
+import { VPN, type Answers, type Playbook, type TaskDef } from './playbooks';
 
 /*
- * VPN support journey (simulated). One question at a time, investigation in a side panel,
+ * Support journey engine (simulated), driven by a Playbook (VPN, device, access, general). One question at a time, investigation in a side panel,
  * a fix that only runs after the employee confirms, then verification by the employee.
  * Nothing here talks to real infrastructure; every value is illustrative.
  *
@@ -11,18 +12,13 @@ import { HandoffCard, vpnHandoff } from './HandoffCard';
  * RunSteps, ResolutionSummary, HandoffPacket.
  */
 
-type Where = 'home' | 'office' | 'travel';
-type When = 'now' | 'today' | 'days';
-type Others = 'yes' | 'no' | 'unsure';
-type Answers = { where?: Where; when?: When; others?: Others };
-
 type TaskStatus = 'queued' | 'running' | 'done';
-interface Task { id: string; label: string; status: TaskStatus; detail?: string; startedAt?: number; ms?: number; tone?: 'ok' | 'warn' }
+interface Task extends TaskDef { status: TaskStatus; startedAt?: number; ms?: number }
 
 type Entry =
   | { id: string; role: 'me'; text: string }
   | { id: string; role: 'ai'; type: 'text'; text: ReactNode }
-  | { id: string; role: 'ai'; type: 'q'; key: keyof Answers; text: string; options: { value: string; label: string }[] }
+  | { id: string; role: 'ai'; type: 'q'; key: string; text: string; options: { value: string; label: string }[] }
   | { id: string; role: 'ai'; type: 'action' }
   | { id: string; role: 'ai'; type: 'run' }
   | { id: string; role: 'ai'; type: 'verify' }
@@ -31,47 +27,20 @@ type Entry =
 
 type Stage = 'asking' | 'investigating' | 'awaiting' | 'declined' | 'fixing' | 'verifying' | 'resolved' | 'handoff' | 'handedoff';
 
-const QUESTIONS: { key: keyof Answers; text: string; options: { value: string; label: string }[] }[] = [
-  { key: 'where', text: 'Where are you connecting from?', options: [{ value: 'home', label: 'Working from home' }, { value: 'office', label: 'In the office' }, { value: 'travel', label: 'Travelling' }] },
-  { key: 'when', text: 'When did the problem start?', options: [{ value: 'now', label: 'Just now' }, { value: 'today', label: 'Earlier today' }, { value: 'days', label: 'A few days ago' }] },
-  { key: 'others', text: 'Are other work services, such as email, working?', options: [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }, { value: 'unsure', label: 'Not sure' }] },
-];
-const labelOf = (key: keyof Answers, v?: string) => QUESTIONS.find((q) => q.key === key)?.options.find((o) => o.value === v)?.label ?? v ?? '';
-
-const NETWORK_DETAIL: Record<Where, string> = {
-  home: 'Home broadband is stable, 42 ms to the gateway',
-  office: 'Office network is stable, 8 ms to the gateway',
-  travel: 'Hotel network is stable, 96 ms to the gateway',
-};
-
-const INVESTIGATION: Omit<Task, 'status'>[] = [
-  { id: 'net', label: 'Checking network connection' },
-  { id: 'auth', label: 'Reviewing VPN authentication', detail: 'Sign-in token rejected 3 times since 08:52', tone: 'warn' },
-  { id: 'similar', label: 'Looking for similar incidents', detail: '12 VPN reports today, 8 look like yours', tone: 'warn' },
-  { id: 'change', label: 'Checking recent gateway changes', detail: 'Gateway sign-in policy changed at 07:40', tone: 'warn' },
-];
-const FIX: Omit<Task, 'status'>[] = [
-  { id: 'authz', label: 'Authorization checked', detail: 'You can refresh your own session' },
-  { id: 'refresh', label: 'Authentication refreshed', detail: 'Old session ended, new token issued' },
-  { id: 'reconnect', label: 'VPN reconnecting', detail: 'Connected to gateway LON-2' },
-  { id: 'verify', label: 'Connectivity verified', detail: 'Gateway answers test traffic from your device' },
-];
-const FINDINGS = ['12 VPN reports detected', '8 potentially related', 'Recent gateway policy change identified', 'Root cause not yet confirmed'];
-const TASK_MS = [1300, 1900, 1600, 1400];
-const FIX_MS = [700, 1500, 2100, 1300];
-
-const STAGE_LABEL: Record<Stage, string> = {
+const stageLabel = (pb: Playbook, s: Stage) => ({
   asking: 'Gathering details', investigating: 'Investigating', awaiting: 'Waiting for your OK', declined: 'Paused, nothing changed',
-  fixing: 'Refreshing your session', verifying: 'Waiting for you to confirm', resolved: 'Resolved', handoff: 'Preparing handoff', handedoff: 'With Network support',
-};
+  fixing: pb.fixingLabel, verifying: 'Waiting for you to confirm', resolved: 'Resolved', handoff: 'Preparing handoff', handedoff: `With ${pb.team}`,
+} as Record<Stage, string>)[s];
 
 const clock = (t: number) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 let uid = 0;
 const nid = () => `e${++uid}`;
 
-export interface VpnJourneyProps { ask: string; name: string; onExit: () => void; onOutcome?: (o: 'resolved' | 'handedoff') => void; onOpenRequests?: () => void }
+export interface VpnJourneyProps { ask: string; playbook?: Playbook; onExit: () => void; onOutcome?: (o: 'resolved' | 'handedoff') => void; onOpenRequests?: () => void }
 
-export function VpnJourney({ ask, onExit, onOutcome, onOpenRequests }: VpnJourneyProps) {
+export function VpnJourney({ ask, playbook: pb = VPN, onExit, onOutcome, onOpenRequests }: VpnJourneyProps) {
+  const labelOf = (key: string, v?: string) => pb.questions.find((q) => q.key === key)?.options.find((o) => o.value === v)?.label ?? v ?? '';
+  const routeOnly = pb.fix.length === 0;
   const [entries, setEntries] = useState<Entry[]>(() => [{ id: nid(), role: 'me', text: ask }]);
   const [pending, setPending] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Answers>({});
@@ -82,6 +51,7 @@ export function VpnJourney({ ask, onExit, onOutcome, onOpenRequests }: VpnJourne
   const [findings, setFindings] = useState(0);
   const [panel, setPanel] = useState<'hidden' | 'open' | 'closed'>('hidden');
   const [note, setNote] = useState('');
+  const [approved, setApproved] = useState(false);
   const [handoffNote, setHandoffNote] = useState('');
   const [extras, setExtras] = useState<string[]>([]);
   const [startedAt] = useState(() => Date.now());
@@ -106,7 +76,7 @@ export function VpnJourney({ ask, onExit, onOutcome, onOpenRequests }: VpnJourne
     });
   };
   const ask_ = (i: number, ms = 700) => {
-    const q = QUESTIONS[i]!;
+    const q = pb.questions[i]!;
     const id = nid();
     say(ms, () => ({ id, role: 'ai', type: 'q', key: q.key, text: q.text, options: q.options }), () => setPending(id), i === 0 ? 'Working out what to ask' : 'Noting that');
   };
@@ -130,17 +100,17 @@ export function VpnJourney({ ask, onExit, onOutcome, onOpenRequests }: VpnJourne
   // keep the newest line in view
   useEffect(() => { end.current?.scrollIntoView({ block: 'end', behavior: reduce ? 'auto' : 'smooth' }); }, [entries.length, thinking]);
 
-  const answer = (key: keyof Answers, value: string, text?: string) => {
+  const answer = (key: string, value: string, text?: string) => {
     setPending(null);
-    const next = { ...answers, [key]: value } as Answers;
+    const next: Answers = { ...answers, [key]: value };
     setAnswers(next);
     push({ id: nid(), role: 'me', text: text ?? labelOf(key, value) });
-    const idx = QUESTIONS.findIndex((q) => q.key === key);
-    if (idx < QUESTIONS.length - 1) ask_(idx + 1);
+    const idx = pb.questions.findIndex((q) => q.key === key);
+    if (idx < pb.questions.length - 1) ask_(idx + 1);
     else investigate(next);
   };
 
-  const runTasks = (defs: Omit<Task, 'status'>[], durations: number[], set: typeof setTasks, onEach: (i: number) => void, done: () => void) => {
+  const runTasks = (defs: TaskDef[], durations: number[], set: typeof setTasks, onEach: (i: number) => void, done: () => void) => {
     set(defs.map((d) => ({ ...d, status: 'queued' })));
     let at = 250;
     defs.forEach((_, i) => {
@@ -157,36 +127,20 @@ export function VpnJourney({ ask, onExit, onOutcome, onOpenRequests }: VpnJourne
 
   const investigate = (a: Answers) => {
     setStage('investigating');
-    say(700, () => ({ id: nid(), role: 'ai', type: 'text', text: 'Thanks. I’ll check your VPN connection and look for any related issues.' }), (() => {
+    say(700, () => ({ id: nid(), role: 'ai', type: 'text', text: pb.investigateIntro }), (() => {
       setPanel('open');
-      const defs = INVESTIGATION.map((t) => (t.id === 'net' ? { ...t, detail: NETWORK_DETAIL[a.where ?? 'home'], tone: 'ok' as const } : t));
-      runTasks(defs, TASK_MS, setTasks, (i) => { if (i >= 1) setFindings((f) => Math.min(4, f + (i === 3 ? 2 : 1))); }, () => explain(a));
+      runTasks(pb.tasks(a), pb.taskMs, setTasks, (i) => setFindings(pb.findingAt[i] ?? 0), () => explain(a));
     }), 'Planning the checks');
   };
 
   const explain = (a: Answers) => {
-    const net = a.others === 'no'
-      ? 'Email isn’t working either, but your network checks out, so this points to sign-in rather than your connection.'
-      : a.others === 'unsure'
-        ? 'I checked for you: email and chat respond normally, so your connection is fine.'
-        : 'Since email works and your network checks out, your internet connection is fine.';
-    const timing = a.when === 'days'
-      ? 'The gateway’s sign-in policy changed at 07:40 today. That may not explain a problem from a few days ago, so I’m treating it as one lead, not the answer.'
-      : 'The gateway’s sign-in policy changed at 07:40 today, which lines up with when this started and could have invalidated existing sessions.';
-    say(900, () => ({
-      id: nid(), role: 'ai', type: 'text',
-      text: <>
-        <p>{net} The VPN itself is turning your sign-in away: your session token was rejected 3 times since 08:52.</p>
-        <p>You’re not the only one. 12 people reported VPN problems today and 8 look like yours. {timing}</p>
-        <p className="vj-muted">I haven’t confirmed the root cause yet.</p>
-      </>,
-    }), () => suggest(), 'Connecting the findings');
+    say(900, () => ({ id: nid(), role: 'ai', type: 'text', text: pb.explain(a) }), () => suggest(), 'Connecting the findings');
   };
 
   const suggest = (ms = 1100) => {
     const id = nid();
     say(ms, () => [
-      { id: nid(), role: 'ai', type: 'text', text: 'I found a possible connection issue. Let’s try refreshing your VPN authentication session first.' },
+      { id: nid(), role: 'ai', type: 'text', text: pb.suggestIntro },
       { id, role: 'ai', type: 'action' },
     ], () => { setStage('awaiting'); setPending(id); }, 'Finding the safest fix');
   };
@@ -196,27 +150,34 @@ export function VpnJourney({ ask, onExit, onOutcome, onOpenRequests }: VpnJourne
     push({ id: nid(), role: 'me', text: 'Not now' });
     const id = nid();
     say(600, () => [
-      { id: nid(), role: 'ai', type: 'text', text: 'No problem, nothing has been changed. You can refresh when you’re ready, or I can pass this to the support team with everything I’ve found.' },
-      { id, role: 'ai', type: 'q', key: 'others', text: '', options: [] },
+      { id: nid(), role: 'ai', type: 'text', text: pb.declineText },
+      { id, role: 'ai', type: 'q', key: '_next', text: '', options: [] },
     ], () => setPending(id), 'Pausing, nothing changed');
   };
 
   const confirm = () => {
-    setPending(null); setStage('fixing');
-    push({ id: nid(), role: 'me', text: 'Refresh my session' });
+    setPending(null); setApproved(true);
+    push({ id: nid(), role: 'me', text: pb.action.confirm });
+    if (routeOnly) { // the action is the handoff: draft it for the employee to send
+      setStage('handoff');
+      const h = nid();
+      say(700, () => ({ id: h, role: 'ai', type: 'handoff' }), () => setPending(h), pb.fixingLabel);
+      return;
+    }
+    setStage('fixing');
     const id = nid();
     say(500, () => ({ id, role: 'ai', type: 'run' }), () => {
-      runTasks(FIX, FIX_MS, setFix, () => {}, () => {
+      runTasks(pb.fix, pb.fixMs, setFix, () => {}, () => {
         const v = nid();
         setStage('verifying');
-        say(500, () => ({ id: v, role: 'ai', type: 'verify' }), () => setPending(v), 'Testing the connection');
+        say(500, () => ({ id: v, role: 'ai', type: 'verify' }), () => setPending(v), pb.verify.thinking);
       });
     });
   };
 
   const verify = (ok: boolean) => {
     setPending(null);
-    push({ id: nid(), role: 'me', text: ok ? 'Yes, it’s working.' : 'Still not working.' });
+    push({ id: nid(), role: 'me', text: ok ? pb.verify.yes : pb.verify.no });
     if (ok) {
       setResolvedAt(Date.now());
       say(700, () => ({ id: nid(), role: 'ai', type: 'resolved' }), () => { setStage('resolved'); onOutcome?.('resolved'); }, 'Writing up what happened');
@@ -224,7 +185,7 @@ export function VpnJourney({ ask, onExit, onOutcome, onOpenRequests }: VpnJourne
       const h = nid();
       setStage('handoff');
       say(900, () => [
-        { id: nid(), role: 'ai', type: 'text', text: 'Sorry it’s still not working. I’ve prepared a handoff to Network support with our whole conversation and everything I found, so you won’t have to explain it again.' },
+        { id: nid(), role: 'ai', type: 'text', text: `Sorry it’s still not working. I’ve prepared a handoff to ${pb.team} with our whole conversation and everything I found, so you won’t have to explain it again.` },
         { id: h, role: 'ai', type: 'handoff' },
       ], () => setPending(h), 'Gathering everything for support');
     }
@@ -239,8 +200,8 @@ export function VpnJourney({ ask, onExit, onOutcome, onOpenRequests }: VpnJourne
 
   const sendHandoff = () => {
     setPending(null); setStage('handedoff'); onOutcome?.('handedoff');
-    push({ id: nid(), role: 'me', text: handoffNote.trim() ? `Send to Network support: “${handoffNote.trim()}”` : 'Send to Network support' });
-    say(700, () => ({ id: nid(), role: 'ai', type: 'text', text: <p>Sent. Request <b>R-2041</b> stays open until Network support confirms it’s fixed. You’ll get updates here and by email.</p> }), undefined, 'Sending to Network support');
+    push({ id: nid(), role: 'me', text: handoffNote.trim() ? `Send to ${pb.team}: “${handoffNote.trim()}”` : `Send to ${pb.team}` });
+    say(700, () => ({ id: nid(), role: 'ai', type: 'text', text: <p>Sent. Request <b>{pb.ref}</b> stays open until {pb.team} confirms it’s done. You’ll get updates here and by email.</p> }), undefined, `Sending to ${pb.team}`);
   };
 
   // Free text in the composer: answers the open question, otherwise adds context.
@@ -269,8 +230,8 @@ export function VpnJourney({ ask, onExit, onOutcome, onOpenRequests }: VpnJourne
         if (!e.text) { // post-decline choice
           body = live ? (
             <div className="vj-choices" role="group" aria-label="What next">
-              <button type="button" className="vj-choice" onClick={() => { setPending(null); setStage('awaiting'); const id = nid(); push({ id: nid(), role: 'me', text: 'Let’s try the refresh' }); say(400, () => ({ id, role: 'ai', type: 'action' }), () => setPending(id)); }}>Refresh my session</button>
-              <button type="button" className="vj-choice" onClick={startHandoff}>Hand over to support</button>
+              <button type="button" className="vj-choice" onClick={() => { setPending(null); setStage('awaiting'); const id = nid(); push({ id: nid(), role: 'me', text: 'Let’s do it' }); say(400, () => ({ id, role: 'ai', type: 'action' }), () => setPending(id)); }}>{pb.action.confirm}</button>
+              {!routeOnly && <button type="button" className="vj-choice" onClick={startHandoff}>Hand over to support</button>}
             </div>
           ) : null;
           break;
@@ -289,19 +250,19 @@ export function VpnJourney({ ask, onExit, onOutcome, onOpenRequests }: VpnJourne
         );
         break;
       case 'action':
-        body = <ActionProposal live={live} onConfirm={confirm} onDecline={decline} stage={stage} />;
+        body = <ActionProposal action={pb.action} live={live} approved={approved} onConfirm={confirm} onDecline={decline} />;
         break;
       case 'run':
-        body = <RunSteps steps={fix} now={now} />;
+        body = <RunSteps title={pb.fixTitle} steps={fix} now={now} />;
         break;
       case 'verify':
         body = (
           <>
-            <p>Your VPN connection is responding. Can you access your company resources now?</p>
+            <p>{pb.verify.question}</p>
             {live && (
               <div className="vj-choices" role="group" aria-label="Is it working?">
-                <button type="button" className="vj-choice" onClick={() => verify(true)}><Glyph.check className="vj-choice-ico" />Yes, it’s working.</button>
-                <button type="button" className="vj-choice" onClick={() => verify(false)}>Still not working.</button>
+                <button type="button" className="vj-choice" onClick={() => verify(true)}><Glyph.check className="vj-choice-ico" />{pb.verify.yes}</button>
+                <button type="button" className="vj-choice" onClick={() => verify(false)}>{pb.verify.no}</button>
               </div>
             )}
           </>
@@ -310,15 +271,13 @@ export function VpnJourney({ ask, onExit, onOutcome, onOpenRequests }: VpnJourne
       case 'resolved':
         body = (
           <div className="vj-summary">
-            <p className="vj-summary-title"><span className="vj-ok" aria-hidden><Glyph.check /></span>You’re back online</p>
+            <p className="vj-summary-title"><span className="vj-ok" aria-hidden><Glyph.check /></span>{pb.resolved.title}</p>
             <dl>
-              <div><dt>Problem</dt><dd>VPN showed “authentication failed”</dd></div>
-              <div><dt>Likely cause</dt><dd>Your session was invalidated by this morning’s gateway policy change</dd></div>
-              <div><dt>What I did</dt><dd>Refreshed your VPN sign-in session. No password or settings changed.</dd></div>
+              {pb.resolved.rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
               <div><dt>Confirmed by</dt><dd>You, {clock(resolvedAt ?? Date.now()).slice(0, 5)}</dd></div>
               <div><dt>Time to fix</dt><dd>About {minutes} min</dd></div>
             </dl>
-            <p className="vj-muted">I’ve linked this to the 8 related reports so the network team can confirm the root cause. Request R-2041 is closed.</p>
+            <p className="vj-muted">{pb.resolved.note}</p>
             <button type="button" className="vj-link" onClick={onExit}>Start a new request</button>
           </div>
         );
@@ -326,7 +285,7 @@ export function VpnJourney({ ask, onExit, onOutcome, onOpenRequests }: VpnJourne
       case 'handoff':
         body = (
           <HandoffCard
-            data={vpnHandoff({ where: labelOf('where', answers.where), when: labelOf('when', answers.when), others: labelOf('others', answers.others) }, ask, fix.length > 0)}
+            data={pb.handoff(answers, ask, fix.length > 0)}
             state={stage === 'handedoff' ? 'sent' : 'draft'}
             note={handoffNote} onNote={setHandoffNote} onSend={live ? sendHandoff : undefined}
             extras={extras} onAddDetail={(t) => setExtras((x) => [...x, t])} onTrack={onOpenRequests}
@@ -382,7 +341,7 @@ export function VpnJourney({ ask, onExit, onOutcome, onOpenRequests }: VpnJourne
           <div className="vj-panel-head">
             <div>
               <p className="vj-eyebrow">Activity</p>
-              <p className="vj-stage" data-stage={stage}>{STAGE_LABEL[stage]}</p>
+              <p className="vj-stage" data-stage={stage}>{stageLabel(pb, stage)}</p>
             </div>
             <button type="button" className="as-mini" aria-label="Collapse activity panel" aria-expanded={panelOpen} onClick={() => setPanel('closed')}><Glyph.close /></button>
           </div>
@@ -391,7 +350,7 @@ export function VpnJourney({ ask, onExit, onOutcome, onOpenRequests }: VpnJourne
             <>
                             <p className="vj-outcome" data-stage={stage}>
                 {stage === 'resolved' ? 'Confirmed working by you. Closed.'
-                  : stage === 'handedoff' ? 'Open with Network support. Not resolved yet.'
+                  : stage === 'handedoff' ? `Open with ${pb.team}. Not resolved yet.`
                     : stage === 'handoff' ? 'Not resolved. Handoff ready to send.'
                       : 'Waiting for you to confirm it works.'}
               </p>
@@ -404,8 +363,8 @@ export function VpnJourney({ ask, onExit, onOutcome, onOpenRequests }: VpnJourne
             <>
               <h3 className="vj-h3">Findings</h3>
               <ul className="vj-findings">
-                {FINDINGS.slice(0, findings).map((f, i) => (
-                  <li key={f} data-unconfirmed={i === 3 || undefined}>{f}</li>
+                {pb.findings.slice(0, findings).map((f) => (
+                  <li key={f} data-unconfirmed={/not yet confirmed/i.test(f) || undefined}>{f}</li>
                 ))}
               </ul>
             </>
@@ -449,10 +408,10 @@ function Timeline({ tasks, now }: { tasks: Task[]; now: number }) {
   );
 }
 
-function RunSteps({ steps, now }: { steps: Task[]; now: number }) {
+function RunSteps({ title, steps, now }: { title: string; steps: Task[]; now: number }) {
   return (
     <div className="vj-run">
-      <p className="vj-run-title">Refreshing your VPN session</p>
+      <p className="vj-run-title">{title}</p>
       <ol className="vj-steps">
         {steps.map((s, i) => (
           <li key={s.id} data-status={s.status}>
@@ -466,27 +425,25 @@ function RunSteps({ steps, now }: { steps: Task[]; now: number }) {
   );
 }
 
-function ActionProposal({ live, onConfirm, onDecline, stage }: { live: boolean; onConfirm: () => void; onDecline: () => void; stage: Stage }) {
-  const state = live ? 'live' : stage === 'declined' || stage === 'handoff' || stage === 'handedoff' ? 'skipped' : 'approved';
+function ActionProposal({ action, live, approved, onConfirm, onDecline }: { action: Playbook['action']; live: boolean; approved: boolean; onConfirm: () => void; onDecline: () => void }) {
+  const state = live ? 'live' : approved ? 'approved' : 'skipped';
+  const Ico = DuoIcon[action.icon];
   return (
     <div className="vj-action" data-state={state}>
       <div className="vj-action-head">
-        <span className="vj-action-ico"><DuoIcon.wifi size={24} /></span>
+        <span className="vj-action-ico"><Ico size={24} /></span>
         <div>
-          <p className="vj-action-title">Refresh VPN session</p>
-          <p className="vj-action-sub">Ends your current VPN sign-in and starts a fresh one.</p>
+          <p className="vj-action-title">{action.title}</p>
+          <p className="vj-action-sub">{action.sub}</p>
         </div>
         {state === 'approved' && <span className="vj-badge">Approved by you</span>}
       </div>
       <ul className="vj-traits">
-        <li><span data-k="low" />Low impact</li>
-        <li><span data-k="rev" />Reversible</li>
-        <li><span data-k="disc" />Brief disconnection possible</li>
-        <li><span data-k="safe" />No password or configuration changes</li>
+        {action.traits.map((t) => <li key={t.label}><span data-tone={t.tone} />{t.label}</li>)}
       </ul>
       {live && (
         <div className="vj-action-btns">
-          <button type="button" className="ah-primary" onClick={onConfirm}>Refresh my session</button>
+          <button type="button" className="ah-primary" onClick={onConfirm}>{action.confirm}</button>
           <button type="button" className="ah-secondary" onClick={onDecline}>Not now</button>
         </div>
       )}

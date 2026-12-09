@@ -55,7 +55,7 @@ export function HandoffCard({ data, state, note = '', onNote, onSend, onTrack, e
         </div>
         <div className="hc-chips">
           <span className="hc-chip">{data.ref}</span>
-          <span className="hc-chip" data-tone="high"><Glyph.alert />{data.priority}</span>
+          <span className="hc-chip" data-tone={/high/i.test(data.priority) ? 'high' : undefined}>{/high/i.test(data.priority) && <Glyph.alert />}{data.priority}</span>
         </div>
       </header>
 

@@ -91,7 +91,7 @@
 .vj-traits li { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ah-ink-2); line-height: 1.35; }
 .vj-traits span { position: relative; width: 18px; height: 18px; flex: none; border-radius: 6px; background: var(--ah-sage-2); }
 .vj-traits span::after { content: ''; position: absolute; inset: 5px; border-radius: 2px; background: var(--ah-brand); }
-.vj-traits span[data-k='disc']::after { background: #d99a1e; }
+.vj-traits span[data-tone='warn']::after { background: #d99a1e; }
 .vj-action-btns { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
 
 /* Run steps */
