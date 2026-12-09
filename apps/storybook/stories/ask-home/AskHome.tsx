@@ -255,7 +255,7 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
           placeholder="Ask Illuminaite anything or describe an issue…"
           chips={[
             { icon: 'listCheck', label: 'Track my requests', onClick: () => navigate('requests') },
-            { icon: 'keyLine', label: 'Reset my password', onClick: () => start('I need to reset my password.') },
+            { icon: 'keyLine', label: 'Request app access', onClick: () => start('I need access to Adobe Acrobat.') },
             { icon: 'mailLine', label: 'Set up email on my phone', onClick: () => start('How do I set up work email on my new phone?') },
             { icon: 'laptopLine', label: 'Printer not working', onClick: () => start('The office printer is not printing my documents.') },
           ]}

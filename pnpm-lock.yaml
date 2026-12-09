@@ -18,6 +18,34 @@ importers:
         specifier: ^5.9.0
         version: 5.9.3
 
+  apps/demo:
+    dependencies:
+      '@illuminaite/ai':
+        specifier: workspace:*
+        version: link:../../packages/ai
+      react:
+        specifier: ^19.1.0
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.1.0
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: ^19.1.0
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.1.0
+        version: 19.3.0(@types/react@19.3.3)
+      '@vitejs/plugin-react':
+        specifier: ^6.3.0
+        version: 6.3.1(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2))
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+      vite:
+        specifier: ^8.4.0
+        version: 8.4.1(@types/node@22.20.7)(esbuild@0.28.2)
+
   apps/storybook:
     dependencies:
       '@illuminaite/ai':
