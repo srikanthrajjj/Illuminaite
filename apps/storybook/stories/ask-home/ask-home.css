@@ -378,3 +378,17 @@
 .duo-sheet[data-dark] figure { background: #212d24; }
 .duo-sheet[data-dark] figcaption, .duo-sheet[data-dark] p { color: #b4c4b6; }
 .duo-sheet[data-dark] h2 { color: #f2f5f0; }
+
+/* Scrollbars: thin, sage, no track. Inner panels show the thumb only on hover or keyboard focus. */
+.ah { --ah-scroll: #b9cbb6; --ah-scroll-hover: #8fa78b; }
+.ah[data-mode='dark'] { --ah-scroll: #4b5d50; --ah-scroll-hover: #6a7f6f; }
+:root:has(.ah) { scrollbar-width: thin; scrollbar-color: #b9cbb6 transparent; }
+:root:has(.ah[data-mode='dark']) { scrollbar-color: #4b5d50 #1b221e; }
+.ah * { scrollbar-width: thin; scrollbar-color: transparent transparent; transition: scrollbar-color .2s; }
+.ah *:hover, .ah *:focus-within { scrollbar-color: var(--ah-scroll) transparent; }
+.ah *::-webkit-scrollbar { width: 8px; height: 8px; }
+.ah *::-webkit-scrollbar-track { background: transparent; }
+.ah *::-webkit-scrollbar-thumb { background: transparent; border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+.ah *:hover::-webkit-scrollbar-thumb { background-color: var(--ah-scroll); }
+.ah *::-webkit-scrollbar-thumb:hover { background-color: var(--ah-scroll-hover); }
+@media (hover: none) { .ah * { scrollbar-color: var(--ah-scroll) transparent; } }
