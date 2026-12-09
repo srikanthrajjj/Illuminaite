@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { DuoIcon, Glyph } from './icons';
+import { ThinkingIndicator } from '@illuminaite/ai';
 import { HandoffCard } from './HandoffCard';
 import { VPN, type Answers, type Playbook, type TaskDef } from './playbooks';
 
@@ -317,9 +318,8 @@ export function VpnJourney({ ask, playbook: pb = VPN, onExit, onOutcome, onOpenR
         <div className="vj-log" role="log" aria-live="polite" aria-relevant="additions">
           {entries.map(renderEntry)}
           {thinking && (
-            <div className="vj-ai vj-thinking" role="status">
-              <span className="vj-orbit" aria-hidden />
-              <span className="vj-think" key={thinking} data-text={thinking}>{thinking}</span>
+            <div className="vj-ai vj-thinking">
+              <ThinkingIndicator words={[thinking]} />
             </div>
           )}
           <div ref={end} className="vj-end" />
