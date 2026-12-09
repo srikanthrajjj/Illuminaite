@@ -18,7 +18,8 @@ export interface AskSidebarProps {
   groups: NavGroup[];
   active: string;
   onNavigate: (id: string) => void;
-  workspace: { name: string; initial: string };
+  /** Footer: signed-in person (name and title). Pass onClick + menu for an account menu. */
+  workspace: { name: string; initial: string; title?: string; onClick?: () => void; menuOpen?: boolean; menu?: ReactNode };
   brand?: ReactNode;
 }
 
@@ -166,13 +167,20 @@ export function AskSidebar({ collapsed: railed, onCollapsedChange, links, groups
       </ul>
 
       <div className="as-foot">
-        <span className="as-ws-tile" aria-hidden>{workspace.initial}</span>
-        {!collapsed && <span className="as-ws-name">{workspace.name}</span>}
-        {!collapsed && (
-          <button type="button" className="as-mini as-gear" aria-label="Workspace settings"><DuoIcon.settings size={22} /></button>
-        )}
+        <button type="button" className="as-account" onClick={workspace.onClick} aria-haspopup={workspace.menu ? 'menu' : undefined} aria-expanded={workspace.menu ? !!workspace.menuOpen : undefined}
+          aria-label={collapsed ? `${workspace.name}${workspace.title ? `, ${workspace.title}` : ''}` : undefined} data-tip={collapsed ? workspace.name : undefined}>
+          <span className="as-ws-tile" aria-hidden>{workspace.initial}</span>
+          {!collapsed && (
+            <span className="as-ws-name">
+              <b>{workspace.name}</b>
+              {workspace.title && <em>{workspace.title}</em>}
+            </span>
+          )}
+          {!collapsed && workspace.menu && <Glyph.chevronUp className="as-acc-chev" />}
+        </button>
       </div>
     </nav>
+    {workspace.menuOpen && workspace.menu}
     </div>
   );
 }

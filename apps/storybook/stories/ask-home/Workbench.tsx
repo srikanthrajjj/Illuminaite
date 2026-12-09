@@ -144,20 +144,6 @@ export function Workbench({ req, onPatch, onViewAsEmployee, onBack }: WorkbenchP
             <span className="wb-chip" data-tone={relatedCount ? 'info' : undefined}><Glyph.link />{relatedCount} related</span>
           </div>
         </div>
-        <div className="wb-head-side">
-          <div className="wb-sla" aria-label="Service levels">
-            <div><span>First response</span><b data-ok>Met, 13 min</b></div>
-            <div><span>Resolve by</span><b>13:45</b></div>
-            <div className="wb-sla-bar" aria-hidden><span style={{ width: certDone ? '34%' : '28%' }} /></div>
-          </div>
-          <label className="wb-status">
-            <span>Status</span>
-            <select value={status} onChange={(e) => { const v = e.target.value as Status; setStatus(v); onPatch({ statusText: v === 'In progress' ? 'With Network support' : v === 'Waiting on employee' ? 'Waiting for you' : v === 'Resolved' ? 'Completed' : 'Fixed, please confirm', status: v === 'Resolved' ? 'completed' : v === 'Waiting on employee' ? 'attention' : 'in_progress' }); }}>
-              {STATUSES.map((s) => <option key={s}>{s}</option>)}
-            </select>
-          </label>
-          <span className="wb-assignee" title={`Assigned to ${AGENT.name}`}><span className="wb-av">{AGENT.initials}</span>{AGENT.name}</span>
-        </div>
       </header>
 
       <div className="wb-grid">
@@ -338,6 +324,20 @@ export function Workbench({ req, onPatch, onViewAsEmployee, onBack }: WorkbenchP
 
         {/* ---------- Side ---------- */}
         <aside className="wb-side" aria-label="Request context">
+          <section className="wb-card wb-meta" aria-label="Status and service levels">
+            <label className="wb-status">
+              <span>Status</span>
+              <select value={status} onChange={(e) => { const v = e.target.value as Status; setStatus(v); onPatch({ statusText: v === 'In progress' ? 'With Network support' : v === 'Waiting on employee' ? 'Waiting for you' : v === 'Resolved' ? 'Completed' : 'Fixed, please confirm', status: v === 'Resolved' ? 'completed' : v === 'Waiting on employee' ? 'attention' : 'in_progress' }); }}>
+                {STATUSES.map((s) => <option key={s}>{s}</option>)}
+              </select>
+            </label>
+            <dl className="wb-kv wb-meta-kv">
+              <div><dt>Assignee</dt><dd>{AGENT.name}</dd></div>
+              <div><dt>First response</dt><dd className="wb-ok">Met, 13 min</dd></div>
+              <div><dt>Resolve by</dt><dd>13:45 <span className="wb-muted">· 3h 20m left</span></dd></div>
+            </dl>
+            <div className="wb-sla-bar" aria-hidden><span style={{ width: certDone ? '34%' : '28%' }} /></div>
+          </section>
           <section className="wb-card wb-person">
             <span className="wb-av wb-av-lg">{REQUESTER.initials}</span>
             <div>

@@ -246,3 +246,12 @@
   .wb, .wb-panel, .wb-log li, .wb-insight, .wb-run, .wb-modal, .wb-modal-back, .wb-toast, .wb-preview p, .wb-check { animation: none; }
   .wb-run li[data-status='running'] .wb-run-n { animation: none; }
 }
+
+/* Status and SLA card (side) */
+.wb-meta { display: grid; gap: 12px; }
+.wb-meta .wb-status select { width: 100%; }
+.wb-meta-kv { padding-top: 0 !important; border-top: 0; }
+.wb-ok { color: var(--ah-green); font-weight: 600; }
+.ah[data-mode='dark'] .wb-ok { color: var(--ah-brand); }
+.wb-meta .wb-sla-bar { margin-top: 0; }
+.wb-meta-kv > div { grid-template-columns: 112px 1fr; }

@@ -137,6 +137,12 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
   const [caseOpen, setCaseOpen] = useState(initialCase);
   const [persona, setPersona] = useState<Persona>(initialPersona);
   const [menu, setMenu] = useState(false);
+  useEffect(() => {
+    if (!menu) return;
+    const close = (e: MouseEvent) => { if (!(e.target as Element).closest?.('.ah-persona-menu, .as-account')) setMenu(false); };
+    window.addEventListener('mousedown', close);
+    return () => window.removeEventListener('mousedown', close);
+  }, [menu]);
   const [collapsed, setCollapsed] = useState(collapsedArg);
   const [active, setActive] = useState(initialPersona === 'agent' ? 'workbench' : initialView === 'requests' ? 'requests' : 'home');
   const [openReq, setOpenReq] = useState(initialRequest);
@@ -210,7 +216,17 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
         groups={persona === 'agent' ? AGENT_GROUPS : GROUPS}
         active={active}
         onNavigate={navigate}
-        workspace={{ name: 'Brightwater', initial: 'B' }}
+        workspace={{
+          name: who.name, initial: who.initials, title: persona === 'agent' ? 'Network Support · L2' : 'Fundraising Lead',
+          onClick: () => setMenu((m) => !m), menuOpen: menu,
+          menu: (
+            <div className="ah-persona-menu" role="menu" aria-label="View as" onKeyDown={(e) => { if (e.key === 'Escape') setMenu(false); }}>
+              <p>View as</p>
+              <button type="button" role="menuitemradio" aria-checked={persona === 'employee'} onClick={() => switchPersona('employee')}><span className="ah-avatar-sm">{initials}</span><span><b>{name}</b><em>Employee · Fundraising</em></span>{persona === 'employee' && <Glyph.check />}</button>
+              <button type="button" role="menuitemradio" aria-checked={persona === 'agent'} onClick={() => switchPersona('agent')}><span className="ah-avatar-sm">{AGENT.initials}</span><span><b>{AGENT.name}</b><em>Network support</em></span>{persona === 'agent' && <Glyph.check />}</button>
+            </div>
+          ),
+        }}
         brand={<img className="ah-logo" src={mode === 'dark' ? logoDark : logo} alt="Illuminaite" width={136} height={20} />}
       />
 
@@ -228,16 +244,6 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
           <button type="button" className="ah-bell" aria-label="Notifications, 3 new">
             <DuoIcon.bell size={24} /><span className="ah-bell-count" aria-hidden>3</span>
           </button>
-          <div className="ah-persona">
-            <button type="button" className="ah-avatar" aria-haspopup="menu" aria-expanded={menu} aria-label={`Signed in as ${who.name}. Switch persona`} onClick={() => setMenu((m) => !m)}>{who.initials}</button>
-            {menu && (
-              <div className="ah-persona-menu" role="menu" aria-label="View as" onKeyDown={(e) => { if (e.key === 'Escape') setMenu(false); }}>
-                <p>View as</p>
-                <button type="button" role="menuitemradio" aria-checked={persona === 'employee'} onClick={() => switchPersona('employee')}><span className="ah-avatar-sm">{initials}</span><span><b>{name}</b><em>Employee · Fundraising</em></span>{persona === 'employee' && <Glyph.check />}</button>
-                <button type="button" role="menuitemradio" aria-checked={persona === 'agent'} onClick={() => switchPersona('agent')}><span className="ah-avatar-sm">{AGENT.initials}</span><span><b>{AGENT.name}</b><em>Network support</em></span>{persona === 'agent' && <Glyph.check />}</button>
-              </div>
-            )}
-          </div>
         </header>
 
         {view === 'workbench' ? (

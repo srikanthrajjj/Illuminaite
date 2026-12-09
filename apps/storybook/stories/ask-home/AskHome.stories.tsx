@@ -56,8 +56,8 @@ export const Sidebar: StoryObj = {
     const [a, setA] = useState('home');
     return (
       <div className="ah" style={{ gridTemplateColumns: 'auto auto', justifyContent: 'center', gap: 80 }}>
-        <AskSidebar collapsed onCollapsedChange={() => {}} links={LINKS} groups={GROUPS} active={a} onNavigate={setA} workspace={{ name: 'Brightwater', initial: 'B' }} />
-        <AskSidebar collapsed={false} onCollapsedChange={() => {}} links={LINKS} groups={GROUPS} active={a} onNavigate={setA} workspace={{ name: 'Brightwater', initial: 'B' }} />
+        <AskSidebar collapsed onCollapsedChange={() => {}} links={LINKS} groups={GROUPS} active={a} onNavigate={setA} workspace={{ name: 'Aisha Khan', initial: 'AK', title: 'Fundraising Lead' }} />
+        <AskSidebar collapsed={false} onCollapsedChange={() => {}} links={LINKS} groups={GROUPS} active={a} onNavigate={setA} workspace={{ name: 'Aisha Khan', initial: 'AK', title: 'Fundraising Lead' }} />
       </div>
     );
   },

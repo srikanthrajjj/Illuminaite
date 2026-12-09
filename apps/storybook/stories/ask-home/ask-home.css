@@ -121,7 +121,7 @@
 .as:not([data-collapsed]) > :not(.as-rule) { min-width: 228px; }
 /* Labels drift in after the panel starts moving, top to bottom. */
 @keyframes as-reveal { from { opacity: 0; transform: translateX(-8px); filter: blur(2px); } }
-.as:not([data-collapsed]) :is(.as-brand, .as-label, .as-badge, .as-chev, .as-ws-name, .as-gear, .as-subs, .as-group-head .as-mini) {
+.as:not([data-collapsed]) :is(.as-brand, .as-label, .as-badge, .as-chev, .as-ws-name, .as-gear, .as-acc-chev, .as-subs, .as-group-head .as-mini) {
   animation: as-reveal .36s var(--as-ease) both;
   animation-delay: calc(70ms + var(--as-i, 0) * 18ms);
 }
@@ -234,8 +234,17 @@
   transition: box-shadow .3s var(--as-ease);
 }
 .as[data-collapsed] .as-foot { box-shadow: inset 0 0 0 1px transparent; }
-.as-ws-tile { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 10px; background: var(--ah-sage); color: var(--ah-forest); font-weight: 700; font-size: 17px; }
-.as-ws-name { flex: 1; font-weight: 600; font-size: 14.5px; color: var(--ah-forest); }
+.as-account { display: flex; align-items: center; gap: 10px; width: 100%; padding: 0; border: 0; border-radius: 10px; background: transparent; text-align: left; cursor: pointer; }
+.as-account:hover .as-ws-tile { transform: scale(1.05); }
+.as-ws-tile { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 50%; background: var(--ah-sage); color: var(--ah-forest); font-weight: 700; font-size: 13px; transition: transform .15s cubic-bezier(.34, 1.56, .64, 1); }
+.ah[data-mode='dark'] .as-ws-tile { color: var(--ah-ink); }
+.as-ws-name { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
+.as-ws-name b { font-weight: 600; font-size: 14px; color: var(--ah-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.as-ws-name em { font-style: normal; font-size: 12px; color: var(--ah-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.as-acc-chev { color: var(--ah-ink-3); width: 16px; height: 16px; flex: none; margin-right: 6px; }
+.as-account[aria-expanded='true'] .as-acc-chev { transform: rotate(180deg); }
+.as-slot > .ah-persona-menu { top: auto; right: auto; left: 8px; bottom: 76px; transform-origin: bottom left; }
+.as-slot[data-railed] > .ah-persona-menu { left: 72px; bottom: 8px; }
 .as-gear { width: 32px; height: 32px; }
 
 /* ---------------- Main ---------------- */
