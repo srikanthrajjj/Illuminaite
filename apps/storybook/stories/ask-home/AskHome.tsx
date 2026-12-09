@@ -7,6 +7,8 @@ import heroPoster from './assets/hero-poster.webp';
 import logo from './assets/logo-light.png';
 import logoDark from './assets/logo-dark.png';
 import { VpnJourney } from './VpnJourney';
+import { MyRequests } from './MyRequests';
+import { REQUESTS, type Req } from './requests';
 import './ask-home.css';
 import './vpn-journey.css';
 
@@ -123,12 +125,23 @@ export interface AskHomeProps {
   initials?: string;
   collapsed?: boolean;
   initialAsk?: string;
+  /** Which page to open on. */
+  initialView?: 'home' | 'requests';
+  /** Open a request's detail panel on load (My requests). */
+  initialRequest?: string;
   mode?: 'light' | 'dark';
 }
 
-export function AskHome({ name = 'Martin', initials = 'MW', collapsed: collapsedArg = false, initialAsk, mode: modeArg = 'light' }: AskHomeProps) {
+export function AskHome({ name = 'Martin', initials = 'MW', collapsed: collapsedArg = false, initialAsk, initialView = 'home', initialRequest, mode: modeArg = 'light' }: AskHomeProps) {
   const [collapsed, setCollapsed] = useState(collapsedArg);
-  const [active, setActive] = useState('home');
+  const [active, setActive] = useState(initialView === 'requests' ? 'requests' : 'home');
+  const [requests, setRequests] = useState<Req[]>(REQUESTS);
+  const patchRequest = (id: string, p: Partial<Req>) => setRequests((rs) => rs.map((r) => (r.id === id ? { ...r, ...p } : r)));
+  const openCount = requests.filter((r) => r.status !== 'completed').length;
+  const attnCount = requests.filter((r) => r.status === 'attention').length;
+  const links = LINKS.map((l) => (l.id === 'requests' ? { ...l, badge: openCount, badgeTone: attnCount ? ('attention' as const) : undefined } : l));
+  const view: 'home' | 'requests' = active === 'requests' ? 'requests' : 'home';
+  const navigate = (id: string) => { setActive(id); setJourney(null); };
   const [q, setQ] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
   const [run, setRun] = useState<Run | null>(null);
@@ -173,10 +186,10 @@ export function AskHome({ name = 'Martin', initials = 'MW', collapsed: collapsed
       <AskSidebar
         collapsed={collapsed}
         onCollapsedChange={setCollapsed}
-        links={LINKS}
+        links={links}
         groups={GROUPS}
         active={active}
-        onNavigate={setActive}
+        onNavigate={navigate}
         workspace={{ name: 'Brightwater', initial: 'B' }}
         brand={<img className="ah-logo" src={mode === 'dark' ? logoDark : logo} alt="Illuminaite" width={136} height={20} />}
       />
@@ -198,8 +211,13 @@ export function AskHome({ name = 'Martin', initials = 'MW', collapsed: collapsed
           <span className="ah-avatar" aria-label={`Signed in as ${name}`} role="img">{initials}</span>
         </header>
 
-        {journey ? (
-          <VpnJourney key={journey} ask={journey} name={name} onExit={exitJourney} />
+        {view === 'requests' ? (
+          <MyRequests requests={requests} onChange={patchRequest} initialSelected={initialRequest} onNewRequest={() => navigate('home')} />
+        ) : journey ? (
+          <VpnJourney key={journey} ask={journey} name={name} onExit={exitJourney} onOpenRequests={() => navigate('requests')}
+            onOutcome={(o) => patchRequest('R-2041', o === 'resolved'
+              ? { status: 'completed', statusText: 'Completed', latest: 'Fixed by refreshing your VPN session. You confirmed it works.', latestAt: 'Just now', progress: REQUESTS[0]!.progress.map((s) => ({ ...s, state: 'done' })), next: { text: 'Nothing else to do. Reopen it if the problem comes back.', cta: { kind: 'reopen', label: 'Reopen request' } } }
+              : { latest: 'Sent to Network support with the full conversation and findings.', latestAt: 'Just now' })} />
         ) : (
           <div className="ah-home">
         <section className="ah-hero" aria-labelledby="ah-h1">

@@ -68,9 +68,9 @@ const clock = (t: number) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-
 let uid = 0;
 const nid = () => `e${++uid}`;
 
-export interface VpnJourneyProps { ask: string; name: string; onExit: () => void }
+export interface VpnJourneyProps { ask: string; name: string; onExit: () => void; onOutcome?: (o: 'resolved' | 'handedoff') => void; onOpenRequests?: () => void }
 
-export function VpnJourney({ ask, name, onExit }: VpnJourneyProps) {
+export function VpnJourney({ ask, name, onExit, onOutcome, onOpenRequests }: VpnJourneyProps) {
   const [entries, setEntries] = useState<Entry[]>(() => [{ id: nid(), role: 'me', text: ask }]);
   const [pending, setPending] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Answers>({});
@@ -217,7 +217,7 @@ export function VpnJourney({ ask, name, onExit }: VpnJourneyProps) {
     push({ id: nid(), role: 'me', text: ok ? 'Yes, it’s working.' : 'Still not working.' });
     if (ok) {
       setResolvedAt(Date.now());
-      say(700, () => ({ id: nid(), role: 'ai', type: 'resolved' }), () => setStage('resolved'), 'Writing up what happened');
+      say(700, () => ({ id: nid(), role: 'ai', type: 'resolved' }), () => { setStage('resolved'); onOutcome?.('resolved'); }, 'Writing up what happened');
     } else {
       const h = nid();
       setStage('handoff');
@@ -236,9 +236,9 @@ export function VpnJourney({ ask, name, onExit }: VpnJourneyProps) {
   };
 
   const sendHandoff = () => {
-    setPending(null); setStage('handedoff');
+    setPending(null); setStage('handedoff'); onOutcome?.('handedoff');
     push({ id: nid(), role: 'me', text: 'Send to support' });
-    say(700, () => ({ id: nid(), role: 'ai', type: 'text', text: <>Sent. Request <b>R-2041</b> is open with Network support and stays open until they confirm it’s fixed. They usually reply within 30 minutes, and you’ll get updates here and by email.</> }), undefined, 'Sending to Network support');
+    say(700, () => ({ id: nid(), role: 'ai', type: 'text', text: <>Sent. Request <b>R-2041</b> is open with Network support and stays open until they confirm it’s fixed. They usually reply within 30 minutes, and you’ll get updates here and by email. {onOpenRequests && <button type="button" className="vj-link" onClick={onOpenRequests}>Track it in My requests</button>}</> }), undefined, 'Sending to Network support');
   };
 
   // Free text in the composer: answers the open question, otherwise adds context.

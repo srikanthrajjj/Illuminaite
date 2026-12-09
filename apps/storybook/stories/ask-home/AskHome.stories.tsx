@@ -29,6 +29,15 @@ export const DarkVpnJourney: Story = { name: 'VPN journey, dark', args: { mode: 
 /** The VPN journey: questions, investigation panel, confirmed fix, verification. */
 export const VpnJourneyStory: Story = { name: 'VPN journey', args: { initialAsk: 'My company VPN isn’t connecting. It keeps showing authentication failed.' } };
 
+/** My requests: personal tracker with metrics, filters and a calm list. */
+export const MyRequestsPage: Story = { name: 'My requests', args: { initialView: 'requests' } };
+
+/** A request that needs the employee: detail panel open. Try "Add a reason". */
+export const RequestDetail: Story = { name: 'My requests, detail', args: { initialView: 'requests', initialRequest: 'R-2038' } };
+
+/** My requests in dark mode with the VPN request open. */
+export const MyRequestsDark: Story = { name: 'My requests, dark', args: { initialView: 'requests', initialRequest: 'R-2041', mode: 'dark' } };
+
 /** After asking: the layer checks, proposes a fix and waits for approval. */
 export const AfterAsking: Story = { args: { initialAsk: 'My laptop is really slow' } };
 
