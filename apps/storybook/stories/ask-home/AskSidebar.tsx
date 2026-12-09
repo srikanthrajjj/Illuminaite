@@ -29,13 +29,11 @@ export function AskSidebar({ collapsed: railed, onCollapsedChange, links, groups
   const [fly, setFly] = useState<string | null>(null);
   const closeTimer = useRef<number | undefined>(undefined);
   const flyId = useId();
-  // Hover-to-peek: a collapsed rail opens over the page while the pointer is on it.
-  const [peek, setPeek] = useState(false);
+  // Hover a collapsed rail to open it. It stays open; only the toggle collapses it.
   const peekTimer = useRef<number | undefined>(undefined);
-  const collapsed = railed && !peek;
-  const enter = () => { if (!railed) return; window.clearTimeout(peekTimer.current); peekTimer.current = window.setTimeout(() => setPeek(true), 60); };
-  const leave = () => { window.clearTimeout(peekTimer.current); peekTimer.current = window.setTimeout(() => setPeek(false), 160); };
-  useEffect(() => { if (!railed) setPeek(false); }, [railed]);
+  const collapsed = railed;
+  const enter = () => { if (!railed) return; window.clearTimeout(peekTimer.current); peekTimer.current = window.setTimeout(() => onCollapsedChange(false), 80); };
+  const leave = () => { window.clearTimeout(peekTimer.current); };
 
   const openFly = (id: string) => { window.clearTimeout(closeTimer.current); setFly(id); };
   const closeFly = () => { closeTimer.current = window.setTimeout(() => setFly(null), 140); };
@@ -72,16 +70,16 @@ export function AskSidebar({ collapsed: railed, onCollapsedChange, links, groups
 
   return (
     <div className="as-slot" data-railed={railed || undefined} onMouseEnter={enter} onMouseLeave={leave}>
-    <nav className="as" data-collapsed={collapsed || undefined} data-peek={peek || undefined} aria-label="Main">
+    <nav className="as" data-collapsed={collapsed || undefined} aria-label="Main">
       <div className="as-head">
         {brand && !collapsed ? <span className="as-brand">{brand}</span> : null}
         <button
           type="button"
           className="as-toggle"
-          aria-label={railed ? 'Keep sidebar open' : 'Collapse sidebar'}
+          aria-label={railed ? 'Expand sidebar' : 'Collapse sidebar'}
           aria-expanded={!railed}
-          data-tip={collapsed ? 'Keep open' : undefined}
-          onClick={() => { setPeek(false); onCollapsedChange(!railed); }}
+          data-tip={collapsed ? 'Expand' : undefined}
+          onClick={() => { window.clearTimeout(peekTimer.current); onCollapsedChange(!railed); }}
         >
           <Glyph.sidebar />
         </button>
