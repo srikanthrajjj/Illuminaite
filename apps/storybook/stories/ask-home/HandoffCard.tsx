@@ -135,7 +135,7 @@ export function HandoffCard({ data, state, note = '', onNote, onSend, onTrack, e
 /** The VPN handoff, built from the employee's answers. */
 export function vpnHandoff(ans: { where?: string; when?: string; others?: string }, quote: string, fixTried: boolean): HandoffData {
   return {
-    team: 'Network support', teamInitials: 'NS', assignee: 'Sam Okafor', ref: 'R-2041', priority: 'High priority', eta: 'within 30 min',
+    team: 'Network support', teamInitials: 'NS', assignee: 'Rahul Sharma', ref: 'R-2041', priority: 'High priority', eta: 'within 30 min',
     steps: [
       { label: 'Reported', detail: '09:41', icon: 'chatLine' },
       { label: 'Diagnosed', detail: '4 checks', icon: 'searchSm' },

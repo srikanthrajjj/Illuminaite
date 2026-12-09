@@ -37,7 +37,7 @@ const clock = (t: number) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-
 let uid = 0;
 const nid = () => `e${++uid}`;
 
-export interface VpnJourneyProps { ask: string; playbook?: Playbook; onExit: () => void; onOutcome?: (o: 'resolved' | 'handedoff') => void; onOpenRequests?: () => void }
+export interface VpnJourneyProps { ask: string; playbook?: Playbook; onExit: () => void; onOutcome?: (o: 'resolved' | 'handedoff', transcript: { from: 'you' | 'ai'; text: string }[]) => void; onOpenRequests?: () => void }
 
 export function VpnJourney({ ask, playbook: pb = VPN, onExit, onOutcome, onOpenRequests }: VpnJourneyProps) {
   const labelOf = (key: string, v?: string) => pb.questions.find((q) => q.key === key)?.options.find((o) => o.value === v)?.label ?? v ?? '';
@@ -59,12 +59,20 @@ export function VpnJourney({ ask, playbook: pb = VPN, onExit, onOutcome, onOpenR
   const [resolvedAt, setResolvedAt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
   const timers = useRef<number[]>([]);
+  const entriesRef = useRef<Entry[]>([]);
   const end = useRef<HTMLDivElement>(null);
   const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   const later = (ms: number, fn: () => void) => { timers.current.push(window.setTimeout(fn, reduce ? Math.min(ms, 250) : ms)); };
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
+  useEffect(() => { entriesRef.current = entries; }, [entries]);
+  /** Plain-text transcript for the request record (what support sees). */
+  type Line = { from: 'you' | 'ai'; text: string };
+  const transcript = (): Line[] => entriesRef.current.flatMap((e): Line[] => e.role === 'me' ? [{ from: 'you' as const, text: e.text }]
+    : e.type === 'q' && e.text ? [{ from: 'ai' as const, text: e.text }]
+    : e.type === 'text' && typeof e.text === 'string' ? [{ from: 'ai' as const, text: e.text }]
+    : e.type === 'verify' ? [{ from: 'ai' as const, text: pb.verify.question }] : []);
   const push = (e: Entry) => setEntries((xs) => [...xs, e]);
   /** AI speaks after a short think. */
   const say = (ms: number, make: () => Entry | Entry[], after?: () => void, label = 'Thinking it through') => {
@@ -181,7 +189,7 @@ export function VpnJourney({ ask, playbook: pb = VPN, onExit, onOutcome, onOpenR
     push({ id: nid(), role: 'me', text: ok ? pb.verify.yes : pb.verify.no });
     if (ok) {
       setResolvedAt(Date.now());
-      say(700, () => ({ id: nid(), role: 'ai', type: 'resolved' }), () => { setStage('resolved'); onOutcome?.('resolved'); }, 'Writing up what happened');
+      say(700, () => ({ id: nid(), role: 'ai', type: 'resolved' }), () => { setStage('resolved'); onOutcome?.('resolved', transcript()); }, 'Writing up what happened');
     } else {
       const h = nid();
       setStage('handoff');
@@ -200,7 +208,7 @@ export function VpnJourney({ ask, playbook: pb = VPN, onExit, onOutcome, onOpenR
   };
 
   const sendHandoff = () => {
-    setPending(null); setStage('handedoff'); onOutcome?.('handedoff');
+    setPending(null); setStage('handedoff'); onOutcome?.('handedoff', [...transcript(), { from: 'you' as const, text: `Send to ${pb.team}` }]);
     push({ id: nid(), role: 'me', text: handoffNote.trim() ? `Send to ${pb.team}: “${handoffNote.trim()}”` : `Send to ${pb.team}` });
     say(700, () => ({ id: nid(), role: 'ai', type: 'text', text: <p>Sent. Request <b>{pb.ref}</b> stays open until {pb.team} confirms it’s done. You’ll get updates here and by email.</p> }), undefined, `Sending to ${pb.team}`);
   };

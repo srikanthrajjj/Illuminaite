@@ -410,3 +410,25 @@
 .ah *:hover::-webkit-scrollbar-thumb { background-color: var(--ah-scroll); }
 .ah *::-webkit-scrollbar-thumb:hover { background-color: var(--ah-scroll-hover); }
 @media (hover: none) { .ah * { scrollbar-color: var(--ah-scroll) transparent; } }
+
+/* Persona switch (avatar menu) */
+.ah-persona { position: relative; }
+button.ah-avatar { border: 0; cursor: pointer; transition: transform .15s cubic-bezier(.34, 1.56, .64, 1), box-shadow .15s; }
+button.ah-avatar:hover { transform: scale(1.05); box-shadow: 0 0 0 3px var(--ah-sage-2); }
+.ah[data-mode='dark'] .ah-avatar { color: var(--ah-ink); }
+.ah-persona-menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 50; width: 260px; padding: 6px;
+  border-radius: 14px; background: var(--ah-panel); box-shadow: 0 0 0 1px var(--ah-line), 0 18px 40px -14px rgb(0 0 0 / .28);
+  transform-origin: top right; animation: ah-menu .2s cubic-bezier(.32, .72, 0, 1);
+}
+@keyframes ah-menu { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
+.ah-persona-menu p { margin: 4px 10px 6px; font-size: 12px; font-weight: 600; color: var(--ah-ink-3); }
+.ah-persona-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: transparent; text-align: left; cursor: pointer; }
+.ah-persona-menu button:hover { background: var(--ah-sage-2); }
+.ah-persona-menu b { display: block; font-size: 13.5px; font-weight: 600; }
+.ah-persona-menu em { display: block; font-style: normal; font-size: 12px; color: var(--ah-ink-3); }
+.ah-persona-menu button > span:nth-child(2) { flex: 1; }
+.ah-persona-menu svg { color: var(--ah-green); }
+.ah-avatar-sm { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ah-sage); color: var(--ah-forest); font-size: 11.5px; font-weight: 700; flex: none; }
+.ah[data-mode='dark'] .ah-avatar-sm { color: var(--ah-ink); }
+@media (prefers-reduced-motion: reduce) { .ah-persona-menu { animation: none; } button.ah-avatar { transition: none; } }

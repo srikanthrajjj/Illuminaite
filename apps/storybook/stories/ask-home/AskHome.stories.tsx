@@ -9,10 +9,19 @@ const meta: Meta<typeof AskHome> = {
   title: 'Concepts/Ask home',
   component: AskHome,
   parameters: { bleed: true, layout: 'fullscreen' },
-  args: { name: 'Martin', initials: 'MW', collapsed: false },
+  args: { name: 'Aisha Khan', initials: 'AK', collapsed: false },
 };
 export default meta;
 type Story = StoryObj<typeof AskHome>;
+
+/** Network support home for Rahul: queue, priority requests, network health. Switch persona from the avatar. */
+export const NetworkWorkbench: Story = { name: 'Network workbench', args: { initialPersona: 'agent' } };
+
+/** The R-2041 investigation workspace ("Review & take action"). */
+export const NetworkCase: Story = { name: 'Network workbench, R-2041', args: { initialPersona: 'agent', initialCase: true } };
+
+/** Workbench in dark mode. */
+export const NetworkWorkbenchDark: Story = { name: 'Network workbench, dark', args: { initialPersona: 'agent', mode: 'dark' } };
 
 /** Employee home: one question, one input, four starters. Type to see intent read live. */
 export const Home: Story = {};
@@ -20,7 +29,7 @@ export const Home: Story = {};
 /** Sidebar collapsed to the icon rail. Hover or focus Services to open its flyout. */
 export const RailSidebar: Story = { args: { collapsed: true } };
 
-/** Lifted dark mode: grey-green surfaces, lime actions. Toggle with the moon button. */
+/** Neutral charcoal dark mode, lime actions. Toggle with the moon button. */
 export const DarkMode: Story = { args: { mode: 'dark' } };
 
 /** Dark, after asking. */

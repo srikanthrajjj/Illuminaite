@@ -192,7 +192,7 @@ export function accessPlaybook(app: string): Playbook {
       note: 'Request R-2045 is closed. I’ll remind you before any temporary access ends.',
     },
     handoff: (a, ask, tried) => ({
-      team: 'Access team', teamInitials: 'AT', assignee: 'Aisha Khan', ref: 'R-2045', priority: 'Normal priority', eta: 'within 4 hours',
+      team: 'Access team', teamInitials: 'AT', assignee: 'Leah Morgan', ref: 'R-2045', priority: 'Normal priority', eta: 'within 4 hours',
       steps: [{ label: 'Requested', detail: 'Just now', icon: 'chatLine' }, { label: 'Checked', detail: '4 checks', icon: 'searchSm' }, { label: 'Approved', detail: tried ? 'Grace Liu' : 'Not sent', icon: 'refreshLine' }, { label: 'Handed off', detail: 'Now', icon: 'peopleLine' }],
       evidence: [{ value: tried ? 'Approved' : 'Pending', label: 'Manager approval' }, { value: '3 free', label: 'Team licences' }, { value: label(q, 'level', a.level) || 'Edit', label: 'Access level needed' }],
       caveat: tried ? 'Licence is assigned, but sign-in still fails.' : 'Not sent for approval yet.',

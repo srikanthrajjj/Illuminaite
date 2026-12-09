@@ -22,7 +22,7 @@ export interface AskSidebarProps {
   brand?: ReactNode;
 }
 
-const badgeText = (n: number) => (n > 9 ? '9+' : String(n));
+const badgeText = (n: number) => (n > 99 ? '99+' : String(n));
 
 export function AskSidebar({ collapsed: railed, onCollapsedChange, links, groups, active, onNavigate, workspace, brand }: AskSidebarProps) {
   const [open, setOpen] = useState<Record<string, boolean>>(() => Object.fromEntries(groups.map((g, i) => [g.id, i === 0])));

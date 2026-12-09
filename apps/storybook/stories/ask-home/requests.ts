@@ -1,6 +1,6 @@
 import { vpnHandoff, type HandoffData } from './HandoffCard';
 
-/* Martin's requests. Simulated data for the concept; times are relative to "now". */
+/* Aisha's requests. Simulated data for the concept; times are relative to "now". */
 
 export type ReqStatus = 'in_progress' | 'attention' | 'completed';
 export type ReqIcon = 'wifiLine' | 'keyLine' | 'laptopLine' | 'badgeLine' | 'mailLine';
@@ -40,10 +40,10 @@ export const REQUESTS: Req[] = [
     icon: 'wifiLine',
     status: 'in_progress',
     statusText: 'With Network support',
-    latest: 'Sam from Network support is checking the 07:40 gateway policy change for your group.',
+    latest: 'Rahul from Network support is checking the 07:40 gateway policy change for your group.',
     latestAt: '12 min ago',
     opened: 'Today, 09:41',
-    owner: 'Network support · Sam Okafor',
+    owner: 'Network support · Rahul Sharma',
     conversation: [
       { from: 'you', text: 'My company VPN isn’t connecting. It keeps showing authentication failed.', at: '09:41' },
       { from: 'ai', text: 'I can help with that. Where are you connecting from?', at: '09:41' },
@@ -57,7 +57,7 @@ export const REQUESTS: Req[] = [
       { from: 'ai', text: 'Your VPN connection is responding. Can you access your company resources now?', at: '09:44' },
       { from: 'you', text: 'Still not working.', at: '09:45' },
       { from: 'ai', text: 'I’ve sent everything to Network support so you won’t have to explain it again.', at: '09:45' },
-      { from: 'team', who: 'Sam, Network support', text: 'Thanks Martin, I can see the full history. Looking at the policy change now.', at: '09:58' },
+      { from: 'team', who: 'Rahul, Network support', text: 'Thanks Aisha, I can see the full history. Looking at the policy change now.', at: '09:58' },
     ],
     progress: steps(FLOW, 2),
     findings: ['Home network stable, 42 ms to the gateway', 'Sign-in token rejected 3 times since 08:52', '12 VPN reports today, 8 potentially related', 'Gateway sign-in policy changed at 07:40', 'Root cause not yet confirmed'],
@@ -66,7 +66,7 @@ export const REQUESTS: Req[] = [
       { actor: 'you', who: 'You', text: 'Approved a VPN session refresh', at: '09:43' },
       { actor: 'ai', who: 'Illuminaite', text: 'Refreshed the session and reconnected to LON-2', at: '09:44' },
       { actor: 'ai', who: 'Illuminaite', text: 'Handed over to Network support with the full history', at: '09:45' },
-      { actor: 'team', who: 'Sam Okafor', text: 'Picked up the request', at: '09:58' },
+      { actor: 'team', who: 'Rahul Sharma', text: 'Picked up the request', at: '09:58' },
     ],
     handoff: vpnHandoff({ where: 'Working from home', when: 'Earlier today', others: 'Yes' }, 'My company VPN isn’t connecting. It keeps showing authentication failed.', true),
     next: { text: 'Network support is confirming whether the policy change caused this. You’ll get an update here within 30 minutes.', cta: { kind: 'message', label: 'Message Network support' } },
@@ -166,7 +166,7 @@ export const REQUESTS: Req[] = [
     conversation: [
       { from: 'you', text: 'Can we get a shared mailbox for the Events team?', at: '27 Nov' },
       { from: 'ai', text: 'Sure. Who should have access?', at: '27 Nov' },
-      { from: 'you', text: 'Me, Aisha and Tom.', at: '27 Nov' },
+      { from: 'you', text: 'Me, Priya and Tom.', at: '27 Nov' },
       { from: 'ai', text: 'Created events@ and gave all three of you access. It appears in Outlook within an hour.', at: '27 Nov' },
     ],
     progress: steps(['Requested', 'Created', 'Verified', 'Closed'], 4),

@@ -159,6 +159,16 @@ function RequestDetail({ req, onClose, onChange }: { req: Req; onClose: () => vo
       setComposing(true);
       return;
     }
+    if (cta.kind === 'confirm') {
+      onChange({
+        status: 'completed', statusText: 'Completed', latest: 'You confirmed the VPN works. Request closed.', latestAt: 'Just now',
+        progress: req.progress.map((s) => ({ ...s, state: 'done' })),
+        conversation: [...req.conversation, { from: 'you', text: 'Yes, it’s working.', at: now }, { from: 'ai', text: 'Great, I’ve closed this request and let Rahul know. Thanks for confirming.', at: now }],
+        actions: [...req.actions, { actor: 'you', who: 'You', text: 'Confirmed the fix works', at: now }],
+        next: { text: 'Nothing else to do. Reopen it if the problem comes back.', cta: { kind: 'reopen', label: 'Reopen request' } },
+      });
+      return;
+    }
     if (cta.kind === 'reschedule') {
       onChange({
         latest: 'Battery replacement moved to Friday at 14:00, IT desk, 2nd floor.', latestAt: 'Just now',
@@ -196,7 +206,7 @@ function RequestDetail({ req, onClose, onChange }: { req: Req; onClose: () => vo
             </div>
           </div>
         ) : cta ? (
-          <button type="button" className={req.status === 'attention' ? 'ah-primary' : 'ah-secondary'} onClick={act}>{cta.label}</button>
+          <button type="button" className={req.status === 'attention' || cta.kind === 'confirm' ? 'ah-primary' : 'ah-secondary'} onClick={act}>{cta.label}</button>
         ) : null}
       </section>
 

@@ -8,6 +8,9 @@ import logo from './assets/logo-light.png';
 import logoDark from './assets/logo-dark.png';
 import { VpnJourney } from './VpnJourney';
 import { playbookFor, type Playbook } from './playbooks';
+import { Workbench } from './Workbench';
+import { AgentHome } from './AgentHome';
+import { AGENT } from './workbench-data';
 import { MyRequests } from './MyRequests';
 import { REQUESTS, type Req } from './requests';
 import './ask-home.css';
@@ -64,6 +67,32 @@ export function readIntent(text: string): Intent | null {
   return INTENTS.find((i) => i.re.test(text))?.intent ?? { key: 'general', label: 'General', hint: 'I’ll work out the right team and draft the request for you.' };
 }
 
+/* Agent persona (Network support) navigation. */
+export const AGENT_LINKS: NavLink[] = [
+  { id: 'workbench', label: 'Home', icon: 'home' },
+  { id: 'queue', label: 'My queue', icon: 'requests', badge: 12, badgeTone: 'attention' },
+  { id: 'assigned', label: 'Assigned to me', icon: 'person', badge: 4, badgeTone: 'attention' },
+  { id: 'escalations', label: 'Escalations', icon: 'bolt', badge: 2, badgeTone: 'attention' },
+  { id: 'all', label: 'All requests', icon: 'inbox' },
+  { id: 'knowledge', label: 'Knowledge', icon: 'knowledge' },
+  { id: 'investigations', label: 'Investigations', icon: 'investigate' },
+  { id: 'changes', label: 'Change events', icon: 'change' },
+  { id: 'reports', label: 'Reports', icon: 'chart' },
+  { id: 'automation', label: 'Automation', icon: 'automation' },
+];
+export const AGENT_GROUPS: NavGroup[] = [
+  {
+    id: 'teams', label: 'Teams', icon: 'team', addLabel: 'Join a team',
+    items: [
+      { id: 't-network', label: 'Network' },
+      { id: 't-access', label: 'Access and identity' },
+      { id: 't-endpoints', label: 'Endpoints' },
+      { id: 't-apps', label: 'Applications' },
+    ],
+  },
+];
+type Persona = 'employee' | 'agent';
+
 const STARTERS: { id: Intent['key'] | 'other'; icon: DuoIconName; title: string; sub: string; prompt: string }[] = [
   { id: 'vpn', icon: 'wifi', title: 'VPN issue', sub: 'Connection or access', prompt: 'My company VPN isn’t connecting. It keeps showing authentication failed.' },
   { id: 'access', icon: 'services', title: 'Request access', sub: 'Apps and permissions', prompt: 'I need access to ' },
@@ -95,21 +124,31 @@ export interface AskHomeProps {
   initialAsk?: string;
   /** Which page to open on. */
   initialView?: 'home' | 'requests';
+  /** Whose experience to show: the employee (Aisha) or the network support engineer (Rahul). */
+  initialPersona?: Persona;
+  /** Agent persona: open straight into the R-2041 investigation. */
+  initialCase?: boolean;
   /** Open a request's detail panel on load (My requests). */
   initialRequest?: string;
   mode?: 'light' | 'dark';
 }
 
-export function AskHome({ name = 'Martin', initials = 'MW', collapsed: collapsedArg = false, initialAsk, initialView = 'home', initialRequest, mode: modeArg = 'light' }: AskHomeProps) {
+export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: collapsedArg = false, initialAsk, initialView = 'home', initialRequest, mode: modeArg = 'light', initialPersona = 'employee', initialCase = false }: AskHomeProps) {
+  const [caseOpen, setCaseOpen] = useState(initialCase);
+  const [persona, setPersona] = useState<Persona>(initialPersona);
+  const [menu, setMenu] = useState(false);
   const [collapsed, setCollapsed] = useState(collapsedArg);
-  const [active, setActive] = useState(initialView === 'requests' ? 'requests' : 'home');
+  const [active, setActive] = useState(initialPersona === 'agent' ? 'workbench' : initialView === 'requests' ? 'requests' : 'home');
+  const [openReq, setOpenReq] = useState(initialRequest);
   const [requests, setRequests] = useState<Req[]>(REQUESTS);
   const patchRequest = (id: string, p: Partial<Req>) => setRequests((rs) => rs.map((r) => (r.id === id ? { ...r, ...p } : r)));
   const openCount = requests.filter((r) => r.status !== 'completed').length;
   const attnCount = requests.filter((r) => r.status === 'attention').length;
   const links = LINKS.map((l) => (l.id === 'requests' ? { ...l, badge: openCount, badgeTone: attnCount ? ('attention' as const) : undefined } : l));
-  const view: 'home' | 'requests' = active === 'requests' ? 'requests' : 'home';
-  const navigate = (id: string) => { setActive(id); setJourney(null); };
+  const view: 'home' | 'requests' | 'workbench' = persona === 'agent' ? 'workbench' : active === 'requests' ? 'requests' : 'home';
+  const switchPersona = (p: Persona, to?: string, req?: string) => { setPersona(p); setCaseOpen(false); setMenu(false); setJourney(null); setActive(to ?? (p === 'agent' ? 'workbench' : 'home')); setOpenReq(req); };
+  const who = persona === 'agent' ? { name: AGENT.name, initials: AGENT.initials } : { name, initials };
+  const navigate = (id: string) => { setActive(id); setJourney(null); setCaseOpen(false); };
   const [q, setQ] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -130,11 +169,13 @@ export function AskHome({ name = 'Martin', initials = 'MW', collapsed: collapsed
   useEffect(() => { if (initialAsk) start(initialAsk); }, [initialAsk]);
 
   const CAT: Record<Playbook['key'], [string, Req['icon']]> = { vpn: ['Network', 'wifiLine'], device: ['Device', 'laptopLine'], access: ['Access', 'keyLine'], general: ['General', 'badgeLine'] };
-  const recordOutcome = (pb: Playbook, ask: string, o: 'resolved' | 'handedoff') => {
+  const recordOutcome = (pb: Playbook, ask: string, o: 'resolved' | 'handedoff', transcript: { from: 'you' | 'ai'; text: string }[] = []) => {
+    const at = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    const convo = transcript.map((m) => ({ ...m, at }));
     if (pb.key === 'vpn') {
       patchRequest('R-2041', o === 'resolved'
         ? { status: 'completed', statusText: 'Completed', latest: 'Fixed by refreshing your VPN session. You confirmed it works.', latestAt: 'Just now', progress: REQUESTS[0]!.progress.map((s) => ({ ...s, state: 'done' })), next: { text: 'Nothing else to do. Reopen it if the problem comes back.', cta: { kind: 'reopen', label: 'Reopen request' } } }
-        : { latest: 'Sent to Network support with the full conversation and findings.', latestAt: 'Just now' });
+        : { latest: 'Sent to Network support with the full conversation and findings.', latestAt: 'Just now', opened: `Today, ${at}`, conversation: convo.length ? convo : REQUESTS[0]!.conversation.slice(0, 12), actions: REQUESTS[0]!.actions.slice(0, 4), progress: REQUESTS[0]!.progress, status: 'in_progress', statusText: 'With Network support', owner: 'Network support · Rahul Sharma' });
       return;
     }
     const [category, icon] = CAT[pb.key];
@@ -144,7 +185,7 @@ export function AskHome({ name = 'Martin', initials = 'MW', collapsed: collapsed
       status: done ? 'completed' : 'in_progress', statusText: done ? 'Completed' : `With ${pb.team}`,
       latest: done ? `${pb.resolved.title}. You confirmed it.` : `Sent to ${pb.team} with the full conversation and findings.`, latestAt: 'Just now',
       opened: 'Today, just now', owner: done ? 'Illuminaite' : pb.team,
-      conversation: [{ from: 'you', text: ask, at: 'Now' }],
+      conversation: convo.length ? convo : [{ from: 'you', text: ask, at: 'Now' }],
       progress: ['Reported', 'Investigated', done ? 'Fixed' : 'With the team', 'Closed'].map((label, i) => ({ label, state: done || i < 2 ? 'done' : i === 2 ? 'current' : 'todo' })),
       findings: pb.findings, actions: [{ actor: 'ai', who: 'Illuminaite', text: `Ran ${pb.taskMs.length} checks`, at: 'Now' }],
       next: done ? { text: 'Nothing else to do. Reopen it if the problem comes back.', cta: { kind: 'reopen', label: 'Reopen request' } } : { text: `${pb.team} will reply here. You’ll get updates by email too.`, cta: { kind: 'message', label: `Message ${pb.team}` } },
@@ -165,8 +206,8 @@ export function AskHome({ name = 'Martin', initials = 'MW', collapsed: collapsed
       <AskSidebar
         collapsed={collapsed}
         onCollapsedChange={setCollapsed}
-        links={links}
-        groups={GROUPS}
+        links={persona === 'agent' ? AGENT_LINKS : links}
+        groups={persona === 'agent' ? AGENT_GROUPS : GROUPS}
         active={active}
         onNavigate={navigate}
         workspace={{ name: 'Brightwater', initial: 'B' }}
@@ -187,14 +228,27 @@ export function AskHome({ name = 'Martin', initials = 'MW', collapsed: collapsed
           <button type="button" className="ah-bell" aria-label="Notifications, 3 new">
             <DuoIcon.bell size={24} /><span className="ah-bell-count" aria-hidden>3</span>
           </button>
-          <span className="ah-avatar" aria-label={`Signed in as ${name}`} role="img">{initials}</span>
+          <div className="ah-persona">
+            <button type="button" className="ah-avatar" aria-haspopup="menu" aria-expanded={menu} aria-label={`Signed in as ${who.name}. Switch persona`} onClick={() => setMenu((m) => !m)}>{who.initials}</button>
+            {menu && (
+              <div className="ah-persona-menu" role="menu" aria-label="View as" onKeyDown={(e) => { if (e.key === 'Escape') setMenu(false); }}>
+                <p>View as</p>
+                <button type="button" role="menuitemradio" aria-checked={persona === 'employee'} onClick={() => switchPersona('employee')}><span className="ah-avatar-sm">{initials}</span><span><b>{name}</b><em>Employee · Fundraising</em></span>{persona === 'employee' && <Glyph.check />}</button>
+                <button type="button" role="menuitemradio" aria-checked={persona === 'agent'} onClick={() => switchPersona('agent')}><span className="ah-avatar-sm">{AGENT.initials}</span><span><b>{AGENT.name}</b><em>Network support</em></span>{persona === 'agent' && <Glyph.check />}</button>
+              </div>
+            )}
+          </div>
         </header>
 
-        {view === 'requests' ? (
-          <MyRequests requests={requests} onChange={patchRequest} initialSelected={initialRequest} onNewRequest={() => navigate('home')} />
+        {view === 'workbench' ? (
+          caseOpen
+            ? <Workbench key="wb" req={requests.find((r) => r.id === 'R-2041')!} onPatch={(p) => patchRequest('R-2041', p)} onBack={() => setCaseOpen(false)} onViewAsEmployee={() => switchPersona('employee', 'requests', 'R-2041')} />
+            : <AgentHome key="ag" req={requests.find((r) => r.id === 'R-2041')!} onOpen={() => setCaseOpen(true)} />
+        ) : view === 'requests' ? (
+          <MyRequests requests={requests} onChange={patchRequest} key={openReq ?? 'list'} initialSelected={openReq} onNewRequest={() => navigate('home')} />
         ) : journey ? (
           <VpnJourney key={journey.n} ask={journey.ask} playbook={journey.pb} onExit={exitJourney} onOpenRequests={() => navigate('requests')}
-            onOutcome={(o) => recordOutcome(journey.pb, journey.ask, o)} />
+            onOutcome={(o, t) => recordOutcome(journey.pb, journey.ask, o, t)} />
         ) : (
           <div className="ah-home">
         <section className="ah-hero" aria-labelledby="ah-h1">
