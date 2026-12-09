@@ -14,10 +14,10 @@ import './agent-home.css';
 export interface AgentHomeProps { req: Req; onOpen: () => void }
 
 const KPIS = [
-  { icon: 'requests', value: 12, label: 'My queue', extra: '+3 new', tone: 'green' },
-  { icon: 'bolt', value: 2, label: 'High priority', tone: 'red' },
-  { icon: 'automation', value: 8, label: 'In progress', tone: 'green' },
-  { icon: 'approvals', value: 18, label: 'Resolved today', tone: 'green' },
+  { icon: 'listCheck', value: 12, label: 'My queue', extra: '+3 new', tone: 'green' },
+  { icon: 'boltLine', value: 2, label: 'High priority', tone: 'red' },
+  { icon: 'loader', value: 8, label: 'In progress', tone: 'green' },
+  { icon: 'checkCircle', value: 18, label: 'Resolved today', tone: 'green' },
 ] as const;
 
 const TYPES = [
@@ -65,10 +65,10 @@ export function AgentHome({ req, onOpen }: AgentHomeProps) {
         <div className="ag-main">
           <section className="ag-kpis" aria-label="Today">
             {KPIS.map((k) => {
-              const I = DuoIcon[k.icon];
+              const I = Glyph[k.icon];
               return (
                 <div key={k.label} className="ag-kpi" data-tone={k.tone}>
-                  <span className="ag-kpi-ico"><I size={24} /></span>
+                  <span className="ag-kpi-ico"><I /></span>
                   <div>
                     <b>{k.value}</b>
                     <span>{k.label}{'extra' in k && <em>{k.extra}</em>}</span>
