@@ -9,8 +9,7 @@ const meta: Meta<typeof AskHome> = {
   title: 'Concepts/Ask home',
   component: AskHome,
   parameters: { bleed: true, layout: 'fullscreen' },
-  args: { name: 'Priya', initials: 'PS', hour: 9, collapsed: false },
-  argTypes: { hour: { control: { type: 'range', min: 0, max: 23 } } },
+  args: { name: 'Priya', initials: 'PS', collapsed: false },
 };
 export default meta;
 type Story = StoryObj<typeof AskHome>;

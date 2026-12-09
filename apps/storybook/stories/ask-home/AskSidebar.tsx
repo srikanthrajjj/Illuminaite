@@ -65,7 +65,7 @@ export function AskSidebar({ collapsed, onCollapsedChange, links, groups, active
   return (
     <nav className="as" data-collapsed={collapsed || undefined} aria-label="Main">
       <div className="as-head">
-        <span className="as-brand">{brand}</span>
+        {brand ? <span className="as-brand">{brand}</span> : null}
         <button
           type="button"
           className="as-toggle"

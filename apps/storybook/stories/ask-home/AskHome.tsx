@@ -116,17 +116,14 @@ function HeroLoop() {
   );
 }
 
-const greeting = (h: number) => (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening');
-
 export interface AskHomeProps {
   name?: string;
   initials?: string;
-  hour?: number;
   collapsed?: boolean;
   initialAsk?: string;
 }
 
-export function AskHome({ name = 'Priya', initials = 'PS', hour, collapsed: collapsedArg = false, initialAsk }: AskHomeProps) {
+export function AskHome({ name = 'Priya', initials = 'PS', collapsed: collapsedArg = false, initialAsk }: AskHomeProps) {
   const [collapsed, setCollapsed] = useState(collapsedArg);
   const [active, setActive] = useState('home');
   const [q, setQ] = useState('');
@@ -134,7 +131,6 @@ export function AskHome({ name = 'Priya', initials = 'PS', hour, collapsed: coll
   const [run, setRun] = useState<Run | null>(null);
   const [step, setStep] = useState(0);
   const input = useRef<HTMLTextAreaElement>(null);
-  const h = hour ?? new Date().getHours();
   const intent = readIntent(q);
 
   useEffect(() => setCollapsed(collapsedArg), [collapsedArg]);
@@ -173,9 +169,7 @@ export function AskHome({ name = 'Priya', initials = 'PS', hour, collapsed: coll
         active={active}
         onNavigate={setActive}
         workspace={{ name: 'Brightwater', initial: 'B' }}
-        brand={collapsed
-          ? <img className="ah-mark" src={mark} alt="Illuminaite" width={44} height={22} />
-          : <img className="ah-logo" src={logo} alt="Illuminaite" width={136} height={20} />}
+        brand={collapsed ? null : <img className="ah-logo" src={logo} alt="Illuminaite" width={136} height={20} />}
       />
 
       <main className="ah-main">
@@ -188,11 +182,9 @@ export function AskHome({ name = 'Priya', initials = 'PS', hour, collapsed: coll
 
         <section className="ah-hero" aria-labelledby="ah-h1">
           <HeroLoop />
-          <p className="ah-hello">{greeting(h)}, {name}</p>
           <h1 id="ah-h1" className="ah-h1">What can I help with<span className="ah-q">?</span></h1>
-          <p className="ah-sub">Tell me what you need. I’ll help you take care of it.</p>
 
-          <form className="ah-ask" onSubmit={submit} role="search" aria-label="Ask Illuminaite">
+          <form className="ah-ask" data-filled={q.trim() ? true : undefined} onSubmit={submit} role="search" aria-label="Ask Illuminaite">
             <label htmlFor="ah-input" className="ah-sr">Ask anything or describe an issue</label>
             <textarea
               id="ah-input"
