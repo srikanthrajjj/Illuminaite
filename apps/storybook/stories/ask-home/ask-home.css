@@ -441,3 +441,39 @@ button.ah-avatar:hover { transform: scale(1.05); box-shadow: 0 0 0 3px var(--ah-
 .ah-avatar-sm { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ah-sage); color: var(--ah-forest); font-size: 11.5px; font-weight: 700; flex: none; }
 .ah[data-mode='dark'] .ah-avatar-sm { color: var(--ah-ink); }
 @media (prefers-reduced-motion: reduce) { .ah-persona-menu { animation: none; } button.ah-avatar { transition: none; } }
+
+/* Shared home hero (employee + engineer): identical type, heights and spacing */
+.ah-home { width: 100%; display: flex; flex-direction: column; align-items: center; animation: vj-in .3s ease-out; }
+.hx { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; padding: 18px 0 0; text-align: center; isolation: isolate; }
+.hx::before { content: ''; position: absolute; inset: -24px -18% -60px; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--ah-brand) 14%, transparent), color-mix(in srgb, var(--ah-brand) 6%, transparent) 55%, transparent); }
+.ah .hx h1 { margin: 0 0 22px; font-size: clamp(30px, 3.4vw, 44px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.08; }
+.hx h1 span { color: var(--ah-green); }
+.ah[data-mode='dark'] .hx h1 span { color: var(--ah-brand); }
+.hx-ask { max-width: 860px; padding: 8px 8px 8px 20px; gap: 12px; }
+.hx-ask textarea { font-size: 16px; }
+.hx-ask .ah-send { width: 52px; height: 44px; border-radius: 999px; }
+.hx-ask .ah-send svg { width: 20px; height: 20px; }
+.hx-ask-ico { width: 20px; height: 20px; color: var(--ah-green); flex: none; }
+.ah[data-mode='dark'] .hx-ask-ico { color: var(--ah-brand); }
+.hx .hx-chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 18px 0 0; }
+.hx-chip { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--ah-panel); color: var(--ah-ink); box-shadow: 0 1px 2px rgb(18 40 24 / .05), inset 0 0 0 1px var(--ah-line); font: inherit; font-size: 14px; font-weight: 550; cursor: pointer; transition: transform .15s cubic-bezier(.34, 1.56, .64, 1), box-shadow .15s; }
+.hx-chip svg { width: 17px; height: 17px; color: var(--ah-green); }
+.ah[data-mode='dark'] .hx-chip svg { color: var(--ah-brand); }
+.hx-chip:hover { transform: translateY(-1px); box-shadow: 0 8px 18px -10px rgb(18 40 24 / .35), inset 0 0 0 1px color-mix(in srgb, var(--ah-brand) 45%, var(--ah-line)); }
+.hx-chip:active { transform: scale(.98); }
+.hx .hx-hint { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 24px; margin: 10px 0 0; font-size: 13.5px; color: var(--ah-ink-3); }
+.ah-home .ah-starters { margin-top: 28px; }
+@media (max-width: 860px) { .hx-chip { font-size: 13px; } }
+
+/* Welcome loader: the ribbon waves, small, with a short status */
+.wl { flex: 1; width: 100%; min-height: 62vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; animation: vj-in .3s ease-out; }
+.wl-waves { width: 168px; height: 84px; margin-bottom: 6px; object-fit: contain; opacity: .8; mix-blend-mode: multiply; pointer-events: none; user-select: none;
+  -webkit-mask-image: radial-gradient(ellipse closest-side, #000 75%, transparent 100%); mask-image: radial-gradient(ellipse closest-side, #000 75%, transparent 100%); }
+.ah[data-mode='dark'] .wl-waves { mix-blend-mode: screen; filter: invert(1) hue-rotate(180deg) saturate(1.3); opacity: .75; }
+.wl-greet { margin: 0; font-size: clamp(22px, 2.2vw, 28px); font-weight: 700; letter-spacing: -0.025em; }
+.wl-msg { margin: 0; min-height: 22px; font-size: 15px; color: var(--ah-ink-3); animation: wl-msg .32s ease-out; }
+@keyframes wl-msg { from { opacity: 0; transform: translateY(4px); } }
+.wl-bar { position: relative; width: 160px; height: 3px; margin-top: 14px; border-radius: 3px; overflow: hidden; background: var(--ah-sage-2); }
+.wl-bar span { position: absolute; inset: 0; border-radius: inherit; background: var(--ah-brand); transform-origin: left; animation: wl-fill 1.8s cubic-bezier(.32, .72, 0, 1) forwards; }
+@keyframes wl-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .wl, .wl-msg, .ah-home { animation: none; } .wl-bar span { animation: none; transform: none; } }

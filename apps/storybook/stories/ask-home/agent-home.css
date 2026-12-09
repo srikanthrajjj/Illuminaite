@@ -100,26 +100,6 @@ button:hover > .ag-row-chev { transform: translateX(3px); }
 .ag-sw { width: 10px; height: 10px; border-radius: 3px; }
 .ag-legend b { font-weight: 600; color: var(--ah-ink-2); font-variant-numeric: tabular-nums; }
 
-/* Ask hero */
-.ag-hero { position: relative; display: flex; flex-direction: column; align-items: center; padding: 18px 0 4px; text-align: center; isolation: isolate; }
-.ag-hero::before { content: ''; position: absolute; inset: -24px -18% -60px; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--ah-brand) 14%, transparent), color-mix(in srgb, var(--ah-brand) 6%, transparent) 55%, transparent); }
-.ag-hero h1 { font-size: clamp(30px, 3.4vw, 44px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.08; margin-bottom: 22px; }
-.ag-hero h1 span { color: var(--ah-green); }
-.ah[data-mode='dark'] .ag-hero h1 span { color: var(--ah-brand); }
-.ag-ask { max-width: 860px; padding: 8px 8px 8px 20px; gap: 12px; }
-.ag-ask textarea { font-size: 16px; }
-.ag-ask .ah-send { width: 52px; height: 44px; border-radius: 999px; }
-.ag-ask .ah-send svg { width: 20px; height: 20px; }
-.ag-ask-ico { width: 20px; height: 20px; color: var(--ah-green); flex: none; }
-.ah[data-mode='dark'] .ag-ask-ico { color: var(--ah-brand); }
-.ag-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px !important; }
-.ag-chip { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--ah-panel); color: var(--ah-ink); box-shadow: 0 1px 2px rgb(18 40 24 / .05), inset 0 0 0 1px var(--ah-line); font: inherit; font-size: 14px; font-weight: 550; cursor: pointer; transition: transform .15s cubic-bezier(.34, 1.56, .64, 1), box-shadow .15s, background .15s; }
-.ag-chip svg { width: 17px; height: 17px; color: var(--ah-green); }
-.ah[data-mode='dark'] .ag-chip svg { color: var(--ah-brand); }
-.ag-chip:hover { transform: translateY(-1px); box-shadow: 0 8px 18px -10px rgb(18 40 24 / .35), inset 0 0 0 1px color-mix(in srgb, var(--ah-brand) 45%, var(--ah-line)); }
-.ag-chip:active { transform: scale(.98); }
-.ag-ask-hint { min-height: 20px; margin-top: 10px !important; font-size: 13.5px; color: var(--ah-ink-3); }
-
 /* KPI badges */
 .ag-badge { position: absolute; top: 14px; right: 14px; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; font-style: normal; padding: 3px 8px; border-radius: 8px; background: var(--ah-sage); color: var(--ah-green); font-size: 12px; font-weight: 650; }
 .ag-badge svg { width: 12px; height: 12px; stroke-width: 2.6; }

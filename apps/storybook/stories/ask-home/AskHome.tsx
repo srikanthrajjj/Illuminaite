@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AskSidebar, type NavGroup, type NavLink } from './AskSidebar';
 import { DuoIcon, Glyph, type DuoIconName } from './icons';
-import heroMp4 from './assets/hero.mp4';
-import heroWebm from './assets/hero.webm';
-import heroPoster from './assets/hero-poster.webp';
 import logo from './assets/logo-light.png';
 import logoDark from './assets/logo-dark.png';
 import { VpnJourney } from './VpnJourney';
 import { playbookFor, type Playbook } from './playbooks';
 import { Workbench, type Tab as WbTab } from './Workbench';
 import { AgentHome } from './AgentHome';
+import { HomeHero } from './HomeHero';
+import { WelcomeLoader } from './WelcomeLoader';
 import { AGENT } from './workbench-data';
 import { MyRequests } from './MyRequests';
 import { REQUESTS, type Req } from './requests';
@@ -100,23 +99,6 @@ const STARTERS: { id: Intent['key'] | 'other'; icon: DuoIconName; title: string;
   { id: 'other', icon: 'plusTile', title: 'Something else', sub: 'Describe your request', prompt: '' },
 ];
 
-/* Hero loop: muted, inline, paused for reduced motion (poster frame shows instead). */
-function HeroLoop() {
-  const v = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    const sync = () => { const el = v.current; if (!el) return; if (mq?.matches) el.pause(); else el.play().catch(() => {}); };
-    sync(); mq?.addEventListener?.('change', sync);
-    return () => mq?.removeEventListener?.('change', sync);
-  }, []);
-  return (
-    <video ref={v} className="ah-hero-video" poster={heroPoster} muted loop playsInline autoPlay aria-hidden tabIndex={-1} width={300} height={150}>
-      <source src={heroWebm} type="video/webm" />
-      <source src={heroMp4} type="video/mp4" />
-    </video>
-  );
-}
-
 export interface AskHomeProps {
   name?: string;
   initials?: string;
@@ -131,9 +113,13 @@ export interface AskHomeProps {
   /** Open a request's detail panel on load (My requests). */
   initialRequest?: string;
   mode?: 'light' | 'dark';
+  /** Show the short welcome loader before the home (on load and when switching person). */
+  welcome?: boolean;
 }
 
-export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: collapsedArg = false, initialAsk, initialView = 'home', initialRequest, mode: modeArg = 'light', initialPersona = 'employee', initialCase = false }: AskHomeProps) {
+export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: collapsedArg = false, initialAsk, initialView = 'home', initialRequest, mode: modeArg = 'light', initialPersona = 'employee', initialCase = false, welcome: welcomeArg = true }: AskHomeProps) {
+  const [welcoming, setWelcoming] = useState(welcomeArg && !initialCase && initialView === 'home' && !initialAsk);
+  useEffect(() => { if (!welcoming) return; const t = window.setTimeout(() => setWelcoming(false), 1900); return () => window.clearTimeout(t); }, [welcoming]);
   const [caseOpen, setCaseOpen] = useState(initialCase);
   const [caseTab, setCaseTab] = useState<WbTab>('trace');
   const [persona, setPersona] = useState<Persona>(initialPersona);
@@ -153,7 +139,7 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
   const attnCount = requests.filter((r) => r.status === 'attention').length;
   const links = LINKS.map((l) => (l.id === 'requests' ? { ...l, badge: openCount, badgeTone: attnCount ? ('attention' as const) : undefined } : l));
   const view: 'home' | 'requests' | 'workbench' = persona === 'agent' ? 'workbench' : active === 'requests' ? 'requests' : 'home';
-  const switchPersona = (p: Persona, to?: string, req?: string) => { setPersona(p); setCaseOpen(false); setMenu(false); setJourney(null); setActive(to ?? (p === 'agent' ? 'workbench' : 'home')); setOpenReq(req); };
+  const switchPersona = (p: Persona, to?: string, req?: string) => { if (welcomeArg && !to) setWelcoming(true); setPersona(p); setCaseOpen(false); setMenu(false); setJourney(null); setActive(to ?? (p === 'agent' ? 'workbench' : 'home')); setOpenReq(req); };
   const who = persona === 'agent' ? { name: AGENT.name, initials: AGENT.initials } : { name, initials };
   const navigate = (id: string) => { setActive(id); setJourney(null); setCaseOpen(false); };
   const [q, setQ] = useState('');
@@ -200,7 +186,6 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
     setRequests((rs) => [req, ...rs.filter((r) => r.id !== req.id)]);
   };
 
-  const submit = (e: FormEvent) => { e.preventDefault(); if (!q.trim()) { input.current?.focus(); return; } start(q); };
   const pick = (s: (typeof STARTERS)[number]) => {
     if (s.id === 'vpn' || s.id === 'device') { start(s.prompt); return; }
     setPicked(s.id); setQ(s.prompt);
@@ -250,42 +235,32 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
         {view === 'workbench' ? (
           caseOpen
             ? <Workbench key="wb" initialTab={caseTab} req={requests.find((r) => r.id === 'R-2041')!} onPatch={(p) => patchRequest('R-2041', p)} onBack={() => setCaseOpen(false)} onViewAsEmployee={() => switchPersona('employee', 'requests', 'R-2041')} />
+            : welcoming ? <WelcomeLoader key="wl-ag" first={AGENT.name.split(' ')[0]!} steps={['Loading your network workspace…', 'Checking your queue and escalations…', 'Reading gateway health…', 'Almost ready']} />
             : <AgentHome key="ag" req={requests.find((r) => r.id === 'R-2041')!} onOpen={(t) => { setCaseTab(t ?? 'trace'); setCaseOpen(true); }} />
         ) : view === 'requests' ? (
           <MyRequests requests={requests} onChange={patchRequest} key={openReq ?? 'list'} initialSelected={openReq} onNewRequest={() => navigate('home')} />
         ) : journey ? (
           <VpnJourney key={journey.n} ask={journey.ask} playbook={journey.pb} onExit={exitJourney} onOpenRequests={() => navigate('requests')}
             onOutcome={(o, t) => recordOutcome(journey.pb, journey.ask, o, t)} />
+        ) : welcoming ? (
+          <WelcomeLoader key="wl-emp" first={name.split(' ')[0]!} steps={['Getting your workspace ready…', 'Checking your requests…', 'Loading your apps and devices…', 'Almost ready']} />
         ) : (
           <div className="ah-home">
-        <section className="ah-hero" aria-labelledby="ah-h1">
-          <HeroLoop />
-          <h1 id="ah-h1" className="ah-h1">What can I help with<span className="ah-q">?</span></h1>
-
-          <form className="ah-ask" data-filled={q.trim() ? true : undefined} onSubmit={submit} role="search" aria-label="Ask Illuminaite">
-            <label htmlFor="ah-input" className="ah-sr">Ask anything or describe an issue</label>
-            <textarea
-              id="ah-input"
-              ref={input}
-              rows={1}
-              value={q}
-              placeholder="Ask anything or describe an issue…"
-              onChange={(e) => setQ(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); start(q); } }}
-              aria-describedby="ah-hint"
-            />
-            <div className="ah-ask-tools">
-              <button type="button" className="ah-tool" aria-label="Attach a screenshot or file"><Glyph.paperclip /></button>
-              <button type="button" className="ah-tool" aria-label="Speak your request"><Glyph.mic /></button>
-              <button type="submit" className="ah-send" aria-label="Send"><Glyph.arrowUp /></button>
-            </div>
-          </form>
-          <p id="ah-hint" className="ah-hint" aria-live="polite">
-            {intent
-              ? <><span className="ah-tag">{intent.label}</span>{intent.hint}</>
-              : <>For example: “My VPN isn’t connecting.”</>}
-          </p>
-        </section>
+        <HomeHero
+          id="ah"
+          value={q}
+          onChange={setQ}
+          onSubmit={() => (q.trim() ? start(q) : input.current?.focus())}
+          inputRef={input}
+          placeholder="Ask Illuminaite anything or describe an issue…"
+          chips={[
+            { icon: 'listCheck', label: 'Track my requests', onClick: () => navigate('requests') },
+            { icon: 'keyLine', label: 'Reset my password', onClick: () => start('I need to reset my password.') },
+            { icon: 'mailLine', label: 'Set up email on my phone', onClick: () => start('How do I set up work email on my new phone?') },
+            { icon: 'laptopLine', label: 'Printer not working', onClick: () => start('The office printer is not printing my documents.') },
+          ]}
+          hint={intent ? <><span className="ah-tag">{intent.label}</span>{intent.hint}</> : null}
+        />
 
         {(
           <section className="ah-starters" aria-labelledby="ah-starters-h">

@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Tab } from './Workbench';
 import { DuoIcon, Glyph } from './icons';
+import { HomeHero } from './HomeHero';
 import type { Req } from './requests';
 import './agent-home.css';
 
@@ -86,8 +87,7 @@ export function AgentHome({ req, onOpen, onAsk }: AgentHomeProps) {
     el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     setFlash(g.scroll); window.setTimeout(() => setFlash(null), 1400);
   };
-  const submit = (e?: FormEvent) => {
-    e?.preventDefault();
+  const submit = () => {
     const t = q.trim(); if (!t) return;
     const g = route(t);
     if (g) { go(g); setQ(''); setMiss(false); } else if (onAsk) { onAsk(t); setQ(''); } else setMiss(true);
@@ -107,26 +107,15 @@ export function AgentHome({ req, onOpen, onAsk }: AgentHomeProps) {
 
   return (
     <div className="ag">
-      <section className="ag-hero" aria-labelledby="ag-h1">
-        <h1 id="ag-h1">What can I help with <span>today?</span></h1>
-        <form className="ah-ask ag-ask" data-filled={q.trim() ? true : undefined} onSubmit={submit} role="search" aria-label="Ask Illuminaite">
-          <Glyph.search className="ag-ask-ico" />
-          <label htmlFor="ag-input" className="ah-sr">Ask about network, requests or incidents</label>
-          <textarea id="ag-input" rows={1} value={q} placeholder="Ask Illuminaite about network, requests or incidents…"
-            onChange={(e) => { setQ(e.target.value); setMiss(false); }}
-            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }} />
-          <div className="ah-ask-tools">
-            <button type="button" className="ah-tool" aria-label="Attach a log or screenshot"><Glyph.paperclip /></button>
-            <button type="submit" className="ah-send" aria-label="Send"><Glyph.send /></button>
-          </div>
-        </form>
-        <ul className="ag-chips" aria-label="Shortcuts">
-          {CHIPS.map((c) => { const I = Glyph[c.icon]; return (
-            <li key={c.label}><button type="button" className="ag-chip" onClick={() => go(c.go)}><I />{c.label}</button></li>
-          ); })}
-        </ul>
-        <p className="ag-ask-hint" aria-live="polite">{miss && 'In this demo, try a VPN issue, the gateway policy, related incidents, network health or recent changes.'}</p>
-      </section>
+      <HomeHero
+        id="ag"
+        value={q}
+        onChange={(v) => { setQ(v); setMiss(false); }}
+        onSubmit={submit}
+        placeholder="Ask Illuminaite about network, requests or incidents…"
+        chips={CHIPS.map((c) => ({ icon: c.icon, label: c.label, onClick: () => go(c.go) }))}
+        hint={miss ? 'In this demo, try a VPN issue, the gateway policy, related incidents, network health or recent changes.' : null}
+      />
 
       <section className="ag-kpis" aria-label="Today">
         {KPIS.map((k) => {
