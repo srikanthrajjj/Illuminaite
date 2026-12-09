@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Glyph } from './icons';
 import type { Req, ReqStatus } from './requests';
+import { HandoffCard } from './HandoffCard';
 import './my-requests.css';
 
 /*
@@ -198,6 +199,13 @@ function RequestDetail({ req, onClose, onChange }: { req: Req; onClose: () => vo
           <button type="button" className={req.status === 'attention' ? 'ah-primary' : 'ah-secondary'} onClick={act}>{cta.label}</button>
         ) : null}
       </section>
+
+      {req.handoff && req.status !== 'completed' && (
+        <section aria-labelledby="mr-d-hand">
+          <h3 id="mr-d-hand" className="mr-d-h">Handoff</h3>
+          <HandoffCard data={req.handoff} state="sent" note="" />
+        </section>
+      )}
 
       <section aria-labelledby="mr-d-prog">
         <h3 id="mr-d-prog" className="mr-d-h">Progress</h3>

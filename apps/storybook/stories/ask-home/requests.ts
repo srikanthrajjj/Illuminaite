@@ -1,3 +1,5 @@
+import { vpnHandoff, type HandoffData } from './HandoffCard';
+
 /* Martin's requests. Simulated data for the concept; times are relative to "now". */
 
 export type ReqStatus = 'in_progress' | 'attention' | 'completed';
@@ -22,6 +24,7 @@ export interface Req {
   progress: Step[];
   findings: string[];
   actions: Action[];
+  handoff?: HandoffData;
   next: { text: string; cta?: { kind: 'reason' | 'message' | 'reschedule' | 'reopen' | 'confirm'; label: string } };
 }
 
@@ -65,6 +68,7 @@ export const REQUESTS: Req[] = [
       { actor: 'ai', who: 'Illuminaite', text: 'Handed over to Network support with the full history', at: '09:45' },
       { actor: 'team', who: 'Sam Okafor', text: 'Picked up the request', at: '09:58' },
     ],
+    handoff: vpnHandoff({ where: 'Working from home', when: 'Earlier today', others: 'Yes' }, 'My company VPN isn’t connecting. It keeps showing authentication failed.', true),
     next: { text: 'Network support is confirming whether the policy change caused this. You’ll get an update here within 30 minutes.', cta: { kind: 'message', label: 'Message Network support' } },
   },
   {

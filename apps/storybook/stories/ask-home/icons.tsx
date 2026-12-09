@@ -161,5 +161,10 @@ export const Glyph = {
   alert: line(<><path d="M12 8v5" /><path d="M12 16.5h.01" /><circle cx="12" cy="12" r="9" /></>, 14),
   clock: line(<><circle cx="12" cy="12" r="9" /><path d="M12 7.5V12l3 2" /></>, 14),
   search: line(<><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></>, 18),
+  chatLine: line(<><path d="M4 5h16v11H9l-5 4Z" /></>, 16),
+  refreshLine: line(<><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8" /><path d="M4 4v4h4" /><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16" /><path d="M20 20v-4h-4" /></>, 16),
+  peopleLine: line(<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7" /><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5" /></>, 16),
+  bellLine: line(<><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z" /><path d="M10 21h4" /></>, 16),
+  searchSm: line(<><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></>, 16),
   paperclip: line(<path d="m20 11.5-8.2 8.2a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.4 8.4a1.7 1.7 0 0 1-2.4-2.4l7.7-7.7" />, 18),
 };

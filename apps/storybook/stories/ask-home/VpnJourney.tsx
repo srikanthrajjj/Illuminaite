@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { DuoIcon, Glyph } from './icons';
+import { HandoffCard, vpnHandoff } from './HandoffCard';
 
 /*
  * VPN support journey (simulated). One question at a time, investigation in a side panel,
@@ -70,7 +71,7 @@ const nid = () => `e${++uid}`;
 
 export interface VpnJourneyProps { ask: string; name: string; onExit: () => void; onOutcome?: (o: 'resolved' | 'handedoff') => void; onOpenRequests?: () => void }
 
-export function VpnJourney({ ask, name, onExit, onOutcome, onOpenRequests }: VpnJourneyProps) {
+export function VpnJourney({ ask, onExit, onOutcome, onOpenRequests }: VpnJourneyProps) {
   const [entries, setEntries] = useState<Entry[]>(() => [{ id: nid(), role: 'me', text: ask }]);
   const [pending, setPending] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Answers>({});
@@ -82,6 +83,7 @@ export function VpnJourney({ ask, name, onExit, onOutcome, onOpenRequests }: Vpn
   const [panel, setPanel] = useState<'hidden' | 'open' | 'closed'>('hidden');
   const [note, setNote] = useState('');
   const [handoffNote, setHandoffNote] = useState('');
+  const [extras, setExtras] = useState<string[]>([]);
   const [startedAt] = useState(() => Date.now());
   const [resolvedAt, setResolvedAt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
@@ -237,8 +239,8 @@ export function VpnJourney({ ask, name, onExit, onOutcome, onOpenRequests }: Vpn
 
   const sendHandoff = () => {
     setPending(null); setStage('handedoff'); onOutcome?.('handedoff');
-    push({ id: nid(), role: 'me', text: 'Send to support' });
-    say(700, () => ({ id: nid(), role: 'ai', type: 'text', text: <>Sent. Request <b>R-2041</b> is open with Network support and stays open until they confirm it’s fixed. They usually reply within 30 minutes, and you’ll get updates here and by email. {onOpenRequests && <button type="button" className="vj-link" onClick={onOpenRequests}>Track it in My requests</button>}</> }), undefined, 'Sending to Network support');
+    push({ id: nid(), role: 'me', text: handoffNote.trim() ? `Send to Network support: “${handoffNote.trim()}”` : 'Send to Network support' });
+    say(700, () => ({ id: nid(), role: 'ai', type: 'text', text: <p>Sent. Request <b>R-2041</b> stays open until Network support confirms it’s fixed. You’ll get updates here and by email.</p> }), undefined, 'Sending to Network support');
   };
 
   // Free text in the composer: answers the open question, otherwise adds context.
@@ -322,7 +324,14 @@ export function VpnJourney({ ask, name, onExit, onOutcome, onOpenRequests }: Vpn
         );
         break;
       case 'handoff':
-        body = <HandoffPacket live={live} sent={stage === 'handedoff'} name={name} ask={ask} answers={answers} fixTried={fix.length > 0} note={handoffNote} onNote={setHandoffNote} onSend={sendHandoff} />;
+        body = (
+          <HandoffCard
+            data={vpnHandoff({ where: labelOf('where', answers.where), when: labelOf('when', answers.when), others: labelOf('others', answers.others) }, ask, fix.length > 0)}
+            state={stage === 'handedoff' ? 'sent' : 'draft'}
+            note={handoffNote} onNote={setHandoffNote} onSend={live ? sendHandoff : undefined}
+            extras={extras} onAddDetail={(t) => setExtras((x) => [...x, t])} onTrack={onOpenRequests}
+          />
+        );
         break;
     }
     if (!body) return null;
@@ -481,42 +490,6 @@ function ActionProposal({ live, onConfirm, onDecline, stage }: { live: boolean; 
           <button type="button" className="ah-secondary" onClick={onDecline}>Not now</button>
         </div>
       )}
-    </div>
-  );
-}
-
-function HandoffPacket({ live, sent, name, ask, answers, fixTried, note, onNote, onSend }: {
-  live: boolean; sent: boolean; name: string; ask: string; answers: Answers; fixTried: boolean; note: string; onNote: (v: string) => void; onSend: () => void;
-}) {
-  return (
-    <div className="vj-handoff" data-sent={sent || undefined}>
-      <div className="vj-handoff-head">
-        <span className="vj-action-ico"><DuoIcon.people size={24} /></span>
-        <div>
-          <p className="vj-action-title">Handoff to Network support</p>
-          <p className="vj-action-sub">Request R-2041 · Priority: high, {name} can’t reach work systems</p>
-        </div>
-        <span className="vj-badge" data-tone={sent ? 'ok' : 'open'}>{sent ? 'Sent' : 'Open'}</span>
-      </div>
-      <dl>
-        <div><dt>Reported</dt><dd>“{ask}”</dd></div>
-        <div><dt>Details</dt><dd>{labelOf('where', answers.where)} · started {labelOf('when', answers.when).toLowerCase()} · other services: {labelOf('others', answers.others).toLowerCase()}</dd></div>
-        <div><dt>Investigation</dt><dd>Network fine. Token rejected 3 times since 08:52. 8 of 12 VPN reports today look related. Gateway sign-in policy changed at 07:40. Root cause not confirmed.</dd></div>
-        <div><dt>Tried</dt><dd>{fixTried ? 'Session refresh, approved by employee. Reconnected to LON-2, but company resources still unreachable.' : 'Nothing yet. Employee chose not to refresh the session.'}</dd></div>
-        <div><dt>Suggested next step</dt><dd>Check the 07:40 policy change against this user’s group.</dd></div>
-      </dl>
-      {live && (
-        <>
-          <label className="vj-note">
-            <span>Add a note for the team (optional)</span>
-            <textarea rows={2} value={note} onChange={(e) => onNote(e.target.value)} placeholder="Anything else they should know?" />
-          </label>
-          <div className="vj-action-btns">
-            <button type="button" className="ah-primary" onClick={onSend}>Send to support</button>
-          </div>
-        </>
-      )}
-      {sent && note.trim() && <p className="vj-muted">Your note: “{note.trim()}”</p>}
     </div>
   );
 }
