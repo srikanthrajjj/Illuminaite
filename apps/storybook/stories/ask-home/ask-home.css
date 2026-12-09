@@ -54,7 +54,8 @@
 .as-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 40px; padding: 0 4px 0 8px; margin-bottom: 8px; }
 .as[data-collapsed] .as-head { flex-direction: column; height: auto; padding: 0; gap: 10px; margin-bottom: 12px; }
 .as-brand { display: inline-flex; align-items: center; gap: 8px; }
-.ah-word { font-weight: 650; letter-spacing: -0.01em; font-size: 16px; }
+.ah-logo { display: block; height: 18px; width: auto; }
+.ah-mark { display: block; width: 44px; height: auto; }
 .as-toggle { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 10px; background: transparent; color: var(--ah-ink-3); cursor: pointer; }
 .as-toggle:hover { background: var(--ah-sage-2); color: var(--ah-ink); }
 
@@ -158,10 +159,12 @@
 .ah-avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ah-sage); color: var(--ah-forest); font-weight: 650; font-size: 15px; }
 
 .ah-hero { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 880px; text-align: center; }
-.ah-ribbon {
-  width: min(360px, 60vw); height: auto; margin: -4px 0 6px;
-  filter: drop-shadow(0 26px 22px rgb(40 120 40 / .14));
-  user-select: none; pointer-events: none;
+.ah-hero-video {
+  display: block; width: auto; height: clamp(110px, 16vh, 150px); aspect-ratio: 2 / 1; margin: 0 0 8px;
+  mix-blend-mode: multiply; /* white video ground melts into the sage page */
+  object-fit: contain; pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse closest-side, #000 82%, transparent 100%);
+  mask-image: radial-gradient(ellipse closest-side, #000 82%, transparent 100%); user-select: none;
 }
 .ah-hello { margin: 0; font-size: clamp(18px, 1.8vw, 22px); font-weight: 500; color: var(--ah-ink-3); letter-spacing: -0.01em; }
 .ah-h1 { margin: 6px 0 0; font-size: clamp(40px, 5.2vw, 64px); font-weight: 700; letter-spacing: -0.045em; line-height: 1.02; }
@@ -212,7 +215,7 @@
   box-shadow: 0 0 0 1px rgb(18 40 24 / .04), 0 6px 18px -12px rgb(18 40 24 / .18);
   transition: box-shadow .15s, transform .15s, background .15s;
 }
-.ah-card .duo { margin-bottom: 14px; }
+.ah-card .duo { margin-bottom: 16px; }
 .ah-card:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgb(18 40 24 / .07), 0 14px 26px -14px rgb(18 40 24 / .26); }
 .ah-card[aria-pressed='true'] { background: #f3fbea; box-shadow: 0 0 0 1.5px var(--ah-green-hi), 0 14px 26px -16px rgb(40 120 40 / .3); }
 .ah-card-title { font-size: 17px; font-weight: 650; letter-spacing: -0.01em; }

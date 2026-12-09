@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { AgentMark } from '@illuminaite/ai';
 import { AskSidebar, type NavGroup, type NavLink } from './AskSidebar';
 import { DuoIcon, Glyph, type DuoIconName } from './icons';
-import ribbon from './assets/ribbon.webp';
+import heroMp4 from './assets/hero.mp4';
+import heroWebm from './assets/hero.webm';
+import heroPoster from './assets/hero-poster.webp';
+import logo from './assets/logo-light.png';
+import mark from './assets/ribbon-mark.webp';
 import './ask-home.css';
 
 /*
@@ -96,6 +99,23 @@ const PLAYBOOK: Record<Intent['key'], { checks: string[]; finding: string; propo
   },
 };
 
+/* Hero loop: muted, inline, paused for reduced motion (poster frame shows instead). */
+function HeroLoop() {
+  const v = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const sync = () => { const el = v.current; if (!el) return; if (mq?.matches) el.pause(); else el.play().catch(() => {}); };
+    sync(); mq?.addEventListener?.('change', sync);
+    return () => mq?.removeEventListener?.('change', sync);
+  }, []);
+  return (
+    <video ref={v} className="ah-hero-video" poster={heroPoster} muted loop playsInline autoPlay aria-hidden tabIndex={-1} width={300} height={150}>
+      <source src={heroWebm} type="video/webm" />
+      <source src={heroMp4} type="video/mp4" />
+    </video>
+  );
+}
+
 const greeting = (h: number) => (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening');
 
 export interface AskHomeProps {
@@ -153,19 +173,21 @@ export function AskHome({ name = 'Priya', initials = 'PS', hour, collapsed: coll
         active={active}
         onNavigate={setActive}
         workspace={{ name: 'Brightwater', initial: 'B' }}
-        brand={<><AgentMark size="sm" />{!collapsed && <b className="ah-word">illuminaite</b>}</>}
+        brand={collapsed
+          ? <img className="ah-mark" src={mark} alt="Illuminaite" width={44} height={22} />
+          : <img className="ah-logo" src={logo} alt="Illuminaite" width={136} height={20} />}
       />
 
       <main className="ah-main">
         <header className="ah-top">
           <button type="button" className="ah-bell" aria-label="Notifications, 3 new">
-            <DuoIcon.bell size={22} /><span className="ah-bell-count" aria-hidden>3</span>
+            <DuoIcon.bell size={24} /><span className="ah-bell-count" aria-hidden>3</span>
           </button>
           <span className="ah-avatar" aria-label={`Signed in as ${name}`} role="img">{initials}</span>
         </header>
 
         <section className="ah-hero" aria-labelledby="ah-h1">
-          <img className="ah-ribbon" src={ribbon} alt="" width={600} height={300} />
+          <HeroLoop />
           <p className="ah-hello">{greeting(h)}, {name}</p>
           <h1 id="ah-h1" className="ah-h1">What can I help with<span className="ah-q">?</span></h1>
           <p className="ah-sub">Tell me what you need. I’ll help you take care of it.</p>
@@ -198,7 +220,7 @@ export function AskHome({ name = 'Priya', initials = 'PS', hour, collapsed: coll
         {run && play ? (
           <section className="ah-run" aria-live="polite" aria-label="Working on your request">
             <div className="ah-run-head">
-              <AgentMark size="md" state={run.phase === 'checking' ? 'working' : 'idle'} />
+              <img className="ah-mark" src={mark} alt="" width={44} height={22} />
               <div>
                 <p className="ah-run-you">You asked</p>
                 <p className="ah-run-ask">“{run.ask}”</p>
@@ -242,7 +264,7 @@ export function AskHome({ name = 'Priya', initials = 'PS', hour, collapsed: coll
                 return (
                   <li key={s.id}>
                     <button type="button" className="ah-card" aria-pressed={picked === s.id} onClick={() => pick(s)}>
-                      <Icon size={30} />
+                      <Icon size={36} />
                       <span className="ah-card-title">{s.title}</span>
                       <span className="ah-card-sub">{s.sub}</span>
                     </button>

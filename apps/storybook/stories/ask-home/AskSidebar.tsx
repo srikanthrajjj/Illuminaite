@@ -54,7 +54,7 @@ export function AskSidebar({ collapsed, onCollapsedChange, links, groups, active
           data-tip={collapsed ? l.label : undefined}
           onClick={() => onNavigate(l.id)}
         >
-          <span className="as-ico"><Icon size={20} />{collapsed && l.badge ? <span className="as-rail-badge" data-tone={l.badgeTone}>{badgeText(l.badge)}</span> : null}</span>
+          <span className="as-ico"><Icon size={23} />{collapsed && l.badge ? <span className="as-rail-badge" data-tone={l.badgeTone}>{badgeText(l.badge)}</span> : null}</span>
           {!collapsed && <span className="as-label">{l.label}</span>}
           {!collapsed && l.badge ? <span className="as-badge" data-tone={l.badgeTone} aria-hidden>{badgeText(l.badge)}</span> : null}
         </button>
@@ -104,7 +104,7 @@ export function AskSidebar({ collapsed, onCollapsedChange, links, groups, active
                   onClick={() => setFly(shown ? null : g.id)}
                   onFocus={() => openFly(g.id)}
                 >
-                  <span className="as-ico"><Icon size={20} /></span>
+                  <span className="as-ico"><Icon size={23} /></span>
                 </button>
                 {shown && (
                   <div className="as-fly" id={`${flyId}-${g.id}`} role="group" aria-label={g.label} onMouseEnter={() => openFly(g.id)} onMouseLeave={closeFly}>
@@ -134,7 +134,7 @@ export function AskSidebar({ collapsed, onCollapsedChange, links, groups, active
                   aria-expanded={isOpen}
                   onClick={() => setOpen((o) => ({ ...o, [g.id]: !o[g.id] }))}
                 >
-                  <span className="as-ico"><Icon size={20} /></span>
+                  <span className="as-ico"><Icon size={23} /></span>
                   <span className="as-label as-strong">{g.label}</span>
                   {isOpen ? <Glyph.chevronUp className="as-chev" /> : <Glyph.chevronDown className="as-chev" />}
                 </button>
@@ -162,7 +162,7 @@ export function AskSidebar({ collapsed, onCollapsedChange, links, groups, active
         <span className="as-ws-tile" aria-hidden>{workspace.initial}</span>
         {!collapsed && <span className="as-ws-name">{workspace.name}</span>}
         {!collapsed && (
-          <button type="button" className="as-mini as-gear" aria-label="Workspace settings"><DuoIcon.settings size={20} /></button>
+          <button type="button" className="as-mini as-gear" aria-label="Workspace settings"><DuoIcon.settings size={22} /></button>
         )}
       </div>
     </nav>
