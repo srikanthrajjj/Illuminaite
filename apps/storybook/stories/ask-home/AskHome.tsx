@@ -351,15 +351,6 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
             </div>
           ),
         }}
-        headerAction={persona === 'agent' ? (
-          <button type="button" className="ah-bell" aria-label="Notifications, 3 new" data-tip="Notifications">
-            <DuoIcon.bell size={20} /><span className="ah-bell-count" aria-hidden>3</span>
-          </button>
-        ) : (
-          <button type="button" className="ah-bell" aria-label={upUnread ? `Updates, ${upUnread} new` : 'Updates'} data-tip="Updates" onClick={() => navigate('updates')}>
-            <DuoIcon.bell size={20} />{upUnread > 0 && <span className="ah-bell-count" aria-hidden>{upUnread}</span>}
-          </button>
-        )}
         brand={<img className="ah-logo" src={mode === 'dark' ? logoDark : logo} alt="Illuminaite" width={136} height={20} />}
       />
 
