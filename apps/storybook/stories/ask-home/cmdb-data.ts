@@ -104,10 +104,10 @@ export const dependantsDeep = (id: string): string[] => {
 
 /** The path for R-2041 / MI-0042, left to right. `broken` marks the link that fails. */
 export const AFFECTED_PATH: { id: string; label: string; sub: string }[] = [
-  { id: 'lt-0419', label: 'Aisha’s laptop', sub: 'BW-LT-0419 · CA 1 certificate' },
+  { id: 'lt-0419', label: 'Laptop', sub: 'BW-LT-0419 · CA 1 certificate' },
   { id: 'vpn-client', label: 'VPN client', sub: '6.2 · connects' },
-  { id: 'gw-lon2', label: 'vpn-lon-2', sub: 'Gateway · quarantines session' },
-  { id: 'seg-remote', label: 'Remote access network', sub: 'Never reached' },
+  { id: 'gw-lon2', label: 'Gateway', sub: 'vpn-lon-2 · policy v14' },
+  { id: 'seg-remote', label: 'Network', sub: 'Never reached' },
 ];
 export const PATH_SERVICES = ['app-intranet', 'app-files', 'app-fin'];
 export const PATH_BROKEN_AFTER = 'vpn-client';

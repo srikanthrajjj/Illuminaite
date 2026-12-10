@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from '
 import { AssistDrawer, type AssistMsg } from './AssistDrawer';
 import { Glyph } from './icons';
 import {
-  AFFECTED_PATH, CHANGES, CIS, PATH_BROKEN_AFTER, PATH_PASSING, PATH_SERVICES, STATUS_LABEL,
+  AFFECTED_PATH, CHANGES, CIS, PATH_BROKEN_AFTER, PATH_SERVICES, STATUS_LABEL,
   ciById, dependantsDeep, needs, usedBy, type Change, type Ci,
 } from './cmdb-data';
 import './workbench.css';
@@ -21,40 +21,45 @@ const name = (id: string) => ciById(id)?.name ?? id;
 /* ---------- Affected path strip ---------- */
 export function AffectedPath({ onPick, highlight = [], selected, onExplore, title = 'Affected path' }: { onPick: (id: string) => void; highlight?: string[]; selected?: string | null; onExplore?: () => void; title?: string }) {
   const hl = new Set(highlight);
-  const node = (id: string, label: string, sub: string) => {
-    const c = ciById(id)!;
-    return (
-      <button type="button" className="cm-node" data-s={c.status} data-hl={hl.has(id) || undefined} aria-pressed={selected === id} onClick={() => onPick(id)}>
-        <span className="cm-node-top"><Mark s={c.status} /><b>{label}</b></span>
-        <span className="cm-node-sub">{sub}</span>
-        {id === 'gw-lon2' && <span className="cm-tag">Policy v14 · changed 07:40</span>}
-      </button>
-    );
-  };
+  const [apps, setApps] = useState(false);
+  const appsRef = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (!apps) return;
+    const off = (e: MouseEvent) => { if (!appsRef.current?.contains(e.target as Node)) setApps(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setApps(false); };
+    document.addEventListener('mousedown', off); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', off); document.removeEventListener('keydown', esc); };
+  }, [apps]);
+  const reached = (id: string) => AFFECTED_PATH.findIndex((p) => p.id === id) <= AFFECTED_PATH.findIndex((p) => p.id === PATH_BROKEN_AFTER) + 1;
+  const appsOn = PATH_SERVICES.some((id) => hl.has(id) || selected === id);
   return (
     <section className="wb-sec cm-path" aria-labelledby="cm-path-h">
       <div className="wb-sec-head">
         <h2 id="cm-path-h" className="wb-eyebrow">{title}</h2>
         <span className="cm-head-end"><SampleData />{onExplore && <button type="button" className="wb-link" onClick={onExplore}>Open in Infrastructure <Glyph.chevronRight /></button>}</span>
       </div>
-      <div className="cm-path-row" role="list" aria-label="From the laptop to the services">
-        {AFFECTED_PATH.map((p, i) => (
+      <ol className="cm-path-row" aria-label="From the laptop to the apps">
+        {AFFECTED_PATH.map((p) => (
           <Fragment key={p.id}>
-            <div role="listitem" className="cm-path-cell">{node(p.id, p.label, p.sub)}</div>
-            <span className="cm-link" data-broken={p.id === PATH_BROKEN_AFTER || undefined} aria-label={p.id === PATH_BROKEN_AFTER ? 'Broken: certificate rejected' : 'Connected'}>
+            <li className="cm-path-cell">
+              <button type="button" className="cm-node" data-state={p.id === 'gw-lon2' ? 'fail' : reached(p.id) ? undefined : 'unreached'} data-hl={hl.has(p.id) || undefined} aria-pressed={selected === p.id} onClick={() => onPick(p.id)}>{p.label}</button>
+            </li>
+            <li className="cm-link" data-broken={p.id === PATH_BROKEN_AFTER || undefined} aria-label={p.id === PATH_BROKEN_AFTER ? 'Certificate rejected' : 'then'}>
               {p.id === PATH_BROKEN_AFTER && <em>Certificate rejected</em>}
-            </span>
-            {i === AFFECTED_PATH.length - 1 && (
-              <div role="listitem" className="cm-path-cell cm-services">
-                {PATH_SERVICES.map((id) => { const c = ciById(id)!; return <button key={id} type="button" className="cm-svc" data-hl={hl.has(id) || undefined} aria-pressed={selected === id} onClick={() => onPick(id)}><Mark s={c.status} />{c.name}</button>; })}
-              </div>
-            )}
+            </li>
           </Fragment>
         ))}
-      </div>
+        <li className="cm-path-cell cm-apps" ref={appsRef}>
+          <button type="button" className="cm-node" data-state="unreached" data-hl={appsOn || undefined} aria-expanded={apps} aria-haspopup="true" onClick={() => setApps(!apps)}>{PATH_SERVICES.length} apps</button>
+          {apps && (
+            <div className="cm-apps-menu" role="menu">
+              {PATH_SERVICES.map((id) => <button key={id} type="button" role="menuitem" aria-pressed={selected === id} onClick={() => { setApps(false); onPick(id); }}>{name(id)}</button>)}
+            </div>
+          )}
+        </li>
+      </ol>
       <p className="cm-path-note">
-        <span>The sign-in reaches vpn-lon-2 and fails its certificate check, so the session never reaches the internal network.</span>
-        <span className="cm-pass">Passing: {PATH_PASSING.map((id, i) => <Fragment key={id}>{i > 0 && ', '}<button type="button" className="wb-link wb-inline" onClick={() => onPick(id)}>{name(id)}</button></Fragment>)}</span>
+        Aisha’s laptop reaches the vpn-lon-2 gateway, which rejects its certificate under policy v14 (changed 07:40), so it never reaches the network or the apps. Sign-in and MFA pass. Select any step for details.
       </p>
     </section>
   );
