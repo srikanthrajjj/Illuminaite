@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import type React from 'react';
 import { DuoIcon, Glyph, NavIcon, type DuoIconName } from './icons';
 
 const navIcon = (n: DuoIconName) => NavIcon[n] ?? DuoIcon[n];
@@ -64,8 +65,8 @@ export function AskSidebar({ collapsed: railed, onCollapsedChange, links, groups
   const PRIMARY = 4;
   const folds = !!recents && links.length > PRIMARY;
   const hiddenActive = links.slice(PRIMARY).some((l) => l.id === active) || groups.some((g) => g.items.some((i) => i.id === active));
-  const [moreState, setMore] = useState(false);
-  const moreOpen = moreState || hiddenActive;
+  const [moreOpen, setMore] = useState(false);
+  const moreBtn = useRef<HTMLButtonElement>(null);
   const hiddenBadges = links.slice(PRIMARY).reduce((a, l) => a + (l.badge ?? 0), 0);
   const renderLink = (l: NavLink) => {
     const Icon = navIcon(l.icon);
@@ -110,19 +111,20 @@ export function AskSidebar({ collapsed: railed, onCollapsedChange, links, groups
         {(collapsed || !folds ? links : links.slice(0, PRIMARY)).map(renderLink)}
         {!collapsed && folds && (
           <li>
-            <button type="button" className="as-item as-more" aria-expanded={moreOpen} onClick={() => setMore(!moreOpen)}>
+            <button ref={moreBtn} type="button" className="as-item as-more" aria-haspopup="menu" aria-expanded={moreOpen} aria-current={hiddenActive ? 'page' : undefined} data-open={moreOpen || undefined}
+              onClick={() => setMore((o) => !o)} onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); setMore(true); } }}>
               <span className="as-ico"><Dots className="as-more-ico" /></span>
-              <span className="as-label">{moreOpen ? 'Less' : 'More'}</span>
-              {!moreOpen && hiddenBadges > 0 && <span className="as-badge" aria-hidden>{badgeText(hiddenBadges)}</span>}
+              <span className="as-label">More</span>
+              {hiddenBadges > 0 && <span className="as-badge" aria-hidden>{badgeText(hiddenBadges)}</span>}
+              <Glyph.chevronRight className="as-more-chev" />
             </button>
           </li>
         )}
-        {!collapsed && folds && moreOpen && links.slice(PRIMARY).map(renderLink)}
       </ul>
 
-      {(collapsed || !folds || moreOpen) && <hr className="as-rule" />}
+      {(collapsed || !folds) && <hr className="as-rule" />}
 
-      {(collapsed || !folds || moreOpen) && <ul className="as-list">
+      {(collapsed || !folds) && <ul className="as-list">
         {groups.map((g) => {
           const isOpen = !!open[g.id];
           const Icon = navIcon(collapsed || isOpen ? g.icon : g.iconClosed ?? g.icon);
@@ -207,6 +209,10 @@ export function AskSidebar({ collapsed: railed, onCollapsedChange, links, groups
       </div>
     </nav>
     {workspace.menuOpen && workspace.menu}
+    {moreOpen && !collapsed && folds && (
+      <MoreMenu anchor={moreBtn} links={links.slice(PRIMARY)} groups={groups} active={active}
+        onPick={(id) => { setMore(false); onNavigate(id); }} onClose={(refocus) => { setMore(false); if (refocus) moreBtn.current?.focus(); }} />
+    )}
     </div>
   );
 }
@@ -260,4 +266,63 @@ function Recents({ items, active, onOpen, onRename, onDelete }: { items: Recent[
 
 function Dots({ className }: { className?: string }) {
   return <svg className={className} viewBox="0 0 16 16" width="16" height="16" aria-hidden><circle cx="3.5" cy="8" r="1.2" fill="currentColor" /><circle cx="8" cy="8" r="1.2" fill="currentColor" /><circle cx="12.5" cy="8" r="1.2" fill="currentColor" /></svg>;
+}
+
+/** "More" flyout: opens to the right of the sidebar with a caret pointing at the More row. */
+function MoreMenu({ anchor, links, groups, active, onPick, onClose }: { anchor: React.RefObject<HTMLButtonElement | null>; links: NavLink[]; groups: NavGroup[]; active: string; onPick: (id: string) => void; onClose: (refocus: boolean) => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ top: number; left: number; caret: number } | null>(null);
+  useLayoutEffect(() => {
+    const place = () => {
+      const a = anchor.current?.getBoundingClientRect(); const h = box.current?.offsetHeight ?? 0;
+      if (!a) return;
+      const mid = a.top + a.height / 2;
+      const top = Math.max(8, Math.min(mid - 26, window.innerHeight - h - 8));
+      setPos({ top, left: a.right + 12, caret: mid - top });
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [anchor]);
+  const close = useRef(onClose); close.current = onClose;
+  const ready = !!pos;
+  useEffect(() => { if (ready) box.current?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true }); }, [ready]);
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') close.current(true); };
+    window.addEventListener('keydown', esc);
+    const down = (e: MouseEvent) => { const t = e.target as Node; if (!box.current?.contains(t) && !anchor.current?.contains(t)) close.current(false); };
+    window.addEventListener('mousedown', down);
+    return () => { window.removeEventListener('mousedown', down); window.removeEventListener('keydown', esc); };
+  }, [anchor]);
+  const onKey = (e: React.KeyboardEvent) => {
+    const items = [...(box.current?.querySelectorAll<HTMLButtonElement>('button') ?? [])];
+    const i = items.indexOf(document.activeElement as HTMLButtonElement);
+    if (e.key === 'ArrowLeft') { e.preventDefault(); onClose(true); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length]?.focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length]?.focus(); }
+    else if (e.key === 'Home') { e.preventDefault(); items[0]?.focus(); }
+    else if (e.key === 'End') { e.preventDefault(); items.at(-1)?.focus(); }
+    else if (e.key === 'Tab') onClose(false);
+  };
+  return (
+    <div ref={box} className="as-moremenu" role="menu" aria-label="More" data-ready={pos ? true : undefined} onKeyDown={onKey}
+      style={pos ? { top: pos.top, left: pos.left, ['--caret' as string]: `${pos.caret}px` } : { visibility: 'hidden' }}>
+      <span className="as-mm-caret" aria-hidden />
+      <div className="as-mm-scroll">
+      <ul>
+        {links.map((l) => { const Icon = navIcon(l.icon); return (
+          <li key={l.id}><button type="button" role="menuitem" aria-current={active === l.id ? 'page' : undefined} onClick={() => onPick(l.id)}>
+            <Icon size={18} /><span>{l.label}</span>{l.badge ? <span className="as-badge" data-tone={l.badgeTone}>{badgeText(l.badge)}</span> : null}
+          </button></li>
+        ); })}
+      </ul>
+      {groups.map((g) => (
+        <div key={g.id} className="as-mm-group" role="group" aria-label={g.label}>
+          <p>{g.label}</p>
+          <ul>{g.items.map((i) => <li key={i.id}><button type="button" role="menuitem" aria-current={active === i.id ? 'page' : undefined} onClick={() => onPick(i.id)}><span>{i.label}</span></button></li>)}</ul>
+        </div>
+      ))}
+      </div>
+    </div>
+  );
 }

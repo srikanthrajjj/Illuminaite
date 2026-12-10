@@ -500,3 +500,27 @@ button.ah-avatar:hover { transform: scale(1.05); box-shadow: 0 0 0 3px var(--ah-
 .as-rc-input { width: 100%; height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: var(--ah-panel); box-shadow: inset 0 0 0 1.5px var(--ah-green); color: var(--ah-ink); font: inherit; font-size: 14px; }
 .as-rc-input:focus { outline: none; }
 .as-more-ico { width: 18px; height: 18px; color: var(--ah-ink-2); }
+
+/* "More" flyout to the right of the sidebar, caret pointing at the More row */
+.as-more-chev { width: 14px; height: 14px; margin-left: auto; color: var(--ah-ink-3); opacity: 0; transition: opacity .12s, transform .15s cubic-bezier(.32, .72, 0, 1); }
+.as-more:hover .as-more-chev, .as-more[data-open] .as-more-chev { opacity: 1; }
+.as-more[data-open] { background: var(--ah-sage-2); }
+.as-more[data-open] .as-more-chev { transform: translateX(2px); }
+.as-moremenu {
+  position: fixed; z-index: 80; width: 248px; border-radius: 12px; background: var(--ah-panel); color: var(--ah-ink);
+  box-shadow: 0 0 0 1px var(--ah-line), 0 8px 24px rgba(16, 24, 16, .10), 0 2px 6px rgba(16, 24, 16, .06);
+  transform-origin: 0 var(--caret, 24px); opacity: 0; transform: translateX(-6px) scale(.96);
+}
+.as-moremenu[data-ready] { animation: as-mm-in .15s cubic-bezier(.32, .72, 0, 1) forwards; }
+@keyframes as-mm-in { to { opacity: 1; transform: none; } }
+.as-mm-caret { position: absolute; left: -6px; top: calc(var(--caret, 24px) - 6px); width: 12px; height: 12px; border-radius: 2px; background: var(--ah-panel); transform: rotate(45deg); box-shadow: -1px 1px 0 var(--ah-line); }
+.as-mm-scroll { position: relative; max-height: calc(100vh - 16px); overflow-y: auto; padding: 6px; border-radius: 12px; scrollbar-width: thin; }
+.as-mm-scroll ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.as-moremenu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--ah-ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.as-moremenu button > svg { color: var(--ah-ink-2); flex: none; }
+.as-moremenu button > span:not(.as-badge) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.as-moremenu button:hover, .as-moremenu button:focus-visible { background: var(--ah-sage-2); outline: none; }
+.as-moremenu button[aria-current='page'] { background: var(--ah-sage-2); font-weight: 500; }
+.as-mm-group { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--ah-line); }
+.as-mm-group p { margin: 0; padding: 4px 10px 2px; font-size: 12px; font-weight: 500; color: var(--ah-ink-3); }
+@media (prefers-reduced-motion: reduce) { .as-moremenu[data-ready] { animation: none; opacity: 1; transform: none; } }
