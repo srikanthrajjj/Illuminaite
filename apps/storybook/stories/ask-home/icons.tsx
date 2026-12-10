@@ -175,6 +175,7 @@ export const Glyph = {
   arrowUp: line(<><path d="M12 19V5" /><path d="m5.5 11.5 6.5-6.5 6.5 6.5" /></>, 20),
   chevronDown: line(<path d="m6 9 6 6 6-6" />),
   chevronUp: line(<path d="m6 15 6-6 6 6" />),
+  selector: line(<><path d="m8 9.5 4-4 4 4" /><path d="m8 14.5 4 4 4-4" /></>),
   plus: line(<><path d="M12 5v14" /><path d="M5 12h14" /></>),
   lines: line(<><path d="M6 10h12" /><path d="M6 14h12" /></>),
   sidebar: line(<><rect x="3.5" y="4.5" width="17" height="15" rx="3" /><path d="M9.5 4.5v15" /></>, 18),

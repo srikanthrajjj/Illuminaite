@@ -223,21 +223,17 @@
 .as-add { color: var(--ah-ink); }
 @keyframes as-fly { from { opacity: 0; transform: translateX(-4px); } }
 
-.as-foot {
-  margin-top: auto; display: flex; align-items: center; gap: 10px; width: 100%;
-  padding: 6px 4px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--ah-line);
-  transition: box-shadow .3s var(--as-ease);
-}
-.as[data-collapsed] .as-foot { box-shadow: inset 0 0 0 1px transparent; }
-.as-account { display: flex; align-items: center; gap: 10px; width: 100%; padding: 0; border: 0; border-radius: 10px; background: transparent; text-align: left; cursor: pointer; }
-.as-account:hover .as-ws-tile { transform: scale(1.05); }
-.as-ws-tile { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 50%; background: var(--ah-sage); color: var(--ah-forest); font-weight: 700; font-size: 13px; transition: transform .15s cubic-bezier(.34, 1.56, .64, 1); }
+/* Account: a flush footer row under a hairline, like the rest of the fixed sidebar. No boxed card. */
+.as-foot { margin: auto -10px -12px; padding: 8px 8px 10px; display: flex; width: auto; border-top: 1px solid var(--ah-line); }
+.as-account { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 8px; border: 0; border-radius: 10px; background: transparent; text-align: left; cursor: pointer; }
+.as-account:hover, .as-account[aria-expanded='true'] { background: var(--ah-sage-2); }
+.as[data-collapsed] .as-account { justify-content: center; padding: 6px 0; }
+.as-ws-tile { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--ah-sage); color: var(--ah-forest); font-weight: 650; font-size: 12.5px; }
 .ah[data-mode='dark'] .as-ws-tile { color: var(--ah-ink); }
-.as-ws-name { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
-.as-ws-name b { font-weight: 600; font-size: 14px; color: var(--ah-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.as-ws-name { flex: 1; min-width: 0; display: grid; gap: 1px; line-height: 1.25; }
+.as-ws-name b { font-weight: 600; font-size: 13.5px; color: var(--ah-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .as-ws-name em { font-style: normal; font-size: 12px; color: var(--ah-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.as-acc-chev { color: var(--ah-ink-3); width: 16px; height: 16px; flex: none; margin-right: 6px; }
-.as-account[aria-expanded='true'] .as-acc-chev { transform: rotate(180deg); }
+.as-acc-chev { color: var(--ah-ink-3); width: 16px; height: 16px; flex: none; }
 .as-slot > .ah-persona-menu { top: auto; right: auto; left: 8px; bottom: 76px; transform-origin: bottom left; }
 .as-slot[data-railed] > .ah-persona-menu { left: 72px; bottom: 8px; }
 .as-gear { width: 32px; height: 32px; }

@@ -179,7 +179,7 @@ export function AskSidebar({ collapsed: railed, onCollapsedChange, links, groups
               {workspace.title && <em>{workspace.title}</em>}
             </span>
           )}
-          {!collapsed && workspace.menu && <Glyph.chevronUp className="as-acc-chev" />}
+          {!collapsed && workspace.menu && <Glyph.selector className="as-acc-chev" />}
         </button>
       </div>
     </nav>
