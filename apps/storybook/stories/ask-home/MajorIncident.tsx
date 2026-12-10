@@ -145,6 +145,7 @@ export function MajorIncident({ state: s, setState, aisha, onPatchAisha, onUpdat
   const [msgs, setMsgs] = useState<AssistMsg[]>([]);
   const [thinking, setThinking] = useState<string | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
+  const [composing, setComposing] = useState(false);
   const msgId = useRef(1);
   const linkedRef = useRef<HTMLElement>(null);
   const evRef = useRef<HTMLElement>(null);
@@ -469,25 +470,31 @@ export function MajorIncident({ state: s, setState, aisha, onPatchAisha, onUpdat
 
         {/* One update to everyone affected */}
         {stage !== 'analysing' && (
-          <section className="wb-sec" aria-labelledby="mi-bc-h">
-            <div className="wb-sec-head"><h2 id="mi-bc-h" className="wb-eyebrow">Update everyone affected</h2><span className="wb-muted">Shows in each person’s request, their Updates and a banner on their home</span></div>
-            {!s.resolved && (
+          <section className="wb-sec mi-bcs" aria-labelledby="mi-bc-h">
+            <div className="wb-sec-head">
+              <h2 id="mi-bc-h" className="wb-eyebrow">Updates to people affected</h2>
+              {!s.resolved && !composing && <button type="button" className="ah-secondary wb-sm" onClick={() => setComposing(true)}>Write update</button>}
+            </div>
+            {composing && !s.resolved && (
               <div className="mi-bc">
                 <label className="ah-sr" htmlFor="mi-bc-text">Message</label>
-                <textarea id="mi-bc-text" rows={3} value={bcText} onChange={(e) => setDraft(e.target.value)} />
+                <textarea id="mi-bc-text" rows={3} value={bcText} onChange={(e) => setDraft(e.target.value)} autoFocus />
                 <div className="mi-bc-foot">
-                  <span className="wb-muted">Plain language, drafted by Illuminaite. Edit before sending.</span>
-                  <button type="button" className="ah-primary" disabled={!bcText.trim()} onClick={() => sendBroadcast(bcText.trim())}><Glyph.send />Send to {n} people</button>
+                  <span className="wb-muted">Drafted by Illuminaite. Shows in each person’s request and on their home.</span>
+                  <span className="mi-bc-btns">
+                    <button type="button" className="wb-link" onClick={() => { setComposing(false); setDraft(null); }}>Cancel</button>
+                    <button type="button" className="ah-primary" disabled={!bcText.trim()} onClick={() => { sendBroadcast(bcText.trim()); setComposing(false); }}>Send to {n} people</button>
+                  </span>
                 </div>
               </div>
             )}
-            {s.broadcasts.length > 0 && (
-              <ol className="mi-sent">{s.broadcasts.map((b, i) => <li key={b.at + i}><time>{b.at}</time><p>{b.text}</p><span className="wb-muted">Sent to {b.to} people</span></li>)}</ol>
-            )}
+            {!composing && (s.broadcasts.length > 0
+              ? <p className="mi-last"><time>{s.broadcasts[0]!.at}</time><span className="mi-last-text">{s.broadcasts[0]!.text}</span><span className="wb-muted">{s.broadcasts[0]!.to} people{s.broadcasts.length > 1 ? ` · ${s.broadcasts.length - 1} earlier` : ''}</span></p>
+              : <p className="mi-last mi-last-none">No update sent yet.</p>)}
           </section>
         )}
 
-        <AffectedPath title="Affected path (Aisha’s, typical of all)" onPick={pickCi} highlight={hl} selected={ci} onExplore={onExplore ? () => onExplore(ci ?? 'gw-lon2') : undefined} />
+        <AffectedPath onPick={pickCi} highlight={hl} selected={ci} onExplore={onExplore ? () => onExplore(ci ?? 'gw-lon2') : undefined} />
 
         {peopleSection}
 

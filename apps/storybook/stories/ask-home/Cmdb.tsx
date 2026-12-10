@@ -36,7 +36,7 @@ export function AffectedPath({ onPick, highlight = [], selected, onExplore, titl
     <section className="wb-sec cm-path" aria-labelledby="cm-path-h">
       <div className="wb-sec-head">
         <h2 id="cm-path-h" className="wb-eyebrow">{title}</h2>
-        <span className="cm-head-end"><SampleData />{onExplore && <button type="button" className="wb-link" onClick={onExplore}>Open in Infrastructure <Glyph.chevronRight /></button>}</span>
+        <span className="cm-head-end"><span className="cm-sample-text">Sample data</span>{onExplore && <button type="button" className="wb-link" onClick={onExplore}>Open in Infrastructure <Glyph.chevronRight /></button>}</span>
       </div>
       <ol className="cm-path-row" aria-label="From the laptop to the apps">
         {AFFECTED_PATH.map((p) => (
@@ -59,7 +59,7 @@ export function AffectedPath({ onPick, highlight = [], selected, onExplore, titl
         </li>
       </ol>
       <p className="cm-path-note">
-        Aisha’s laptop reaches the vpn-lon-2 gateway, which rejects its certificate under policy v14 (changed 07:40), so it never reaches the network or the apps. Sign-in and MFA pass. Select any step for details.
+        Rejected at gateway vpn-lon-2 by policy v14 (changed 07:40). Sign-in and MFA pass. Select a step for details.
       </p>
     </section>
   );

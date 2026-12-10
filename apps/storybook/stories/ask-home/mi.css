@@ -92,7 +92,8 @@
 .mi-wave[data-state='paused'] .mi-prog i { background: var(--ah-ink-3); }
 
 /* Broadcast */
-.mi-bc { display: grid; gap: 10px; padding: 14px; border-radius: 12px; background: var(--ah-panel); box-shadow: inset 0 0 0 1px var(--ah-line); }
+.mi-bc { display: grid; gap: 10px; }
+.mi-bc textarea { background: var(--ah-panel); box-shadow: inset 0 0 0 1px var(--ah-line); }
 .mi-bc textarea, .mi-reject textarea { width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; background: var(--ah-sage-2); color: var(--ah-ink); font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; }
 .mi-bc textarea:focus-visible { outline: 2px solid var(--ah-green); outline-offset: 1px; }
 .mi-bc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -145,3 +146,10 @@
 .mi-ebanner b { font-weight: 600; }
 .mi-ebanner-mark { width: 8px; height: 8px; border-radius: 1.5px; transform: rotate(45deg); background: #d99a1e; flex: none; }
 .mi-ebanner[data-resolved] .mi-ebanner-mark { background: var(--ah-brand); }
+
+.mi-bc-btns { display: inline-flex; align-items: center; gap: 16px; }
+.mi-last { display: flex; align-items: baseline; gap: 12px; margin: 0; font-size: 14px; color: var(--ah-ink); min-width: 0; }
+.mi-last time { flex: none; font-family: var(--wb-mono); font-size: 12.5px; color: var(--ah-ink-3); }
+.mi-last-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mi-last .wb-muted { flex: none; font-size: 13px; }
+.mi-last-none { color: var(--ah-ink-2); }
