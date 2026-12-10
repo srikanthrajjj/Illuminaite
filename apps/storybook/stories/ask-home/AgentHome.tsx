@@ -117,7 +117,6 @@ export function AgentHome({ req, onOpen, onAsk, incident, onOpenIncident }: Agen
         onChange={(v) => { setQ(v); setMiss(false); }}
         onSubmit={submit}
         placeholder="Ask Illuminaite about network, requests or incidents…"
-        chips={CHIPS.map((c) => ({ icon: c.icon, label: c.label, onClick: () => go(c.go) }))}
         hint={miss ? 'In this demo, try a VPN issue, the gateway policy, related incidents, network health or recent changes.' : null}
       />
 

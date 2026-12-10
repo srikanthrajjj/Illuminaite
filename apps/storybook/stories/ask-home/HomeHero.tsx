@@ -12,13 +12,14 @@ export interface HomeHeroProps {
   onChange: (v: string) => void;
   onSubmit: () => void;
   placeholder: string;
-  chips: HeroChip[];
+  /** Optional shortcuts under the ask bar. Both homes currently pass none (user asked to remove them). */
+  chips?: HeroChip[];
   hint?: ReactNode;
   inputRef?: Ref<HTMLTextAreaElement>;
   id?: string;
 }
 
-export function HomeHero({ value, onChange, onSubmit, placeholder, chips, hint, inputRef, id = 'hx' }: HomeHeroProps) {
+export function HomeHero({ value, onChange, onSubmit, placeholder, chips = [], hint, inputRef, id = 'hx' }: HomeHeroProps) {
   const submit = (e?: FormEvent) => { e?.preventDefault(); onSubmit(); };
   return (
     <section className="hx" aria-labelledby={`${id}-h1`}>
@@ -34,11 +35,11 @@ export function HomeHero({ value, onChange, onSubmit, placeholder, chips, hint, 
           <button type="submit" className="ah-send" aria-label="Send"><Glyph.send /></button>
         </div>
       </form>
-      <ul className="hx-chips" aria-label="Shortcuts">
+      {chips.length > 0 && <ul className="hx-chips" aria-label="Shortcuts">
         {chips.map((c) => { const I = Glyph[c.icon]; return (
           <li key={c.label}><button type="button" className="hx-chip" onClick={c.onClick}><I />{c.label}</button></li>
         ); })}
-      </ul>
+      </ul>}
       <p id={`${id}-hint`} className="hx-hint" aria-live="polite">{hint}</p>
     </section>
   );
