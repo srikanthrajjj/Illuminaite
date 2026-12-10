@@ -9,10 +9,10 @@ import './employee-pages.css';
  * The parent owns the data that drives sidebar badges (approvals, updates) and the open article.
  */
 
-function Head({ id, title, sub, action }: { id: string; title: string; sub: string; action?: ReactNode }) {
+function Head({ id, title, action }: { id: string; title: string; action?: ReactNode }) {
   return (
     <header className="mr-head">
-      <div><h1 id={id}>{title}</h1><p>{sub}</p></div>
+      <div><h1 id={id}>{title}</h1></div>
       {action}
     </header>
   );
@@ -46,7 +46,7 @@ export function ApprovalsPage({ items, onDecide, onOpenRequest }: { items: Appro
   return (
     <div className="mr ep">
       <section className="mr-main" aria-labelledby="ep-ap">
-        <Head id="ep-ap" title="Approvals" sub="Requests from your team that need your decision, and ones you’re waiting on." />
+        <Head id="ep-ap" title="Approvals" />
         <Tabs label="Approvals" value={tab} onChange={setTab} tabs={[
           { id: 'you', label: 'Waiting on you', n: waiting.length },
           { id: 'asked', label: 'You asked for', n: asked.length },
@@ -128,7 +128,7 @@ export function UpdatesPage({ items, onRead, onReadAll, onOpenRequest, onOpenArt
   return (
     <div className="mr ep">
       <section className="mr-main" aria-labelledby="ep-up">
-        <Head id="ep-up" title="Updates" sub={unread ? `${unread} new since you last looked. News about your requests and IT at Brightwater.` : 'You’re all caught up. News about your requests and IT at Brightwater.'}
+        <Head id="ep-up" title="Updates"
           action={<button type="button" className="ah-secondary ep-btn" disabled={!unread} onClick={onReadAll}><Glyph.check />Mark all as read</button>} />
         <Tabs label="Filter updates" value={tab} onChange={setTab} tabs={[
           { id: 'all', label: 'All', n: items.length },
@@ -176,7 +176,7 @@ export function RecentPage({ onOpenRequest, onOpenArticle, onOpenApprovals }: { 
   return (
     <div className="mr ep">
       <section className="mr-main" aria-labelledby="ep-rc">
-        <Head id="ep-rc" title="Recently viewed" sub="Requests and articles you opened in the last seven days. Your conversations are under Recents in the sidebar." />
+        <Head id="ep-rc" title="Recently viewed" />
         <Tabs label="Filter recent" value={tab} onChange={setTab} tabs={[
           { id: 'all', label: 'All', n: RECENT.length },
           { id: 'conversation', label: 'Conversations', n: n('conversation') },
@@ -224,7 +224,7 @@ export function KnowledgePage({ article, onOpen, onAsk }: { article: string | un
   return (
     <div className="mr ep">
       <section className="mr-main" aria-labelledby="ep-kb">
-        <Head id="ep-kb" title="Knowledge" sub="Short, tested guides from Brightwater IT. Most fixes take under five minutes." />
+        <Head id="ep-kb" title="Knowledge" />
         <label className="ep-search">
           <Glyph.search aria-hidden />
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search articles, for example “VPN” or “printer”" aria-label="Search knowledge" />

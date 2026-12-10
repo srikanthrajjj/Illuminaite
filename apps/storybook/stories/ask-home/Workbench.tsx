@@ -342,7 +342,7 @@ export function Workbench({ req, onPatch, onViewAsEmployee, onBack, initialTab, 
         <section className="wb-sec" aria-labelledby="wb-run-h">
           <div className="wb-sec-head">
             <h2 id="wb-run-h" className="wb-eyebrow">Agent run</h2>
-            <span className="wb-muted">Illuminaite ran {doneCount} of {runSteps.length} steps · started 09:41 · <button type="button" className="wb-link wb-inline">audit log</button></span>
+            <button type="button" className="wb-link">Audit log</button>
           </div>
           <ol className="wb-run" aria-live="polite">
             {runSteps.map((s, i) => (
@@ -393,7 +393,6 @@ export function Workbench({ req, onPatch, onViewAsEmployee, onBack, initialTab, 
         <section className="wb-sec" ref={clusterRef} aria-labelledby="wb-rel-h">
           <div className="wb-sec-head">
             <h2 id="wb-rel-h" className="wb-eyebrow">Related reports</h2>
-            <span className="wb-muted">12 reports · 8 match · gateways LON-1, LON-2</span>
           </div>
           <div className="wb-cluster">
             <span className="wb-spark" aria-hidden>{CLUSTER_BARS.map((v, i) => <i key={i} style={{ height: `${8 + v * 6}px` }} data-hot={v > 1 || undefined} />)}</span>
@@ -428,7 +427,7 @@ export function Workbench({ req, onPatch, onViewAsEmployee, onBack, initialTab, 
 
         {/* ---------- 6. Activity ---------- */}
         <section className="wb-sec" aria-labelledby="wb-act-h">
-          <div className="wb-sec-head"><h2 id="wb-act-h" className="wb-eyebrow">Activity</h2><span className="wb-muted">Humans and agents, in one timeline</span></div>
+          <div className="wb-sec-head"><h2 id="wb-act-h" className="wb-eyebrow">Activity</h2></div>
           <ol className="wb-act">
             {activity.map((a, i) => (
               <li key={a.at + a.text + i} data-kind={a.kind}>

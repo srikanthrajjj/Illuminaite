@@ -216,7 +216,7 @@ export function InfraExplorer({ initialFocus, onOpenIncident }: { initialFocus?:
       <div className="wb-canvas">
         <header className="wb-head">
           <h1 className="wb-title">Infrastructure</h1>
-          <div className="wb-sub"><span>{CIS.length} configuration items · how they connect, who owns them and what changed</span><SampleData /></div>
+          <div className="wb-sub"><SampleData /></div>
         </header>
         <div className="cm-tools">
           <label className="mi-search"><Glyph.search className="mi-search-ico" /><span className="ah-sr">Search</span><input type="search" value={q} placeholder="Search by name, type or owner" onChange={(e) => setQ(e.target.value)} /></label>
@@ -328,7 +328,7 @@ export function ChangesPage() {
       <div className="wb-canvas">
         <header className="wb-head">
           <h1 className="wb-title">Change events</h1>
-          <div className="wb-sub"><span>{CHANGES.length} recent and upcoming changes · {pending} waiting for approval</span><SampleData /></div>
+          <div className="wb-sub"><SampleData /></div>
         </header>
         <ul className="cm-changes">
           {CHANGES.map((ch) => {

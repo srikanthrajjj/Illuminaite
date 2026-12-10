@@ -73,7 +73,6 @@ export function MyRequests({ requests, onChange, selected, onSelect, onNewReques
         <header className="mr-head">
           <div>
             <h1 id="mr-h1">My requests</h1>
-            <p>Everything you’ve asked for, where it is now, and what happens next.</p>
           </div>
           <button type="button" className="ah-primary mr-new" onClick={onNewRequest}><Glyph.plus />New request</button>
         </header>

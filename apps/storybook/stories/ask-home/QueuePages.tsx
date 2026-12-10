@@ -61,7 +61,7 @@ export function QueuePage({ items, onOpen }: { items: QItem[]; onOpen: (i: QItem
   return (
     <div className="mr qp">
       <section className="mr-main" aria-labelledby="qp-h">
-        <header className="mr-head"><div><h1 id="qp-h">My queue</h1><p>Requests assigned to you, most urgent SLA first.</p></div></header>
+        <header className="mr-head"><div><h1 id="qp-h">My queue</h1></div></header>
         <dl className="mr-metrics">
           <div><dt>Open</dt><dd>{open.length}</dd></div>
           <div data-attn={atRisk || undefined}><dt>Breached or due within 1h</dt><dd>{atRisk}</dd></div>
@@ -111,24 +111,17 @@ export function EscalationsPage({ items, onOpen, onTake }: { items: Escalation[]
   const [tab, setTab] = useState<EscBucket>(by('you').length ? 'you' : 'team');
   const rank = (p: string) => ['P1', 'High', 'Medium', 'Low'].indexOf(p);
   const list = by(tab).sort((a, b) => rank(a.priority) - rank(b.priority) || a.slaMins - b.slaMins);
-  const sub: Record<EscBucket, string> = {
-    you: 'Escalated to you by the service desk, monitoring or Illuminaite.',
-    team: 'Escalated to the Network team and not picked up yet. Take one to move it into your queue.',
-    out: 'Items you escalated to someone else, and who has them now.',
-    closed: 'Escalations resolved in the last 7 days.',
-  };
 
   return (
     <div className="mr qp">
       <section className="mr-main" aria-labelledby="qe-h">
-        <header className="mr-head"><div><h1 id="qe-h">Escalations</h1><p>Work that was escalated to you or your team, with the reason it came up.</p></div></header>
+        <header className="mr-head"><div><h1 id="qe-h">Escalations</h1></div></header>
         <Tabs label="Escalations" value={tab} onChange={(t) => { setTab(t); top(); }} tabs={[
           { id: 'you', label: 'To you', n: by('you').length },
           { id: 'team', label: 'To your team', n: by('team').length },
           { id: 'out', label: 'You escalated', n: by('out').length },
           { id: 'closed', label: 'Closed', n: by('closed').length },
         ]} />
-        <p className="qp-sub">{sub[tab]}</p>
         <div className="qp-cols qe-cols" aria-hidden="true"><span>Escalation</span><span>Priority</span><span>SLA</span><span>State</span><span /></div>
         <ul className="mr-list" role="list">
           {list.length === 0 && <li className="mr-empty">{tab === 'team' ? 'Nothing waiting for the team. Every escalation has an owner.' : 'Nothing here right now.'}</li>}

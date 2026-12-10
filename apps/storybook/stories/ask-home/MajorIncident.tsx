@@ -285,7 +285,6 @@ export function MajorIncident({ state: s, setState, aisha, onPatchAisha, onUpdat
     <section className="wb-sec" ref={linkedRef} aria-labelledby="mi-req-h">
       <div className="wb-sec-head">
         <h2 id="mi-req-h" className="wb-eyebrow">Who is affected</h2>
-        <span className="wb-muted">{n} linked requests · each employee keeps their own request</span>
       </div>
       <People people={people} status={(id) => linkOf(s, id, aisha)} onOpen={(id) => id === 'R-2041' && onOpenCase()} />
     </section>
@@ -536,7 +535,7 @@ export function MajorIncident({ state: s, setState, aisha, onPatchAisha, onUpdat
 
         {/* Timeline */}
         <section className="wb-sec" aria-labelledby="mi-tl-h">
-          <div className="wb-sec-head"><h2 id="mi-tl-h" className="wb-eyebrow">Timeline</h2><span className="wb-muted">Gateway, employees, Illuminaite and you</span></div>
+          <div className="wb-sec-head"><h2 id="mi-tl-h" className="wb-eyebrow">Timeline</h2></div>
           <ol className="mi-tl">
             {[...BASE_TIMELINE, ...s.timeline].map((t, i) => (
               <li key={t.at + t.text + i} data-tone={t.tone}><span className="mi-tl-mark" aria-hidden /><time>{t.at}</time><p><b>{t.who}</b> {t.text}</p></li>
