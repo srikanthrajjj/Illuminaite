@@ -115,6 +115,6 @@ function Studio() {
   );
 }
 
-const meta: Meta = { title: 'Theme Studio', parameters: { layout: 'fullscreen' } };
+const meta: Meta = { title: 'Archive/Theme Studio', parameters: { layout: 'fullscreen' } };
 export default meta;
 export const Studio_: StoryObj = { name: 'Studio', render: () => <Studio />, decorators: [(S) => <div style={{ margin: -40 }}><S /></div>] };

@@ -508,7 +508,7 @@ function DoDontPage() {
   );
 }
 
-const meta: Meta = { title: 'Illuminaite One/Direction', parameters: { layout: 'fullscreen', bleed: true } };
+const meta: Meta = { title: 'Archive/Illuminaite One/Direction', parameters: { layout: 'fullscreen', bleed: true } };
 export default meta;
 
 export const Overview: StoryObj = { render: () => <OverviewPage /> };

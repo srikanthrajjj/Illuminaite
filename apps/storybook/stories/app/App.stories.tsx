@@ -109,7 +109,7 @@ function App({ persona = 'tour', lens, initialMode = 'light' }: { persona?: Pers
 }
 
 const meta: Meta<typeof App> = {
-  title: 'Showcase/Illuminaite app',
+  title: 'Archive/Showcase/Illuminaite app',
   component: App,
   argTypes: {
     persona: { control: 'select', options: Object.keys(PEOPLE) },

@@ -690,7 +690,7 @@ function Workspace() {
 }
 
 const meta: Meta = {
-  title: 'Showcase/Illuminaite workspace',
+  title: 'Archive/Showcase/Illuminaite workspace',
   parameters: {
     layout: 'fullscreen', bleed: true,
     docs: { description: { component: 'A run-based agent experience. Illuminaite shows a live plan you can pause, skip and steer; recovers from a permission failure with clear options; proposes an incident with fields and a before/after change list; lets you approve, route to someone else, and undo for 30 seconds afterwards.' } },
