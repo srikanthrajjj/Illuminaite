@@ -6,6 +6,7 @@ import logoDark from './assets/logo-dark.png';
 import { VpnJourney } from './VpnJourney';
 import { playbookFor, type Playbook } from './playbooks';
 import { Workbench, type Tab as WbTab } from './Workbench';
+import { ChangesPage, InfraExplorer } from './Cmdb';
 import { AgentHome } from './AgentHome';
 import { HomeHero } from './HomeHero';
 import { WelcomeLoader } from './WelcomeLoader';
@@ -43,16 +44,16 @@ const SEED_CONVOS: Convo[] = [
   { id: 'c-pw', title: 'Password expiry warning', ask: 'I keep getting a password expiry warning.' },
 ];
 /** Rahul's conversations open the place where that work lives. */
-type AgentGo = 'mi' | 'case' | WbTab | 'home';
+type AgentGo = 'mi' | 'case' | WbTab | 'home' | 'changes' | 'infra';
 const AGENT_CONVOS: (Recent & { go: AgentGo })[] = [
   { id: 'a-mi', title: 'MI-0042 VPN outage', go: 'mi' },
   { id: 'a-aisha', title: 'Why is Aisha’s VPN failing?', go: 'case' },
   { id: 'a-policy', title: 'Compare gateway policy v13 and v14', go: 'policy' },
   { id: 'a-trace', title: 'Sign-in trace for aisha.khan', go: 'trace' },
   { id: 'a-reports', title: 'Related VPN reports today', go: 'reports' },
-  { id: 'a-4471', title: 'Impact of Change 4471', go: 'policy' },
+  { id: 'a-4471', title: 'Impact of Change 4471', go: 'changes' },
   { id: 'a-ca2', title: 'Device CA 2 rollout for Fundraising', go: 'case' },
-  { id: 'a-lon2', title: 'LON-2 gateway latency check', go: 'home' },
+  { id: 'a-lon2', title: 'What depends on vpn-lon-2?', go: 'infra' },
   { id: 'a-wifi', title: 'Wi-Fi drops in the Manchester office', go: 'home' },
   { id: 'a-weekly', title: 'Weekly network health summary', go: 'home' },
 ];
@@ -103,8 +104,9 @@ export function readIntent(text: string): Intent | null {
 export const AGENT_LINKS: NavLink[] = [
   { id: 'workbench', label: 'Home', icon: 'home' },
   { id: 'queue', label: 'My queue', icon: 'requests', badge: 12, badgeTone: 'attention' },
-  { id: 'assigned', label: 'Assigned to me', icon: 'person', badge: 4, badgeTone: 'attention' },
   { id: 'escalations', label: 'Escalations', icon: 'bolt', badge: 2, badgeTone: 'attention' },
+  { id: 'infra', label: 'Infrastructure', icon: 'infra' },
+  { id: 'assigned', label: 'Assigned to me', icon: 'person', badge: 4, badgeTone: 'attention' },
   { id: 'all', label: 'All requests', icon: 'inbox' },
   { id: 'knowledge', label: 'Knowledge', icon: 'knowledge' },
   { id: 'investigations', label: 'Investigations', icon: 'investigate' },
@@ -162,6 +164,8 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
   /** An employee VPN ask during MI-0042 gets the known-issue answer instead of a new journey. */
   const [known, setKnown] = useState<string | null>(null);
   const [caseTab, setCaseTab] = useState<WbTab | undefined>(undefined);
+  const [infraFocus, setInfraFocus] = useState<string | null>(null);
+  const explore = (id?: string) => { setCaseOpen(false); setMiOpen(false); setInfraFocus(id ?? null); setActive('infra'); };
   const [persona, setPersona] = useState<Persona>(initialPersona);
   const [menu, setMenu] = useState(false);
   useEffect(() => {
@@ -279,6 +283,7 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
   const openAgentConvo = (id: string) => {
     const cv = agentConvos.find((x) => x.id === id); if (!cv) return;
     setActive('workbench'); setAgentActive(id);
+    if (cv.go === 'changes' || cv.go === 'infra') { setCaseOpen(false); setMiOpen(false); setInfraFocus(cv.go === 'infra' ? 'gw-lon2' : null); setActive(cv.go); return; }
     if (cv.go === 'mi') { setCaseOpen(false); setMiOpen(true); }
     else if (cv.go === 'home') { setCaseOpen(false); setMiOpen(false); }
     else { setMiOpen(false); setCaseTab(cv.go === 'case' ? undefined : cv.go); setCaseOpen(true); }
@@ -391,8 +396,9 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
         onAsk: empAsk,
       };
   // Both home pages already have the ask bar, so the floating assistant button is hidden there.
-  const onHome = (view === 'home' && !journey && !known) || (view === 'workbench' && !caseOpen && !miOpen);
-  const showGlobalAssist = !(view === 'workbench' && (caseOpen || miOpen)) && !onHome && !(view === 'home' && (journey || known)) && !welcoming;
+  const agentPage = persona === 'agent' && !caseOpen && !miOpen && (active === 'infra' || active === 'changes');
+  const onHome = (view === 'home' && !journey && !known) || (view === 'workbench' && !caseOpen && !miOpen && !agentPage);
+  const showGlobalAssist = !(view === 'workbench' && (caseOpen || miOpen)) && !agentPage && !onHome && !(view === 'home' && (journey || known)) && !welcoming;
 
   return (
     <div className="ah" data-mode={mode} data-collapsed={collapsed || undefined} data-journey={journey ? true : undefined}>
@@ -455,9 +461,11 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
         {view === 'workbench' ? (
           miOpen
             ? <MajorIncident key="mi" state={mi} setState={setMi} aisha={requests.find((r) => r.id === 'R-2041')!} onPatchAisha={(p) => patchRequest('R-2041', p)} onUpdate={(u) => setUpdates((us) => [u, ...us])}
-                onBack={() => setMiOpen(false)} onOpenCase={() => { setMiOpen(false); setCaseTab(undefined); setCaseOpen(true); }} onViewAsEmployee={() => switchPersona('employee', 'requests', 'R-2041')} />
+                onBack={() => setMiOpen(false)} onOpenCase={() => { setMiOpen(false); setCaseTab(undefined); setCaseOpen(true); }} onViewAsEmployee={() => switchPersona('employee', 'requests', 'R-2041')} onExplore={explore} />
           : caseOpen
-            ? <Workbench key={`wb-${caseTab ?? "brief"}`} initialTab={caseTab} req={requests.find((r) => r.id === 'R-2041')!} onPatch={(p) => patchRequest('R-2041', p)} onBack={() => setCaseOpen(false)} onViewAsEmployee={() => switchPersona('employee', 'requests', 'R-2041')} />
+            ? <Workbench key={`wb-${caseTab ?? "brief"}`} initialTab={caseTab} req={requests.find((r) => r.id === 'R-2041')!} onPatch={(p) => patchRequest('R-2041', p)} onBack={() => setCaseOpen(false)} onViewAsEmployee={() => switchPersona('employee', 'requests', 'R-2041')} onExplore={explore} />
+            : active === 'infra' ? <InfraExplorer key={`infra-${infraFocus ?? ''}`} initialFocus={infraFocus} />
+            : active === 'changes' ? <ChangesPage key="changes" />
             : welcoming ? <WelcomeLoader key="wl-ag" first={AGENT.name.split(' ')[0]!} steps={['Loading your network workspace…', 'Checking your queue and escalations…', 'Reading gateway health…', 'Almost ready']} />
             : <AgentHome key="ag" req={requests.find((r) => r.id === 'R-2041')!} onOpen={(t) => { setCaseTab(t); setCaseOpen(true); }}
                 incident={mi.dismissed ? null : { stage: miStage(mi) === 'candidate' ? 'candidate' : miStage(mi) === 'resolved' ? 'resolved' : 'open', status: miStatus(mi), count: mi.count, closed: mi.count - mi.reopened.length - (requests.find((r) => r.id === 'R-2041')!.statusText === 'Reopened' ? 1 : 0), p1: mi.escalated }}

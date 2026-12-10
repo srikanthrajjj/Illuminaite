@@ -41,13 +41,15 @@ export interface AssistDrawerProps {
   thinking: string | null;
   onAsk: (text: string) => void;
   placeholder?: string;
+  /** Pinned at the top of the panel, e.g. the CI card for a clicked infrastructure node. */
+  pinned?: ReactNode;
 }
 
 const MIN_W = 320;
 const MAX_W = 640;
 const clamp = (w: number) => Math.round(Math.min(MAX_W, Math.max(MIN_W, w)));
 
-export function AssistDrawer({ open, onOpenChange, context, intro, prompts, summary, messages, thinking, onAsk, placeholder = 'Ask Illuminaite, or give a command…' }: AssistDrawerProps) {
+export function AssistDrawer({ open, onOpenChange, context, intro, prompts, summary, messages, thinking, onAsk, placeholder = 'Ask Illuminaite, or give a command…', pinned }: AssistDrawerProps) {
   const [q, setQ] = useState('');
   const end = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -105,6 +107,10 @@ export function AssistDrawer({ open, onOpenChange, context, intro, prompts, summ
 
   useEffect(() => { if (open) end.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, [messages, thinking, open]);
 
+  const body = useRef<HTMLDivElement>(null);
+  const pinKey = pinned ? 'pin' : '';
+  useEffect(() => { if (pinned) body.current?.scrollTo({ top: 0, behavior: 'smooth' }); }, [pinned, pinKey]);
+
   const submit = () => { const t = q.trim(); if (!t) return; setQ(''); onAsk(t); };
 
   return (
@@ -118,7 +124,8 @@ export function AssistDrawer({ open, onOpenChange, context, intro, prompts, summ
           <kbd className="ad-kbd" aria-hidden>⌘K</kbd>
           <button type="button" className="ad-close" aria-label="Close assistant panel" title="Close panel (Esc)" onClick={() => onOpenChange(false)}><Glyph.close /></button>
         </div>
-        <div className="ad-body">
+        <div className="ad-body" ref={body}>
+          {pinned && <div className="ad-pinned">{pinned}</div>}
           <div className="ad-msg" data-from="ai">
             {intro}
             <div className="ad-prompts">{prompts.map((p) => <button key={p.label} type="button" onClick={p.run}>{p.label}<Glyph.chevronRight /></button>)}</div>

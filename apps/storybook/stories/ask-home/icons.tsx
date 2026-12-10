@@ -157,6 +157,11 @@ export const DuoIcon = {
     <circle className={A} cx="8.5" cy="8" r="3.9" />
     <path className={B} d="M16 4.4a3.8 3.8 0 1 1 0 7.5 5.5 5.5 0 0 0 0-7.5Zm.3 9.8c3.2.3 5.5 2.4 5.9 5.3a1 1 0 0 1-1 1.1h-4.3a7 7 0 0 0-.6-6.4Z" />
   </>),
+  infra: make('Infrastructure', <>
+    <rect className={B} x="3" y="3.5" width="18" height="7" rx="2" />
+    <rect className={B} x="3" y="13.5" width="18" height="7" rx="2" />
+    <circle className={A} cx="7" cy="7" r="1.3" /><circle className={A} cx="7" cy="17" r="1.3" />
+  </>),
   help: make('Help', <>
     <circle className={B} cx="12" cy="12" r="9.5" />
     <path className={A} d="M12 6.3c2.2 0 3.8 1.4 3.8 3.3 0 1.5-.9 2.3-1.9 3-.7.5-.9.8-.9 1.5v.5h-2.3V14c0-1.4.6-2 1.5-2.7.8-.6 1.3-1 1.3-1.7 0-.8-.6-1.3-1.5-1.3s-1.6.6-1.7 1.6L8 9.7C8.2 7.7 9.8 6.3 12 6.3Z" />
@@ -241,6 +246,7 @@ export const NavIcon: Partial<Record<DuoIconName, ReturnType<typeof nav>>> = {
   change: nav(<><path d="M4 8h13l-3.5-3.5" /><path d="M20 16H7l3.5 3.5" /></>),
   chart: nav(<><path d="M4 20V4" /><path d="M4 20h16" /><path d="M8.5 16v-4M12.5 16V8M16.5 16v-6" /></>),
   automation: nav(<><path d="M19.5 12a7.5 7.5 0 0 1-13 5.1" /><path d="M4.5 12a7.5 7.5 0 0 1 13-5.1" /><path d="M17.5 3.5v3.4h-3.4M6.5 20.5v-3.4h3.4" /></>),
+  infra: nav(<><rect x="4" y="4" width="16" height="6.5" rx="1.8" /><rect x="4" y="13.5" width="16" height="6.5" rx="1.8" /><path d="M7.5 7.25h.01M7.5 16.75h.01M11 7.25h5M11 16.75h5" /></>),
   team: nav(<><circle cx="9" cy="8.5" r="3.2" /><path d="M3.5 19.5c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6" /><path d="M15.5 5.5a3.2 3.2 0 0 1 0 6.2" /><path d="M17.5 15c1.6.6 2.7 2 3 4.5" /></>),
   wifi: nav(<><path d="M2.5 9a14 14 0 0 1 19 0" /><path d="M5.5 12.5a9.5 9.5 0 0 1 13 0" /><path d="M8.7 16a5 5 0 0 1 6.6 0" /><path d="M12 19.5h.01" /></>),
   key: nav(<><circle cx="8" cy="15" r="4" /><path d="m11 12 8.5-8.5M16.5 6.5l2.5 2.5M14.5 8.5l2 2" /></>),

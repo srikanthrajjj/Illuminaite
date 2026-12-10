@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ThinkingIndicator } from '@illuminaite/ai';
 import { AssistDrawer, AssistSparkle, type AssistMsg } from './AssistDrawer';
 import { Glyph } from './icons';
+import { AffectedPath, CiCard, cmdbAnswer } from './Cmdb';
 import type { Req } from './requests';
 import {
   AGENT, BASE_ACTIVITY, BASE_RUN, CLUSTER_BARS, EVIDENCE, FIXES, GROUP_CHECK, POLICY_DIFF, REASONING, REFRESH_STEPS, REPORTS, TRACE,
@@ -36,9 +37,13 @@ export interface WorkbenchProps {
   onBack?: () => void;
   /** Open with this evidence expanded (from the home's shortcuts). */
   initialTab?: Tab;
+  /** Open the Infrastructure explorer focused on a CI. */
+  onExplore?: (ci?: string) => void;
 }
 
-export function Workbench({ req, onPatch, onViewAsEmployee, onBack, initialTab }: WorkbenchProps) {
+export function Workbench({ req, onPatch, onViewAsEmployee, onBack, initialTab, onExplore }: WorkbenchProps) {
+  const [ci, setCi] = useState<string | null>(null);
+  const [hl, setHl] = useState<string[]>([]);
   const [open, setOpen] = useState<string | null>(initialTab === 'policy' ? 'policy' : initialTab === 'trace' ? 'rejected' : null);
   const [clusterOpen, setClusterOpen] = useState(initialTab === 'reports');
   const [filter, setFilter] = useState<Filter>('all');
@@ -204,7 +209,10 @@ export function Workbench({ req, onPatch, onViewAsEmployee, onBack, initialTab }
       <p>If it works, it also confirms the cause, which is still a hypothesis.</p>
     </>
   ), 'Weighing the options');
+  const pickCi = (id: string) => { setCi(id); setPanel(true); };
   const submitAsk = (q: string) => {
+    const a = cmdbAnswer(q, ci ?? 'gw-lon2', pickCi);
+    if (a) { setHl(a.highlight); reply(q, () => a.body, 'Reading the sample CMDB'); return; }
     const p = /diff|policy|change/i.test(q) ? prompts[2] : /draft|update|aisha|message/i.test(q) ? prompts[1] : /link|related|reports|cluster/i.test(q) ? prompts[3] : /why|recommend|option/i.test(q) ? null : /evidence|sure|cause|explain/i.test(q) ? prompts[0] : undefined;
     if (p === null) { askWhy(); return; }
     if (p) { p.run(); return; }
@@ -328,6 +336,8 @@ export function Workbench({ req, onPatch, onViewAsEmployee, onBack, initialTab }
           )}
         </section>
 
+        <AffectedPath onPick={pickCi} highlight={hl} selected={ci} onExplore={onExplore ? () => onExplore(ci ?? 'gw-lon2') : undefined} />
+
         {/* ---------- 3. Agent run ---------- */}
         <section className="wb-sec" aria-labelledby="wb-run-h">
           <div className="wb-sec-head">
@@ -443,7 +453,8 @@ export function Workbench({ req, onPatch, onViewAsEmployee, onBack, initialTab }
           <p>I’ve finished the first pass on <b>{req.id}</b>. {certDone ? 'The certificate fix worked, so the cause is confirmed.' : 'The 07:40 policy change is the best lead, but it isn’t confirmed yet.'}</p>
           <p>I can explain what I found or prepare the next step. Nothing runs until you approve it.</p>
         </>}
-        prompts={prompts}
+        prompts={[...prompts, { label: 'Which systems depend on vpn-lon-2?', run: () => submitAsk('Which systems depend on vpn-lon-2?') }]}
+        pinned={ci ? <CiCard id={ci} onPick={pickCi} onClose={() => { setCi(null); setHl([]); }} onAsk={submitAsk} /> : undefined}
         summary={<>
           <p><span className="wb-type" data-type="verified">Verified</span>{counts.verified} facts · 5 sources</p>
           <p><span className="wb-type" data-type="hypothesis">Hypothesis</span>{counts.hypothesis} open{counts.hypothesis ? ` · best at ${certDone ? 76 : 82}%` : ''}</p>

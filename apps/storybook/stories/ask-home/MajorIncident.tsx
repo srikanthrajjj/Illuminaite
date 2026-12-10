@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, ty
 import { ThinkingIndicator } from '@illuminaite/ai';
 import { AssistDrawer, AssistSparkle, type AssistMsg } from './AssistDrawer';
 import { Glyph } from './icons';
+import { AffectedPath, CiCard, cmdbAnswer } from './Cmdb';
 import type { Req } from './requests';
 import type { Update } from './employee-data';
 import { POLICY_DIFF, TRACE } from './workbench-data';
@@ -122,9 +123,12 @@ export interface MajorIncidentProps {
   onBack: () => void;
   onOpenCase: () => void;
   onViewAsEmployee: () => void;
+  onExplore?: (ci?: string) => void;
 }
 
-export function MajorIncident({ state: s, setState, aisha, onPatchAisha, onUpdate, onBack, onOpenCase, onViewAsEmployee }: MajorIncidentProps) {
+export function MajorIncident({ state: s, setState, aisha, onPatchAisha, onUpdate, onBack, onOpenCase, onViewAsEmployee, onExplore }: MajorIncidentProps) {
+  const [ci, setCi] = useState<string | null>(null);
+  const [hl, setHl] = useState<string[]>([]);
   const stage = miStage(s);
   const n = s.count;
   const fix = fixFor(s.fix, n);
@@ -263,7 +267,10 @@ export function MajorIncident({ state: s, setState, aisha, onPatchAisha, onUpdat
     { label: 'Show the 07:40 change', run: () => reply('Show the 07:40 change', answers.change, 'Reading the change log') },
     { label: 'What happens if I approve?', run: () => reply('What happens if I approve?', answers.approve, 'Reading the plan') },
   ];
+  const pickCi = (id: string) => { setCi(id); setPanel(true); };
   const onAsk = (q: string) => {
+    const cm = cmdbAnswer(q, ci ?? 'gw-lon2', pickCi);
+    if (cm) { setHl(cm.highlight); reply(q, () => cm.body, 'Reading the sample CMDB'); return; }
     const a = /not affected|unaffected|ca ?2|outside|everyone/i.test(q) ? answers.unaffected
       : /who|affect|users|people|how many|team/i.test(q) ? answers.who
       : /confirm|fact|guess|sure|hypothes|evidence/i.test(q) ? answers.split
@@ -480,6 +487,8 @@ export function MajorIncident({ state: s, setState, aisha, onPatchAisha, onUpdat
           </section>
         )}
 
+        <AffectedPath title="Affected path (Aisha’s, typical of all)" onPick={pickCi} highlight={hl} selected={ci} onExplore={onExplore ? () => onExplore(ci ?? 'gw-lon2') : undefined} />
+
         {peopleSection}
 
         {/* Evidence */}
@@ -533,7 +542,8 @@ export function MajorIncident({ state: s, setState, aisha, onPatchAisha, onUpdat
         intro={stage === 'analysing'
           ? <><p>I’m investigating <b>{MI_ID}</b>: reading {n} sign-in logs, the 07:40 policy change and the device certificates.</p><p>I’ll show facts and my hypotheses separately.</p></>
           : <><p>{causeType === 'verified' ? <>The fix worked, so the cause of <b>{MI_ID}</b> is confirmed.</> : <>First pass on <b>{MI_ID}</b> is done. The 07:40 policy change is the best lead ({confidence}%), but it isn’t confirmed.</>}</p><p>Ask me anything about the incident. Nothing runs until you approve it.</p></>}
-        prompts={prompts}
+        prompts={[...prompts, { label: 'What could be affected if we modify this policy?', run: () => onAsk('What could be affected if we modify this policy?') }]}
+        pinned={ci ? <CiCard id={ci} onPick={pickCi} onClose={() => { setCi(null); setHl([]); }} onAsk={onAsk} /> : undefined}
         summary={stage === 'analysing' ? undefined : <>
           <p><span className="wb-type" data-type="verified">Verified</span>{counts.verified} facts · 5 sources</p>
           <p><span className="wb-type" data-type="hypothesis">Hypothesis</span>{counts.hypothesis} open · best at {confidence}%</p>
