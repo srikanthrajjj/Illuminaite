@@ -10,6 +10,7 @@
 .ag-card { background: var(--ah-panel); border-radius: 18px; padding: 20px 22px; box-shadow: 0 1px 2px rgb(18 40 24 / .04), inset 0 0 0 1px var(--ah-line); }
 .ag-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .ag-card h2 { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 650; letter-spacing: -0.01em; }
+.ag-card h2 > svg { flex: none; color: var(--ah-ink-2); }
 .ag-card h2 span { font-weight: 500; color: var(--ah-ink-3); font-size: 15px; }
 .ag-link { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 0; color: var(--ah-green); font-weight: 600; font-size: 14px; cursor: pointer; }
 .ah[data-mode='dark'] .ag-link { color: var(--ah-brand); }

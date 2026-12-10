@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Tab } from './Workbench';
-import { DuoIcon, Glyph } from './icons';
+import { Glyph, LineIcon } from './icons';
+
+const LineH = { bolt: LineIcon('bolt'), investigate: LineIcon('investigate'), change: LineIcon('change'), chart: LineIcon('chart'), automation: LineIcon('automation') };
 import { HomeHero } from './HomeHero';
 import type { Req } from './requests';
 import './agent-home.css';
@@ -139,7 +141,7 @@ export function AgentHome({ req, onOpen, onAsk }: AgentHomeProps) {
       <div className="ag-row3">
         <section className="ag-card" aria-labelledby="ag-pri-h">
           <div className="ag-card-head">
-            <h2 id="ag-pri-h"><DuoIcon.bolt size={22} />Priority requests <span>(2)</span></h2>
+            <h2 id="ag-pri-h"><LineH.bolt size={18} />Priority requests <span>(2)</span></h2>
             <button type="button" className="ag-link">View queue <Glyph.chevronRight /></button>
           </div>
           <ul className="ag-pri">
@@ -169,7 +171,7 @@ export function AgentHome({ req, onOpen, onAsk }: AgentHomeProps) {
 
         <section className="ag-card" aria-labelledby="ag-inc-h">
           <div className="ag-card-head">
-            <h2 id="ag-inc-h"><DuoIcon.investigate size={22} />Active incidents</h2>
+            <h2 id="ag-inc-h"><LineH.investigate size={18} />Active incidents</h2>
             <button type="button" className="ag-link">View all <Glyph.chevronRight /></button>
           </div>
           <p className="ag-inc-count"><b>2</b><span className="ag-pill" data-tone="high">Ongoing</span></p>
@@ -192,7 +194,7 @@ export function AgentHome({ req, onOpen, onAsk }: AgentHomeProps) {
         </section>
 
         <section className="ag-card" aria-labelledby="ag-rec-h">
-          <div className="ag-card-head"><h2 id="ag-rec-h"><DuoIcon.change size={22} />Recommended by Illuminaite</h2></div>
+          <div className="ag-card-head"><h2 id="ag-rec-h"><LineH.change size={18} />Recommended by Illuminaite</h2></div>
           <ul className="ag-recs">
             {recs.map((r, i) => { const I = Glyph[r.icon as 'play']; return (
               <li key={r.text}>
@@ -208,7 +210,7 @@ export function AgentHome({ req, onOpen, onAsk }: AgentHomeProps) {
         <TypesDonut />
         <section className="ag-card" id="ag-changes" data-flash={flash === 'ag-changes' || undefined} aria-labelledby="ag-chg-h">
           <div className="ag-card-head">
-            <h2 id="ag-chg-h"><DuoIcon.chart size={22} />Recent change events</h2>
+            <h2 id="ag-chg-h"><LineH.chart size={18} />Recent change events</h2>
             <button type="button" className="ag-link">View all <Glyph.chevronRight /></button>
           </div>
           <ul className="ag-changes">
@@ -271,7 +273,7 @@ function HealthChart({ flash }: { flash?: boolean }) {
   return (
     <section className="ag-card ag-health" id="ag-health" data-flash={flash || undefined} aria-labelledby="ag-health-h">
       <div className="ag-card-head">
-        <h2 id="ag-health-h" className="ag-h2-ico"><DuoIcon.chart size={22} />Network health</h2>
+        <h2 id="ag-health-h" className="ag-h2-ico"><LineH.chart size={18} />Network health</h2>
         <label className="ag-select"><span className="ah-sr">Range</span>
           <select value={range} onChange={(e) => { setRange(e.target.value as '24h' | '7d'); setHover(null); }}>
             <option value="24h">Last 24 hours</option>
@@ -325,7 +327,7 @@ function TypesDonut() {
   let acc = 0;
   return (
     <section className="ag-card ag-types" aria-labelledby="ag-types-h">
-      <div className="ag-card-head"><h2 id="ag-types-h"><DuoIcon.automation size={22} />Top issue categories <span>(7 days)</span></h2></div>
+      <div className="ag-card-head"><h2 id="ag-types-h"><LineH.automation size={18} />Top issue categories <span>(7 days)</span></h2></div>
       <div className="ag-donut-row">
         <div className="ag-donut">
           <svg viewBox="0 0 140 140" role="img" aria-label="48 requests in 7 days. VPN and remote access 42%.">

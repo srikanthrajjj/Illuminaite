@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AskSidebar, type NavGroup, type NavLink } from './AskSidebar';
-import { DuoIcon, Glyph, type DuoIconName } from './icons';
+import { Glyph, LineIcon, type DuoIconName } from './icons';
 import logo from './assets/logo-light.png';
 import logoDark from './assets/logo-dark.png';
 import { VpnJourney } from './VpnJourney';
@@ -420,11 +420,11 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
             <h2 id="ah-starters-h">Start with a common request</h2>
             <ul>
               {STARTERS.map((s) => {
-                const Icon = DuoIcon[s.icon];
+                const Icon = LineIcon(s.icon);
                 return (
                   <li key={s.id}>
                     <button type="button" className="ah-card" aria-pressed={picked === s.id} onClick={() => pick(s)}>
-                      <Icon size={36} />
+                      <Icon size={24} />
                       <span className="ah-card-title">{s.title}</span>
                       <span className="ah-card-sub">{s.sub}</span>
                     </button>

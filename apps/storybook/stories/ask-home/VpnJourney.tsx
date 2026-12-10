@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { DuoIcon, Glyph } from './icons';
+import { Glyph, LineIcon } from './icons';
 import { ThinkingIndicator } from '@illuminaite/ai';
 import { HandoffCard } from './HandoffCard';
 import { VPN, type Answers, type Playbook, type TaskDef } from './playbooks';
@@ -461,11 +461,11 @@ function RunSteps({ title, steps, now }: { title: string; steps: Task[]; now: nu
 
 function ActionProposal({ action, live, approved, onConfirm, onDecline }: { action: Playbook['action']; live: boolean; approved: boolean; onConfirm: () => void; onDecline: () => void }) {
   const state = live ? 'live' : approved ? 'approved' : 'skipped';
-  const Ico = DuoIcon[action.icon];
+  const Ico = LineIcon(action.icon);
   return (
     <div className="vj-action" data-state={state}>
       <div className="vj-action-head">
-        <span className="vj-action-ico"><Ico size={24} /></span>
+        <span className="vj-action-ico"><Ico size={20} /></span>
         <div>
           <p className="vj-action-title">{action.title}</p>
           <p className="vj-action-sub">{action.sub}</p>

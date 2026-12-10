@@ -315,7 +315,9 @@
   box-shadow: 0 0 0 1px rgb(18 40 24 / .04);
   transition: box-shadow .15s, transform .15s, background .15s;
 }
-.ah-card .duo { margin-bottom: 16px; }
+.ah-card .duo, .ah-card > svg { margin-bottom: 14px; }
+.ah-card > svg { color: var(--ah-green); }
+.ah[data-mode='dark'] .ah-card > svg { color: var(--ah-brand); }
 .ah-card:hover { box-shadow: 0 0 0 1px rgb(18 40 24 / .07); }
 .ah-card[aria-pressed='true'] { background: var(--ah-pressed); box-shadow: 0 0 0 1.5px var(--ah-green-hi); }
 .ah-card-title { font-size: 17px; font-weight: 650; letter-spacing: -0.01em; }

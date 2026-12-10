@@ -17,7 +17,7 @@
 .vj-back-ico { transform: rotate(-90deg); width: 16px; height: 16px; }
 .vj-title { flex: 1; font-weight: 650; font-size: 15px; letter-spacing: -0.01em; }
 .vj-activity-btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--ah-panel); box-shadow: inset 0 0 0 1px var(--ah-line); font-size: 13.5px; font-weight: 600; cursor: pointer; }
-.vj-activity-btn:hover { background: var(--ah-sage-2); }
+.vj-activity-btn:hover { background: var(--ah-sage-2); color: var(--ah-green); }
 .vj-count { font-variant-numeric: tabular-nums; color: var(--ah-ink-3); font-weight: 500; }
 
 .vj-log { flex: 1; display: flex; flex-direction: column; gap: 22px; padding: 12px 0 36px; }
@@ -63,7 +63,7 @@
 .vj-action[data-state='skipped'] { opacity: .72; }
 .vj-action-head, .vj-handoff-head { display: flex; align-items: flex-start; gap: 14px; }
 .vj-action-head > div, .vj-handoff-head > div { flex: 1; min-width: 0; }
-.vj-action-ico { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 12px; background: var(--ah-sage-2); }
+.vj-action-ico { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 12px; background: var(--ah-sage-2); color: var(--ah-green); }
 .vj-action-title { font-weight: 650; font-size: 16.5px; letter-spacing: -0.01em; }
 .vj-action-sub { color: var(--ah-ink-3); font-size: 14px; line-height: 1.45; margin-top: 2px !important; }
 .vj-badge { flex: none; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--ah-sage); color: var(--ah-forest); }
@@ -178,7 +178,7 @@
 .ah-crumb-title { font-size: 16px; font-weight: 650; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vj-convo-head { justify-content: flex-end; padding: 0 0 8px; background: none; position: static; }
 .ah[data-mode='dark'] .vj-action[data-state='live'] { box-shadow: 0 0 0 1.5px var(--ah-brand); }
-.ah[data-mode='dark'] .vj-action-ico { background: #323230; }
+.ah[data-mode='dark'] .vj-action-ico { background: #323230; color: var(--ah-brand); }
 /* Keep the assistant bubble clear of the docked activity panel. */
 .ah[data-vj-docked] .ad-fab { right: calc(360px + 24px); }
 @media (max-width: 900px) { .ah[data-vj-docked] .ad-fab { right: 24px; opacity: 0; pointer-events: none; } }
