@@ -64,7 +64,7 @@ export interface AgentHomeProps {
   /** Anything the home can't answer itself starts a conversation. */
   onAsk?: (q: string) => void;
   /** Possible or declared major incident (MI-0042), shown as one banner above the KPIs. */
-  incident?: { stage: 'candidate' | 'open' | 'resolved'; status: string; confirmed: number } | null;
+  incident?: { stage: 'candidate' | 'open' | 'resolved'; status: string; count: number; closed: number; p1: boolean } | null;
   onOpenIncident?: () => void;
 }
 
@@ -125,15 +125,16 @@ export function AgentHome({ req, onOpen, onAsk, incident, onOpenIncident }: Agen
         <section className="ag-mi" data-stage={incident.stage} aria-label="Major incident">
           <span className="ag-mi-mark" aria-hidden />
           <div>
-            <b>{incident.stage === 'candidate' ? '12 VPN requests look related' : incident.stage === 'resolved' ? 'MI-0042 resolved: VPN sign-ins restored' : 'MI-0042 · VPN sign-ins failing for 12 people'}</b>
-            <span>{incident.stage === 'candidate' ? 'Possible major incident · grouped by Illuminaite at 10:26' : incident.stage === 'resolved' ? `12 requests updated · ${incident.confirmed} of 12 employees confirmed` : `P1 major incident · ${incident.status}`}</span>
+            <b>{incident.stage === 'candidate' ? `${incident.count} VPN requests look related` : incident.stage === 'resolved' ? 'MI-0042 resolved: VPN sign-ins restored' : `MI-0042 · VPN sign-ins failing for ${incident.count} people`}</b>
+            <span>{incident.stage === 'candidate' ? 'Possible major incident · grouped by Illuminaite at 10:26 · still growing' : incident.stage === 'resolved' ? `${incident.closed} of ${incident.count} requests closed · ${incident.count - incident.closed} reopened` : `${incident.p1 ? 'P1' : 'P2'} major incident · ${incident.status}`}</span>
           </div>
           <button type="button" className={incident.stage === 'candidate' ? 'ah-primary' : 'ah-secondary'} onClick={onOpenIncident}>{incident.stage === 'candidate' ? 'Review' : 'Open'}</button>
         </section>
       )}
 
       <section className="ag-kpis" aria-label="Today">
-        {KPIS.map((k) => {
+        {KPIS.map((k0) => {
+          const k = k0.label === 'Users affected' && incident ? { ...k0, value: String(incident.stage === 'resolved' ? incident.count - incident.closed : incident.count) } : k0;
           return (
             <div key={k.label} className="ag-kpi" data-tone={k.tone}>
               <div>
@@ -190,7 +191,7 @@ export function AgentHome({ req, onOpen, onAsk, incident, onOpenIncident }: Agen
             <li data-tone="high">
               <button type="button" onClick={() => (onOpenIncident ? onOpenIncident() : onOpen('reports'))}>
                 <span className="ag-inc-mark" aria-hidden />
-                <span><b>VPN authentication failures (12 users)</b><em>Since 07:42 AM · {incident && incident.stage !== 'candidate' ? 'MI-0042' : 'possible major incident'}</em></span>
+                <span><b>VPN authentication failures ({incident ? incident.count : 12} users)</b><em>Since 07:42 AM · {incident && incident.stage !== 'candidate' ? 'MI-0042' : 'possible major incident'}</em></span>
                 <Glyph.chevronRight className="ag-row-chev" />
               </button>
             </li>

@@ -15,7 +15,7 @@ import { ApprovalsPage, UpdatesPage, RecentPage, KnowledgePage } from './Employe
 import { APPROVALS, UPDATES, ARTICLES, type Approval, type Update } from './employee-data';
 import { REQUESTS, type Req } from './requests';
 import { GlobalAssist, type AssistContext } from './GlobalAssist';
-import { MajorIncident, MI_INITIAL, miStage, miStatus, type MiState } from './MajorIncident';
+import { KnownIssue, KnownIssueBanner, MajorIncident, MI_INITIAL, miKnown, miStage, miStatus, useMiTicker, type MiState } from './MajorIncident';
 import { Glyph as G } from './icons';
 import './ask-home.css';
 import './vpn-journey.css';
@@ -130,6 +130,9 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
   const [caseOpen, setCaseOpen] = useState(initialCase);
   const [miOpen, setMiOpen] = useState(initialIncident);
   const [mi, setMi] = useState<MiState>(MI_INITIAL);
+  useMiTicker(mi, setMi);
+  /** An employee VPN ask during MI-0042 gets the known-issue answer instead of a new journey. */
+  const [known, setKnown] = useState<string | null>(null);
   const [caseTab, setCaseTab] = useState<WbTab | undefined>(undefined);
   const [persona, setPersona] = useState<Persona>(initialPersona);
   const [menu, setMenu] = useState(false);
@@ -162,9 +165,9 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
   const EMP_VIEWS: EmpView[] = ['requests', 'approvals', 'updates', 'recent', 'knowledge'];
   const view: EmpView | 'workbench' = persona === 'agent' ? 'workbench' : (EMP_VIEWS as string[]).includes(active) ? (active as EmpView) : 'home';
   const articleObj = view === 'knowledge' && openArticle ? ARTICLES.find((a) => a.id === openArticle) : undefined;
-  const switchPersona = (p: Persona, to?: string, req?: string) => { if (welcomeArg && !to) setWelcoming(true); setPersona(p); setCaseOpen(false); setMiOpen(false); setMenu(false); setJourney(null); setActive(to ?? (p === 'agent' ? 'workbench' : 'home')); setOpenReq(req); };
+  const switchPersona = (p: Persona, to?: string, req?: string) => { if (welcomeArg && !to) setWelcoming(true); setPersona(p); setCaseOpen(false); setMiOpen(false); setMenu(false); setJourney(null); setKnown(null); setActive(to ?? (p === 'agent' ? 'workbench' : 'home')); setOpenReq(req); };
   const who = persona === 'agent' ? { name: AGENT.name, initials: AGENT.initials } : { name, initials };
-  const navigate = (id: string) => { setActive(id); setJourney(null); setCaseOpen(false); setMiOpen(false); setOpenReq(undefined); setOpenArticle(undefined); };
+  const navigate = (id: string) => { setActive(id); setJourney(null); setKnown(null); setCaseOpen(false); setMiOpen(false); setOpenReq(undefined); setOpenArticle(undefined); };
   const [q, setQ] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -179,6 +182,12 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
   const start = (text: string) => {
     const t = text.trim();
     if (!t) return;
+    if (persona === 'employee' && readIntent(t)?.key === 'vpn' && miKnown(mi)) {
+      setKnown(t); setJourney(null); setQ(''); setPicked(null);
+      setMi((x) => ({ ...x, deflected: x.deflected + 1 }));
+      return;
+    }
+    setKnown(null);
     setJourney({ ask: t, pb: playbookFor(readIntent(t)?.key ?? 'general', t), n: Date.now() });
     setQ(''); setPicked(null);
   };
@@ -221,7 +230,7 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
   const first = name.split(' ')[0]!;
   const openList = requests.filter((r) => r.status !== 'completed');
   const attn = requests.filter((r) => r.status === 'attention');
-  const openRequest = (id: string) => { setActive('requests'); setJourney(null); setOpenReq(id); };
+  const openRequest = (id: string) => { setActive('requests'); setJourney(null); setKnown(null); setOpenReq(id); };
   const openArticleById = (id: string) => { setActive('knowledge'); setJourney(null); setOpenReq(undefined); setOpenArticle(id); };
   const act = (label: string, onClick: () => void) => <button type="button" className="wb-ai-act" onClick={onClick}>{label} <G.chevronRight /></button>;
   const reqLines = (list: Req[]) => (
@@ -330,8 +339,8 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
         onAsk: empAsk,
       };
   // Both home pages already have the ask bar, so the floating assistant button is hidden there.
-  const onHome = (view === 'home' && !journey) || (view === 'workbench' && !caseOpen && !miOpen);
-  const showGlobalAssist = !(view === 'workbench' && (caseOpen || miOpen)) && !onHome && !welcoming;
+  const onHome = (view === 'home' && !journey && !known) || (view === 'workbench' && !caseOpen && !miOpen);
+  const showGlobalAssist = !(view === 'workbench' && (caseOpen || miOpen)) && !onHome && !(view === 'home' && (journey || known)) && !welcoming;
 
   return (
     <div className="ah" data-mode={mode} data-collapsed={collapsed || undefined} data-journey={journey ? true : undefined}>
@@ -385,13 +394,13 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
 
         {view === 'workbench' ? (
           miOpen
-            ? <MajorIncident key="mi" state={mi} setState={setMi} aisha={requests.find((r) => r.id === 'R-2041')!} onPatchAisha={(p) => patchRequest('R-2041', p)}
+            ? <MajorIncident key="mi" state={mi} setState={setMi} aisha={requests.find((r) => r.id === 'R-2041')!} onPatchAisha={(p) => patchRequest('R-2041', p)} onUpdate={(u) => setUpdates((us) => [u, ...us])}
                 onBack={() => setMiOpen(false)} onOpenCase={() => { setMiOpen(false); setCaseTab(undefined); setCaseOpen(true); }} onViewAsEmployee={() => switchPersona('employee', 'requests', 'R-2041')} />
           : caseOpen
             ? <Workbench key="wb" initialTab={caseTab} req={requests.find((r) => r.id === 'R-2041')!} onPatch={(p) => patchRequest('R-2041', p)} onBack={() => setCaseOpen(false)} onViewAsEmployee={() => switchPersona('employee', 'requests', 'R-2041')} />
             : welcoming ? <WelcomeLoader key="wl-ag" first={AGENT.name.split(' ')[0]!} steps={['Loading your network workspace…', 'Checking your queue and escalations…', 'Reading gateway health…', 'Almost ready']} />
             : <AgentHome key="ag" req={requests.find((r) => r.id === 'R-2041')!} onOpen={(t) => { setCaseTab(t); setCaseOpen(true); }}
-                incident={mi.dismissed ? null : { stage: miStage(mi) === 'candidate' ? 'candidate' : miStage(mi) === 'resolved' ? 'resolved' : 'open', status: miStatus(mi), confirmed: Object.entries(mi.links).filter(([id, v]) => v === 'confirmed' || (id === 'R-2041' && requests.find((r) => r.id === 'R-2041')!.status === 'completed')).length }}
+                incident={mi.dismissed ? null : { stage: miStage(mi) === 'candidate' ? 'candidate' : miStage(mi) === 'resolved' ? 'resolved' : 'open', status: miStatus(mi), count: mi.count, closed: mi.count - mi.reopened.length - (requests.find((r) => r.id === 'R-2041')!.statusText === 'Reopened' ? 1 : 0), p1: mi.escalated }}
                 onOpenIncident={() => setMiOpen(true)} />
         ) : view === 'requests' ? (
           <MyRequests requests={requests} onChange={patchRequest} selected={openReq ?? null} onSelect={(id) => setOpenReq(id ?? undefined)} onNewRequest={() => navigate('home')} />
@@ -404,6 +413,8 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
           <RecentPage onOpenRequest={openRequest} onOpenArticle={openArticleById} onOpenApprovals={() => navigate('approvals')} />
         ) : view === 'knowledge' ? (
           <KnowledgePage article={openArticle} onOpen={openArticleById} onAsk={(t) => startFromAssist(t)} />
+        ) : known ? (
+          <KnownIssue ask={known} mi={mi} request={requests.find((r) => r.id === 'R-2041')} onOpenRequest={() => { setKnown(null); openRequest('R-2041'); }} onHome={() => setKnown(null)} />
         ) : journey ? (
           <VpnJourney key={journey.n} ask={journey.ask} playbook={journey.pb} onExit={exitJourney} onOpenRequests={() => navigate('requests')} assistOpen={assistOpen} onPanelOpen={() => setAssistOpen(false)}
             onOutcome={(o, t) => recordOutcome(journey.pb, journey.ask, o, t)} />
@@ -411,6 +422,7 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
           <WelcomeLoader key="wl-emp" first={name.split(' ')[0]!} steps={['Getting your workspace ready…', 'Checking your requests…', 'Loading your apps and devices…', 'Almost ready']} />
         ) : (
           <div className="ah-home">
+        <KnownIssueBanner mi={mi} onOpen={() => openRequest('R-2041')} />
         <HomeHero
           id="ah"
           value={q}
