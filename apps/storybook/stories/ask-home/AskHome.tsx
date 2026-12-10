@@ -11,6 +11,8 @@ import { HomeHero } from './HomeHero';
 import { WelcomeLoader } from './WelcomeLoader';
 import { AGENT } from './workbench-data';
 import { MyRequests } from './MyRequests';
+import { ApprovalsPage, UpdatesPage, RecentPage, KnowledgePage } from './EmployeePages';
+import { APPROVALS, UPDATES, ARTICLES, type Approval, type Update } from './employee-data';
 import { REQUESTS, type Req } from './requests';
 import { GlobalAssist, type AssistContext } from './GlobalAssist';
 import { Glyph as G } from './icons';
@@ -139,12 +141,25 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
   const patchRequest = (id: string, p: Partial<Req>) => setRequests((rs) => rs.map((r) => (r.id === id ? { ...r, ...p } : r)));
   const openCount = requests.filter((r) => r.status !== 'completed').length;
   const attnCount = requests.filter((r) => r.status === 'attention').length;
-  const links = LINKS.map((l) => (l.id === 'requests' ? { ...l, badge: openCount, badgeTone: attnCount ? ('attention' as const) : undefined } : l));
+  const [approvals, setApprovals] = useState<Approval[]>(APPROVALS);
+  const [updates, setUpdates] = useState<Update[]>(UPDATES);
+  const [openArticle, setOpenArticle] = useState<string | undefined>();
+  const apWaiting = approvals.filter((a) => a.state === 'waiting' && !a.mine).length;
+  const upUnread = updates.filter((u) => u.unread).length;
+  const links = LINKS.map((l) => (
+    l.id === 'requests' ? { ...l, badge: openCount, badgeTone: attnCount ? ('attention' as const) : undefined }
+    : l.id === 'approvals' ? { ...l, badge: apWaiting || undefined }
+    : l.id === 'updates' ? { ...l, badge: upUnread || undefined }
+    : l));
+  const decide = (id: string, state: 'approved' | 'declined') => setApprovals((as) => as.map((a) => (a.id === id ? { ...a, state, decidedAt: 'Just now' } : a)));
   const openReqObj = openReq ? requests.find((r) => r.id === openReq) : undefined;
-  const view: 'home' | 'requests' | 'workbench' = persona === 'agent' ? 'workbench' : active === 'requests' ? 'requests' : 'home';
+  type EmpView = 'home' | 'requests' | 'approvals' | 'updates' | 'recent' | 'knowledge';
+  const EMP_VIEWS: EmpView[] = ['requests', 'approvals', 'updates', 'recent', 'knowledge'];
+  const view: EmpView | 'workbench' = persona === 'agent' ? 'workbench' : (EMP_VIEWS as string[]).includes(active) ? (active as EmpView) : 'home';
+  const articleObj = view === 'knowledge' && openArticle ? ARTICLES.find((a) => a.id === openArticle) : undefined;
   const switchPersona = (p: Persona, to?: string, req?: string) => { if (welcomeArg && !to) setWelcoming(true); setPersona(p); setCaseOpen(false); setMenu(false); setJourney(null); setActive(to ?? (p === 'agent' ? 'workbench' : 'home')); setOpenReq(req); };
   const who = persona === 'agent' ? { name: AGENT.name, initials: AGENT.initials } : { name, initials };
-  const navigate = (id: string) => { setActive(id); setJourney(null); setCaseOpen(false); setOpenReq(undefined); };
+  const navigate = (id: string) => { setActive(id); setJourney(null); setCaseOpen(false); setOpenReq(undefined); setOpenArticle(undefined); };
   const [q, setQ] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -202,11 +217,12 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
   const openList = requests.filter((r) => r.status !== 'completed');
   const attn = requests.filter((r) => r.status === 'attention');
   const openRequest = (id: string) => { setActive('requests'); setJourney(null); setOpenReq(id); };
+  const openArticleById = (id: string) => { setActive('knowledge'); setJourney(null); setOpenReq(undefined); setOpenArticle(id); };
   const act = (label: string, onClick: () => void) => <button type="button" className="wb-ai-act" onClick={onClick}>{label} <G.chevronRight /></button>;
   const reqLines = (list: Req[]) => (
     <ul className="ad-list">{list.map((r) => <li key={r.id}><button type="button" onClick={() => openRequest(r.id)}><b>{r.title}</b><span>{r.statusText} · {r.id}</span></button></li>)}</ul>
   );
-  const startFromAssist = (q: string) => { setActive('home'); setOpenReq(undefined); start(q); return <p>I’ve started that on the main screen. I’ll ask one question at a time and check with you before changing anything.</p>; };
+  const startFromAssist = (q: string) => { setActive('home'); setOpenReq(undefined); setOpenArticle(undefined); start(q); return <p>I’ve started that on the main screen. I’ll ask one question at a time and check with you before changing anything.</p>; };
   const empAsk = (q: string) => startFromAssist(q);
 
   const assistCtx: AssistContext = persona === 'agent'
@@ -256,6 +272,47 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
         ],
         onAsk: empAsk,
       }
+    : view === 'approvals'
+    ? {
+        id: 'approvals', label: 'On Approvals',
+        intro: <p>{apWaiting ? <><b>{apWaiting}</b> {apWaiting === 1 ? 'approval is' : 'approvals are'} waiting on you.</> : 'Nothing is waiting on you.'} I can explain what each one gives access to before you decide.</p>,
+        suggestions: [
+          { label: 'What does Tom’s access include?', answer: () => <p>Fundraising user access to Salesforce Nonprofit: he can see and update donor records for your team’s campaigns. It uses a licence from your team’s pool, so there’s no new cost.</p> },
+          { label: 'What happens after I approve?', answer: () => <p>The requester is told straight away and access is set up automatically, usually within ten minutes. You can ask IT to remove it at any time.</p> },
+          { label: 'Where’s my Figma request?', go: () => openRequest('R-2038') },
+        ],
+        onAsk: empAsk,
+      }
+    : view === 'updates'
+    ? {
+        id: 'updates', label: 'On Updates',
+        intro: <p>You have <b>{upUnread}</b> new {upUnread === 1 ? 'update' : 'updates'}. Want a summary?</p>,
+        suggestions: [
+          { label: 'Summarise what’s new', answer: () => <p>Your VPN request is with Network support and they’ve found the likely cause. Grace asked a question on your Figma request. Tom Reid’s Salesforce access needs your approval. Salesforce is down for maintenance on Saturday from 22:00 to 23:00.</p> },
+          { label: 'Is anything urgent?', answer: () => <p>Two things need you: reply to Grace on Figma access, and approve or decline Tom’s Salesforce access.</p> },
+          { label: 'Open Approvals', go: () => navigate('approvals') },
+        ],
+        onAsk: empAsk,
+      }
+    : view === 'knowledge'
+    ? {
+        id: `kb-${openArticle ?? 'list'}`, label: articleObj ? 'On this article' : 'On Knowledge',
+        intro: articleObj ? <p>This is <b>{articleObj.title}</b>. If the steps don’t work, I can check your laptop and fix it with you.</p> : <p>Search the guides, or just tell me what’s wrong and I’ll find the fix.</p>,
+        suggestions: articleObj
+          ? [{ label: 'Do this for me', go: () => startFromAssist(articleObj.ask) }, { label: 'Explain step 3', answer: () => <p>{articleObj.steps[2] ?? articleObj.steps[0]}</p> }]
+          : [{ label: 'VPN says authentication failed', go: () => openArticleById('k-vpn') }, { label: 'Set up email on my phone', go: () => openArticleById('k-mail') }, { label: 'Report a phishing email', go: () => openArticleById('k-phish') }],
+        onAsk: empAsk,
+      }
+    : view === 'recent'
+    ? {
+        id: 'recent', label: 'On Recent',
+        intro: <p>Here’s what you worked on this week. Want to pick something up again?</p>,
+        suggestions: [
+          { label: 'Continue the VPN request', go: () => openRequest('R-2041') },
+          { label: 'Open Knowledge', go: () => navigate('knowledge') },
+        ],
+        onAsk: empAsk,
+      }
     : {
         id: 'home', label: 'On Home',
         intro: <p>Hi {first}. You have <b>{openList.length}</b> open {openList.length === 1 ? 'request' : 'requests'}{attn.length ? <> and <b>{attn.length}</b> waiting on you</> : ''}. Tell me what’s wrong, or pick one below.</p>,
@@ -294,11 +351,15 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
             </div>
           ),
         }}
-        headerAction={
+        headerAction={persona === 'agent' ? (
           <button type="button" className="ah-bell" aria-label="Notifications, 3 new" data-tip="Notifications">
             <DuoIcon.bell size={20} /><span className="ah-bell-count" aria-hidden>3</span>
           </button>
-        }
+        ) : (
+          <button type="button" className="ah-bell" aria-label={upUnread ? `Updates, ${upUnread} new` : 'Updates'} data-tip="Updates" onClick={() => navigate('updates')}>
+            <DuoIcon.bell size={20} />{upUnread > 0 && <span className="ah-bell-count" aria-hidden>{upUnread}</span>}
+          </button>
+        )}
         brand={<img className="ah-logo" src={mode === 'dark' ? logoDark : logo} alt="Illuminaite" width={136} height={20} />}
       />
 
@@ -308,6 +369,12 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
             <div className="ah-crumb">
               <button type="button" className="ah-back" aria-label="Back to My requests" data-tip="My requests" onClick={() => setOpenReq(undefined)}><Glyph.arrowUp className="ah-back-ico" /></button>
               <span className="ah-crumb-title"><span className="ah-crumb-parent">My requests</span><Glyph.chevronRight className="ah-crumb-sep" />{openReqObj.title}</span>
+            </div>
+          )}
+          {articleObj && (
+            <div className="ah-crumb">
+              <button type="button" className="ah-back" aria-label="Back to Knowledge" data-tip="Knowledge" onClick={() => setOpenArticle(undefined)}><Glyph.arrowUp className="ah-back-ico" /></button>
+              <span className="ah-crumb-title"><span className="ah-crumb-parent">Knowledge</span><Glyph.chevronRight className="ah-crumb-sep" />{articleObj.title}</span>
             </div>
           )}
           {journey && (
@@ -325,6 +392,15 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
             : <AgentHome key="ag" req={requests.find((r) => r.id === 'R-2041')!} onOpen={(t) => { setCaseTab(t); setCaseOpen(true); }} />
         ) : view === 'requests' ? (
           <MyRequests requests={requests} onChange={patchRequest} selected={openReq ?? null} onSelect={(id) => setOpenReq(id ?? undefined)} onNewRequest={() => navigate('home')} />
+        ) : view === 'approvals' ? (
+          <ApprovalsPage items={approvals} onDecide={decide} onOpenRequest={openRequest} />
+        ) : view === 'updates' ? (
+          <UpdatesPage items={updates} onRead={(id) => setUpdates((us) => us.map((u) => (u.id === id ? { ...u, unread: false } : u)))} onReadAll={() => setUpdates((us) => us.map((u) => ({ ...u, unread: false })))}
+            onOpenRequest={openRequest} onOpenArticle={openArticleById} onOpenApprovals={() => navigate('approvals')} />
+        ) : view === 'recent' ? (
+          <RecentPage onOpenRequest={openRequest} onOpenArticle={openArticleById} onOpenApprovals={() => navigate('approvals')} />
+        ) : view === 'knowledge' ? (
+          <KnowledgePage article={openArticle} onOpen={openArticleById} onAsk={(t) => startFromAssist(t)} />
         ) : journey ? (
           <VpnJourney key={journey.n} ask={journey.ask} playbook={journey.pb} onExit={exitJourney} onOpenRequests={() => navigate('requests')} assistOpen={assistOpen} onPanelOpen={() => setAssistOpen(false)}
             onOutcome={(o, t) => recordOutcome(journey.pb, journey.ask, o, t)} />
