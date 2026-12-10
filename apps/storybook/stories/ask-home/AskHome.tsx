@@ -324,7 +324,9 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
         ],
         onAsk: empAsk,
       };
-  const showGlobalAssist = !(view === 'workbench' && caseOpen) && !welcoming;
+  // Both home pages already have the ask bar, so the floating assistant button is hidden there.
+  const onHome = (view === 'home' && !journey) || (view === 'workbench' && !caseOpen);
+  const showGlobalAssist = !(view === 'workbench' && caseOpen) && !onHome && !welcoming;
 
   return (
     <div className="ah" data-mode={mode} data-collapsed={collapsed || undefined} data-journey={journey ? true : undefined}>
