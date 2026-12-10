@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ThinkingIndicator } from '@illuminaite/ai';
-import { AssistDrawer, type AssistMsg } from './AssistDrawer';
+import { AssistDrawer, AssistSparkle, type AssistMsg } from './AssistDrawer';
 import { Glyph } from './icons';
 import type { Req } from './requests';
 import {
@@ -460,7 +460,7 @@ export function Workbench({ req, onPatch, onViewAsEmployee, onBack, initialTab }
   );
 }
 
-function AgentTile() { return <span className="wb-agent-tile" aria-hidden>AI</span>; }
+function AgentTile() { return <span className="wb-agent-tile" aria-hidden><AssistSparkle /></span>; }
 
 function Facts({ items }: { items: [string, string][] }) {
   return <ul className="wb-facts">{items.map(([k, v]) => <li key={k}><span>{k}</span>{v}</li>)}</ul>;

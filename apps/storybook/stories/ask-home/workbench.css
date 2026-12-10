@@ -53,7 +53,7 @@
 .wb-ring { width: 8px; height: 8px; border-radius: 2px; transform: rotate(45deg); box-shadow: inset 0 0 0 1.5px var(--ah-ink-3); }
 
 /* Recommendation */
-.wb-rec { padding: 18px 20px; border-radius: 16px; background: var(--ah-panel); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ah-brand) 55%, var(--ah-line)), 0 12px 30px -22px rgb(18 40 24 / .45); display: grid; gap: 10px; animation: vj-in .25s ease-out; }
+.wb-rec { padding: 18px 20px; border-radius: 16px; background: var(--ah-panel); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ah-brand) 55%, var(--ah-line)); display: grid; gap: 10px; animation: vj-in .25s ease-out; }
 .wb-rec[data-stage='done'] { box-shadow: inset 0 0 0 1px var(--ah-line); background: var(--wb-ok-bg); }
 .wb-rec-top { display: flex; align-items: center; gap: 10px; }
 .wb-eyebrow-tag { padding: 3px 7px; border-radius: 6px; background: var(--ah-sage); color: var(--ah-green); }
@@ -169,7 +169,8 @@ button.wb-ev-row:hover { background: var(--ah-sage-2); }
 .wb-act-meta { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ah-ink-3); }
 .wb-act-meta b { color: var(--ah-ink); font-weight: 600; font-size: 13.5px; }
 .wb-act-kind { padding: 1px 6px; border-radius: 5px; box-shadow: inset 0 0 0 1px var(--ah-line); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-.wb-agent-tile { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--ah-green); color: var(--ah-on-green); font-size: 11px; font-weight: 800; letter-spacing: .02em; flex: none; }
+.wb-agent-tile { display: inline-grid; place-items: center; width: 24px; height: 24px; flex: none; color: var(--ah-spark); }
+.wb-agent-tile svg { width: 20px; height: 20px; }
 .wb-foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid var(--ah-line); font-size: 11.5px; color: var(--ah-ink-3); }
 
 .wb-log { list-style: none; padding: 12px 14px; border-radius: 12px; background: #141a16; color: #d7e0d8; font-family: var(--wb-mono); font-size: 12.5px; line-height: 1.7; min-height: 72px; overflow-x: auto; }

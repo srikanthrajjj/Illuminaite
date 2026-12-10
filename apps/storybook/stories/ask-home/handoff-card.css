@@ -1,8 +1,8 @@
 /* HandoffCard. Uses --ah-* tokens. Premium through hierarchy and spacing, not decoration. */
 .hc { display: flex; flex-direction: column; gap: 18px; padding: 20px 22px; border-radius: 20px; background: var(--ah-panel);
-  box-shadow: 0 0 0 1px var(--ah-line), 0 16px 36px -24px rgb(18 40 24 / .35); }
-.ah[data-mode='dark'] .hc { box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 0 0 1px var(--ah-line), 0 14px 32px -18px rgb(0 0 0 / .6); }
-.hc[data-state='draft'] { box-shadow: 0 0 0 1.5px var(--ah-brand), 0 16px 36px -22px rgb(25 175 0 / .4); }
+  box-shadow: 0 0 0 1px var(--ah-line); }
+.ah[data-mode='dark'] .hc { box-shadow: 0 0 0 1px var(--ah-line); }
+.hc[data-state='draft'] { box-shadow: 0 0 0 1.5px var(--ah-brand); }
 .hc p { margin: 0; }
 
 .hc-head { display: flex; align-items: flex-start; gap: 14px; }

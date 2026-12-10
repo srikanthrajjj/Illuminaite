@@ -61,10 +61,10 @@
   position: sticky; top: 72px; align-self: start; max-height: calc(100vh - 88px); overflow: auto;
   display: flex; flex-direction: column; gap: 24px;
   padding: 22px 22px 24px; border-radius: 20px; background: var(--ah-panel); outline: none;
-  box-shadow: 0 0 0 1px var(--ah-line), 0 18px 40px -24px rgb(18 40 24 / .35);
+  box-shadow: 0 0 0 1px var(--ah-line);
   animation: vj-panel .24s cubic-bezier(.2, .9, .3, 1);
 }
-.ah[data-mode='dark'] .mr-detail { box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 0 0 1px var(--ah-line), 0 14px 32px -18px rgb(0 0 0 / .6); }
+.ah[data-mode='dark'] .mr-detail { box-shadow: 0 0 0 1px var(--ah-line); }
 .mr-d-head { display: flex; gap: 14px; align-items: flex-start; }
 .mr-d-titles { flex: 1; min-width: 0; }
 .mr-d-titles h2 { margin: 2px 0 10px; font-size: 20px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.3; }
