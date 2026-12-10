@@ -445,15 +445,16 @@ button.ah-avatar:hover { transform: scale(1.05); box-shadow: 0 0 0 3px var(--ah-
 .ah-home .ah-starters { margin-top: 28px; }
 @media (max-width: 860px) { .hx-chip { font-size: 13px; } }
 
-/* Welcome loader: the ribbon waves, small, with a short status */
+/* Welcome loader: the Illuminaite sparkle with a short status */
 .wl { flex: 1; width: 100%; min-height: 62vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; animation: vj-in .3s ease-out; }
-.wl-waves { width: 168px; height: 84px; margin-bottom: 6px; object-fit: contain; opacity: .8; mix-blend-mode: multiply; pointer-events: none; user-select: none;
-  -webkit-mask-image: radial-gradient(ellipse closest-side, #000 75%, transparent 100%); mask-image: radial-gradient(ellipse closest-side, #000 75%, transparent 100%); }
-.ah[data-mode='dark'] .wl-waves { mix-blend-mode: screen; filter: invert(1) hue-rotate(180deg) saturate(1.3); opacity: .75; }
+.wl-mark { width: 44px; height: 44px; margin-bottom: 14px; color: var(--ah-spark, #2f9e1f); overflow: visible; }
+.wl-mark-main { transform-box: fill-box; transform-origin: center; animation: wl-breathe 2.4s ease-in-out infinite; }
+.wl-mark-small { transform-box: fill-box; transform-origin: center; opacity: .6; animation: wl-breathe 2.4s ease-in-out .6s infinite; }
+@keyframes wl-breathe { 0%, 100% { transform: scale(.94); opacity: .7; } 50% { transform: scale(1); opacity: 1; } }
 .wl-greet { margin: 0; font-size: clamp(22px, 2.2vw, 28px); font-weight: 700; letter-spacing: -0.025em; }
 .wl-msg { margin: 0; min-height: 22px; font-size: 15px; color: var(--ah-ink-3); animation: wl-msg .32s ease-out; }
 @keyframes wl-msg { from { opacity: 0; transform: translateY(4px); } }
 .wl-bar { position: relative; width: 160px; height: 3px; margin-top: 14px; border-radius: 3px; overflow: hidden; background: var(--ah-sage-2); }
 .wl-bar span { position: absolute; inset: 0; border-radius: inherit; background: var(--ah-brand); transform-origin: left; animation: wl-fill 1.8s cubic-bezier(.32, .72, 0, 1) forwards; }
 @keyframes wl-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@media (prefers-reduced-motion: reduce) { .wl, .wl-msg, .ah-home { animation: none; } .wl-bar span { animation: none; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .wl, .wl-msg, .ah-home, .wl-mark-main, .wl-mark-small { animation: none; } .wl-bar span { animation: none; transform: none; } }

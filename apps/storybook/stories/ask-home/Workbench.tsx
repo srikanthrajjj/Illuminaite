@@ -227,11 +227,10 @@ export function Workbench({ req, onPatch, onViewAsEmployee, onBack, initialTab }
         <header className="wb-head">
           <p className="wb-crumb">{onBack ? <button type="button" className="wb-back" onClick={onBack}><Glyph.arrowUp className="wb-back-ico" />Home</button> : 'Home'}<Glyph.chevronRight className="wb-crumb-sep" />Escalations<Glyph.chevronRight className="wb-crumb-sep" />{req.id}</p>
           <div className="wb-title-row">
-            <span className="wb-prio">High</span>
             <h1 className="wb-title">VPN authentication failing for Aisha Khan</h1>
-            <span className="wb-state" data-state={confirmed ? 'ok' : certDone ? 'fix' : 'inv'}>{confirmed ? 'Resolved' : certDone ? 'Fix applied' : 'Investigating'}</span>
           </div>
           <div className="wb-sub">
+            <span className="wb-prio">High priority</span>
             <span>{req.id} · opened 09:41 by Aisha Khan, Fundraising Lead</span>
             <span>Network support · {AGENT.name}</span>
             <span className="wb-sla"><Glyph.clock />SLA 3h 20m left</span>
@@ -244,8 +243,9 @@ export function Workbench({ req, onPatch, onViewAsEmployee, onBack, initialTab }
         {/* ---------- 1. Brief ---------- */}
         <section className="wb-brief" aria-labelledby="wb-brief-h">
           <div className="wb-brief-top">
-            <h2 id="wb-brief-h" className="wb-eyebrow">Illuminaite brief</h2>
-            <span className="wb-conf" data-ok={certDone || undefined}>{certDone ? 'Cause confirmed' : 'Likely cause · 82%'}</span>
+            <AssistSparkle className="wb-brief-mark" />
+            <h2 id="wb-brief-h" className="wb-section-h">Summary</h2>
+            <span className="wb-conf" data-ok={certDone || undefined}>{certDone ? 'Cause confirmed' : 'Likely cause, 82% confidence'}</span>
             <button type="button" className="wb-link wb-why" aria-expanded={why} onClick={() => setWhy((w) => !w)}>Why this?</button>
           </div>
           <p className="wb-brief-text">
@@ -262,7 +262,7 @@ export function Workbench({ req, onPatch, onViewAsEmployee, onBack, initialTab }
         {/* ---------- 2. Recommendation ---------- */}
         <section className="wb-rec" aria-labelledby="wb-rec-h" data-stage={stage}>
           <div className="wb-rec-top">
-            <span className="wb-eyebrow wb-eyebrow-tag">{stage === 'done' ? 'Done' : 'Recommendation'}</span>
+            <span className="wb-section-h">{stage === 'done' ? 'Done' : 'Recommended next step'}</span>
             <span className="wb-muted">{stage === 'done' ? (confirmed ? 'Aisha confirmed it works' : 'Waiting for Aisha to confirm') : running ? 'Running' : stage === 'exception' ? 'Needs Marcus Bell’s approval' : 'Needs your approval'}</span>
           </div>
 
@@ -270,7 +270,7 @@ export function Workbench({ req, onPatch, onViewAsEmployee, onBack, initialTab }
             <>
               <h2 id="wb-rec-h" className="wb-rec-title">Re-issue Aisha’s device certificate (Device CA 2)</h2>
               <p className="wb-rec-why">v14 only trusts Device CA 2. Aisha’s laptop still has a CA 1 certificate, so every sign-in is quarantined. A new certificate fixes her now and tests the likely cause.</p>
-              <Facts items={[['Impact', 'unblocks Aisha'], ['Risk', 'low · revertible'], ['Evidence', 'sign-in log + policy diff'], ['Time', 'about 2 min']]} />
+              <Facts items={[['Impact', 'Unblocks Aisha'], ['Risk', 'Low, revertible'], ['Evidence', 'Sign-in log, policy diff'], ['Time', 'About 2 min']]} />
               {preview && <PreviewChange fix={cert} />}
               <div className="wb-rec-actions">
                 <button type="button" className="ah-primary" disabled={running} onClick={() => setConfirming(cert)}>{running ? 'Running…' : 'Approve fix'}</button>
@@ -463,7 +463,7 @@ export function Workbench({ req, onPatch, onViewAsEmployee, onBack, initialTab }
 function AgentTile() { return <span className="wb-agent-tile" aria-hidden><AssistSparkle /></span>; }
 
 function Facts({ items }: { items: [string, string][] }) {
-  return <ul className="wb-facts">{items.map(([k, v]) => <li key={k}><span>{k}</span>{v}</li>)}</ul>;
+  return <dl className="wb-facts">{items.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
 }
 
 function PreviewChange({ fix }: { fix: Fix }) {

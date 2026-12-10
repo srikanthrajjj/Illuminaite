@@ -1,22 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
-import heroMp4 from './assets/hero.mp4';
-import heroWebm from './assets/hero.webm';
-import heroPoster from './assets/hero-poster.webp';
+import { useEffect, useState } from 'react';
 
-/* The ribbon waves, small, as a welcome while the workspace loads. Paused for reduced motion. */
-export function Waves({ className = 'wl-waves' }: { className?: string }) {
-  const v = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    const sync = () => { const el = v.current; if (!el) return; if (mq?.matches) el.pause(); else el.play().catch(() => {}); };
-    sync(); mq?.addEventListener?.('change', sync);
-    return () => mq?.removeEventListener?.('change', sync);
-  }, []);
+/* The Illuminaite sparkle, large and still, with a slow breath while loading. */
+export function SparkleMark({ className = 'wl-mark' }: { className?: string }) {
   return (
-    <video ref={v} className={className} poster={heroPoster} muted loop playsInline autoPlay aria-hidden tabIndex={-1} width={200} height={100}>
-      <source src={heroWebm} type="video/webm" />
-      <source src={heroMp4} type="video/mp4" />
-    </video>
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden focusable="false">
+      <path className="wl-mark-main" d="M11 2c.5 5.6 3 8.1 8.6 8.6-5.6.5-8.1 3-8.6 8.6-.5-5.6-3-8.1-8.6-8.6C8 10.1 10.5 7.6 11 2Z" />
+      <path className="wl-mark-small" d="M19.2 15.4c.2 2.1 1.1 3 3.2 3.2-2.1.2-3 1.1-3.2 3.2-.2-2.1-1.1-3-3.2-3.2 2.1-.2 3-1.1 3.2-3.2Z" />
+    </svg>
   );
 }
 
@@ -33,7 +23,7 @@ export function WelcomeLoader({ first, steps }: WelcomeLoaderProps) {
   const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   return (
     <div className="wl" role="status" aria-live="polite">
-      <Waves />
+      <SparkleMark />
       <p className="wl-greet">{greet}, {first}</p>
       <p className="wl-msg" key={i}>{steps[i]}</p>
       <span className="wl-bar" aria-hidden><span /></span>
