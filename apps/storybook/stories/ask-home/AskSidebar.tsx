@@ -25,12 +25,20 @@ export interface AskSidebarProps {
   brand?: ReactNode;
   /** Small control beside the logo, such as notifications. Hidden when the sidebar is a rail. */
   headerAction?: ReactNode;
+  /** Illuminaite conversations, ChatGPT-style: grouped by day, each group collapsible. Hidden on the rail. */
+  recents?: Recent[];
+  activeRecent?: string | null;
+  onOpenRecent?: (id: string) => void;
+  onRenameRecent?: (id: string, title: string) => void;
+  onDeleteRecent?: (id: string) => void;
 }
+
+export interface Recent { id: string; title: string }
 
 const badgeText = (n: number) => (n > 99 ? '99+' : String(n));
 
-export function AskSidebar({ collapsed: railed, onCollapsedChange, links, groups, active, onNavigate, workspace, brand, headerAction }: AskSidebarProps) {
-  const [open, setOpen] = useState<Record<string, boolean>>(() => Object.fromEntries(groups.map((g, i) => [g.id, i === 0])));
+export function AskSidebar({ collapsed: railed, onCollapsedChange, links, groups, active, onNavigate, workspace, brand, headerAction, recents, activeRecent, onOpenRecent, onRenameRecent, onDeleteRecent }: AskSidebarProps) {
+  const [open, setOpen] = useState<Record<string, boolean>>(() => Object.fromEntries(groups.map((g, i) => [g.id, i === 0 && !recents && false])));
   const [fly, setFly] = useState<string | null>(null);
   const closeTimer = useRef<number | undefined>(undefined);
   const flyId = useId();
@@ -52,6 +60,13 @@ export function AskSidebar({ collapsed: railed, onCollapsedChange, links, groups
   useEffect(() => setFly(null), [collapsed]);
   useEffect(() => () => { window.clearTimeout(peekTimer.current); window.clearTimeout(closeTimer.current); }, []);
 
+  // Claude/ChatGPT-style: the first few links, then "More" for the rest and the groups, so Recents has room.
+  const PRIMARY = 4;
+  const folds = !!recents && links.length > PRIMARY;
+  const hiddenActive = links.slice(PRIMARY).some((l) => l.id === active) || groups.some((g) => g.items.some((i) => i.id === active));
+  const [moreState, setMore] = useState(false);
+  const moreOpen = moreState || hiddenActive;
+  const hiddenBadges = links.slice(PRIMARY).reduce((a, l) => a + (l.badge ?? 0), 0);
   const renderLink = (l: NavLink) => {
     const Icon = navIcon(l.icon);
     const label = l.badge ? `${l.label}, ${l.badge} new` : l.label;
@@ -91,11 +106,23 @@ export function AskSidebar({ collapsed: railed, onCollapsedChange, links, groups
         </button>
       </div>
 
-      <ul className="as-list">{links.map(renderLink)}</ul>
-
-      <hr className="as-rule" />
-
       <ul className="as-list">
+        {(collapsed || !folds ? links : links.slice(0, PRIMARY)).map(renderLink)}
+        {!collapsed && folds && (
+          <li>
+            <button type="button" className="as-item as-more" aria-expanded={moreOpen} onClick={() => setMore(!moreOpen)}>
+              <span className="as-ico"><Dots className="as-more-ico" /></span>
+              <span className="as-label">{moreOpen ? 'Less' : 'More'}</span>
+              {!moreOpen && hiddenBadges > 0 && <span className="as-badge" aria-hidden>{badgeText(hiddenBadges)}</span>}
+            </button>
+          </li>
+        )}
+        {!collapsed && folds && moreOpen && links.slice(PRIMARY).map(renderLink)}
+      </ul>
+
+      {(collapsed || !folds || moreOpen) && <hr className="as-rule" />}
+
+      {(collapsed || !folds || moreOpen) && <ul className="as-list">
         {groups.map((g) => {
           const isOpen = !!open[g.id];
           const Icon = navIcon(collapsed || isOpen ? g.icon : g.iconClosed ?? g.icon);
@@ -159,7 +186,11 @@ export function AskSidebar({ collapsed: railed, onCollapsedChange, links, groups
             </li>
           );
         })}
-      </ul>
+      </ul>}
+
+      {!collapsed && recents && onOpenRecent && (
+        <Recents items={recents} active={activeRecent ?? null} onOpen={onOpenRecent} onRename={onRenameRecent} onDelete={onDeleteRecent} />
+      )}
 
       <div className="as-foot">
         <button type="button" className="as-account" onClick={workspace.onClick} aria-haspopup={workspace.menu ? 'menu' : undefined} aria-expanded={workspace.menu ? !!workspace.menuOpen : undefined}
@@ -178,4 +209,55 @@ export function AskSidebar({ collapsed: railed, onCollapsedChange, links, groups
     {workspace.menuOpen && workspace.menu}
     </div>
   );
+}
+
+const RECENT_LIMIT = 8;
+function Recents({ items, active, onOpen, onRename, onDelete }: { items: Recent[]; active: string | null; onOpen: (id: string) => void; onRename?: (id: string, t: string) => void; onDelete?: (id: string) => void }) {
+  const [all, setAll] = useState(false);
+  const [menu, setMenu] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [draft, setDraft] = useState('');
+  useEffect(() => {
+    if (!menu) return;
+    const off = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest?.('.as-rc-menu, .as-rc-more')) setMenu(null); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(null); };
+    window.addEventListener('mousedown', off); window.addEventListener('keydown', esc);
+    return () => { window.removeEventListener('mousedown', off); window.removeEventListener('keydown', esc); };
+  }, [menu]);
+  const save = (id: string) => { const t = draft.trim(); if (t) onRename?.(id, t); setEditing(null); };
+  const shown = all ? items : items.slice(0, RECENT_LIMIT);
+  return (
+    <section className="as-recents" aria-label="Recents">
+      <p className="as-rc-title">Recents</p>
+      {items.length === 0 && <p className="as-rc-empty">Your conversations with Illuminaite show here.</p>}
+      <ul className="as-subs">
+        {shown.map((r) => (
+          <li key={r.id} className="as-rc" data-menu={menu === r.id || undefined}>
+            {editing === r.id ? (
+              <input className="as-rc-input" aria-label="Rename conversation" autoFocus value={draft} onChange={(e) => setDraft(e.target.value)}
+                onBlur={() => save(r.id)} onKeyDown={(e) => { if (e.key === 'Enter') save(r.id); if (e.key === 'Escape') setEditing(null); }} />
+            ) : (
+              <button type="button" className="as-sub as-rc-btn" aria-current={active === r.id ? 'page' : undefined} title={r.title} onClick={() => onOpen(r.id)}>{r.title}</button>
+            )}
+            {editing !== r.id && (onRename || onDelete) && (
+              <button type="button" className="as-rc-more" aria-label={`Options for ${r.title}`} aria-haspopup="menu" aria-expanded={menu === r.id} onClick={() => setMenu(menu === r.id ? null : r.id)}><Dots /></button>
+            )}
+            {menu === r.id && (
+              <div className="as-rc-menu" role="menu">
+                {onRename && <button type="button" role="menuitem" onClick={() => { setDraft(r.title); setEditing(r.id); setMenu(null); }}>Rename</button>}
+                {onDelete && <button type="button" role="menuitem" data-danger onClick={() => { onDelete(r.id); setMenu(null); }}>Delete</button>}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      {items.length > RECENT_LIMIT && (
+        <button type="button" className="as-sub as-rc-toggle" aria-expanded={all} onClick={() => setAll((a) => !a)}>{all ? 'Show less' : 'Show more'}</button>
+      )}
+    </section>
+  );
+}
+
+function Dots({ className }: { className?: string }) {
+  return <svg className={className} viewBox="0 0 16 16" width="16" height="16" aria-hidden><circle cx="3.5" cy="8" r="1.2" fill="currentColor" /><circle cx="8" cy="8" r="1.2" fill="currentColor" /><circle cx="12.5" cy="8" r="1.2" fill="currentColor" /></svg>;
 }

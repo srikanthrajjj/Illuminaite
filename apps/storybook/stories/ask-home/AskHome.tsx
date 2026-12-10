@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { AskSidebar, type NavGroup, type NavLink } from './AskSidebar';
+import { AskSidebar, type NavGroup, type NavLink, type Recent } from './AskSidebar';
 import { Glyph, LineIcon, type DuoIconName } from './icons';
 import logo from './assets/logo-light.png';
 import logoDark from './assets/logo-dark.png';
@@ -29,12 +29,40 @@ import './vpn-journey.css';
  * StarterCard, RunCard (check list + proposal + approval).
  */
 
+type Convo = Recent & { ask: string };
+const SEED_CONVOS: Convo[] = [
+  { id: 'c-vpn', title: 'VPN won’t connect', ask: 'My VPN connects but I can’t reach the intranet or shared drives.' },
+  { id: 'c-slow', title: 'Laptop running slow', ask: 'My laptop has been really slow since yesterday.' },
+  { id: 'c-acrobat', title: 'Access to Adobe Acrobat', ask: 'I need access to Adobe Acrobat.' },
+  { id: 'c-email', title: 'Set up work email on my new phone', ask: 'How do I set up work email on my new phone?' },
+  { id: 'c-printer', title: 'Office printer not printing', ask: 'The office printer is not printing my documents.' },
+  { id: 'c-teams', title: 'Teams calls dropping in Manchester', ask: 'Teams calls keep dropping in the Manchester office.' },
+  { id: 'c-mfa', title: 'New phone for MFA', ask: 'I got a new phone and need to move my MFA app.' },
+  { id: 'c-sf', title: 'Salesforce access for Tom Reid', ask: 'Tom Reid in my team needs Salesforce access.' },
+  { id: 'c-desk', title: 'Book a desk in London', ask: 'How do I book a desk in the London office?' },
+  { id: 'c-pw', title: 'Password expiry warning', ask: 'I keep getting a password expiry warning.' },
+];
+/** Rahul's conversations open the place where that work lives. */
+type AgentGo = 'mi' | 'case' | WbTab | 'home';
+const AGENT_CONVOS: (Recent & { go: AgentGo })[] = [
+  { id: 'a-mi', title: 'MI-0042 VPN outage', go: 'mi' },
+  { id: 'a-aisha', title: 'Why is Aisha’s VPN failing?', go: 'case' },
+  { id: 'a-policy', title: 'Compare gateway policy v13 and v14', go: 'policy' },
+  { id: 'a-trace', title: 'Sign-in trace for aisha.khan', go: 'trace' },
+  { id: 'a-reports', title: 'Related VPN reports today', go: 'reports' },
+  { id: 'a-4471', title: 'Impact of Change 4471', go: 'policy' },
+  { id: 'a-ca2', title: 'Device CA 2 rollout for Fundraising', go: 'case' },
+  { id: 'a-lon2', title: 'LON-2 gateway latency check', go: 'home' },
+  { id: 'a-wifi', title: 'Wi-Fi drops in the Manchester office', go: 'home' },
+  { id: 'a-weekly', title: 'Weekly network health summary', go: 'home' },
+];
+
 export const LINKS: NavLink[] = [
   { id: 'home', label: 'Home', icon: 'home' },
   { id: 'requests', label: 'My requests', icon: 'requests', badge: 2 },
   { id: 'approvals', label: 'Approvals', icon: 'approvals', badge: 1, badgeTone: 'attention' },
   { id: 'updates', label: 'Updates', icon: 'inbox', badge: 12 },
-  { id: 'recent', label: 'Recent', icon: 'recent' },
+  { id: 'recent', label: 'Recently viewed', icon: 'recent' },
   { id: 'knowledge', label: 'Knowledge', icon: 'knowledge' },
 ];
 
@@ -179,9 +207,25 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
 
   /** Every ask opens a conversation, driven by the playbook its intent maps to. */
   const [journey, setJourney] = useState<{ ask: string; pb: Playbook; n: number } | null>(null);
-  const start = (text: string) => {
+  /* Sidebar Recents: Aisha's Illuminaite conversations, newest first. Opening one replays it in the conversation view. */
+  const [convos, setConvos] = useState<Convo[]>(SEED_CONVOS);
+  const [activeConvo, setActiveConvo] = useState<string | null>(null);
+  const [agentConvos, setAgentConvos] = useState(AGENT_CONVOS);
+  const [agentActive, setAgentActive] = useState<string | null>(null);
+  const start = (text: string, convoId?: string) => {
     const t = text.trim();
     if (!t) return;
+    if (persona === 'employee') {
+      if (convoId) setActiveConvo(convoId);
+      else {
+        const k = readIntent(t)?.key ?? 'general';
+        const pbTitle = playbookFor(k, t).title;
+        const title = k === 'vpn' && miKnown(mi) ? 'VPN known issue' : k === 'general' || /the app/.test(pbTitle) ? (t.length > 42 ? `${t.slice(0, 40).trim()}…` : t) : pbTitle;
+        const id = `c-${Date.now()}`;
+        setConvos((cs) => [{ id, title, ask: t }, ...cs]);
+        setActiveConvo(id);
+      }
+    }
     if (persona === 'employee' && readIntent(t)?.key === 'vpn' && miKnown(mi)) {
       setKnown(t); setJourney(null); setQ(''); setPicked(null);
       setMi((x) => ({ ...x, deflected: x.deflected + 1 }));
@@ -231,6 +275,14 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
   const openList = requests.filter((r) => r.status !== 'completed');
   const attn = requests.filter((r) => r.status === 'attention');
   const openRequest = (id: string) => { setActive('requests'); setJourney(null); setKnown(null); setOpenReq(id); };
+  const openConvo = (id: string) => { const cv = convos.find((x) => x.id === id); if (!cv) return; setActive('home'); setOpenReq(undefined); setOpenArticle(undefined); start(cv.ask, id); };
+  const openAgentConvo = (id: string) => {
+    const cv = agentConvos.find((x) => x.id === id); if (!cv) return;
+    setActive('workbench'); setAgentActive(id);
+    if (cv.go === 'mi') { setCaseOpen(false); setMiOpen(true); }
+    else if (cv.go === 'home') { setCaseOpen(false); setMiOpen(false); }
+    else { setMiOpen(false); setCaseTab(cv.go === 'case' ? undefined : cv.go); setCaseOpen(true); }
+  };
   const openArticleById = (id: string) => { setActive('knowledge'); setJourney(null); setOpenReq(undefined); setOpenArticle(id); };
   const act = (label: string, onClick: () => void) => <button type="button" className="wb-ai-act" onClick={onClick}>{label} <G.chevronRight /></button>;
   const reqLines = (list: Req[]) => (
@@ -319,7 +371,7 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
       }
     : view === 'recent'
     ? {
-        id: 'recent', label: 'On Recent',
+        id: 'recent', label: 'On Recently viewed',
         intro: <p>Here’s what you worked on this week. Want to pick something up again?</p>,
         suggestions: [
           { label: 'Continue the VPN request', go: () => openRequest('R-2041') },
@@ -351,6 +403,14 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
         groups={persona === 'agent' ? AGENT_GROUPS : GROUPS}
         active={active}
         onNavigate={navigate}
+        recents={persona === 'employee' ? convos : agentConvos}
+        activeRecent={persona === 'employee' ? (view === 'home' && (journey || known) ? activeConvo : null) : (view === 'workbench' && (caseOpen || miOpen) ? agentActive : null)}
+        onOpenRecent={persona === 'employee' ? openConvo : openAgentConvo}
+        onRenameRecent={(id, title) => { if (persona === 'employee') setConvos((cs) => cs.map((x) => (x.id === id ? { ...x, title } : x))); else setAgentConvos((cs) => cs.map((x) => (x.id === id ? { ...x, title } : x))); }}
+        onDeleteRecent={(id) => {
+          if (persona === 'agent') { setAgentConvos((cs) => cs.filter((x) => x.id !== id)); return; }
+          setConvos((cs) => cs.filter((x) => x.id !== id)); if (id === activeConvo) { setJourney(null); setKnown(null); setActiveConvo(null); }
+        }}
         workspace={{
           name: who.name, initial: who.initials, title: persona === 'agent' ? 'Network Support · L2' : 'Fundraising Lead',
           onClick: () => setMenu((m) => !m), menuOpen: menu,
@@ -397,7 +457,7 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
             ? <MajorIncident key="mi" state={mi} setState={setMi} aisha={requests.find((r) => r.id === 'R-2041')!} onPatchAisha={(p) => patchRequest('R-2041', p)} onUpdate={(u) => setUpdates((us) => [u, ...us])}
                 onBack={() => setMiOpen(false)} onOpenCase={() => { setMiOpen(false); setCaseTab(undefined); setCaseOpen(true); }} onViewAsEmployee={() => switchPersona('employee', 'requests', 'R-2041')} />
           : caseOpen
-            ? <Workbench key="wb" initialTab={caseTab} req={requests.find((r) => r.id === 'R-2041')!} onPatch={(p) => patchRequest('R-2041', p)} onBack={() => setCaseOpen(false)} onViewAsEmployee={() => switchPersona('employee', 'requests', 'R-2041')} />
+            ? <Workbench key={`wb-${caseTab ?? "brief"}`} initialTab={caseTab} req={requests.find((r) => r.id === 'R-2041')!} onPatch={(p) => patchRequest('R-2041', p)} onBack={() => setCaseOpen(false)} onViewAsEmployee={() => switchPersona('employee', 'requests', 'R-2041')} />
             : welcoming ? <WelcomeLoader key="wl-ag" first={AGENT.name.split(' ')[0]!} steps={['Loading your network workspace…', 'Checking your queue and escalations…', 'Reading gateway health…', 'Almost ready']} />
             : <AgentHome key="ag" req={requests.find((r) => r.id === 'R-2041')!} onOpen={(t) => { setCaseTab(t); setCaseOpen(true); }}
                 incident={mi.dismissed ? null : { stage: miStage(mi) === 'candidate' ? 'candidate' : miStage(mi) === 'resolved' ? 'resolved' : 'open', status: miStatus(mi), count: mi.count, closed: mi.count - mi.reopened.length - (requests.find((r) => r.id === 'R-2041')!.statusText === 'Reopened' ? 1 : 0), p1: mi.escalated }}

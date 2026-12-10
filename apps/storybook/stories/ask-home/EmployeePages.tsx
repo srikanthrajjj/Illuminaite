@@ -176,7 +176,7 @@ export function RecentPage({ onOpenRequest, onOpenArticle, onOpenApprovals }: { 
   return (
     <div className="mr ep">
       <section className="mr-main" aria-labelledby="ep-rc">
-        <Head id="ep-rc" title="Recent" sub="Pick up where you left off: conversations, requests and articles from the last seven days." />
+        <Head id="ep-rc" title="Recently viewed" sub="Requests and articles you opened in the last seven days. Your conversations are under Recents in the sidebar." />
         <Tabs label="Filter recent" value={tab} onChange={setTab} tabs={[
           { id: 'all', label: 'All', n: RECENT.length },
           { id: 'conversation', label: 'Conversations', n: n('conversation') },
