@@ -488,9 +488,13 @@ export function MajorIncident({ state: s, setState, aisha, onPatchAisha, onUpdat
                 </div>
               </div>
             )}
-            {!composing && (s.broadcasts.length > 0
-              ? <p className="mi-last"><time>{s.broadcasts[0]!.at}</time><span className="mi-last-text">{s.broadcasts[0]!.text}</span><span className="wb-muted">{s.broadcasts[0]!.to} people{s.broadcasts.length > 1 ? ` · ${s.broadcasts.length - 1} earlier` : ''}</span></p>
-              : <p className="mi-last mi-last-none">No update sent yet.</p>)}
+            {!composing && (
+              <div className="mi-last-panel">
+                {s.broadcasts.length > 0
+                  ? <><p className="mi-last-meta">Last sent {s.broadcasts[0]!.at} to {s.broadcasts[0]!.to} people{s.broadcasts.length > 1 ? ` · ${s.broadcasts.length - 1} earlier` : ''}</p><p className="mi-last-text">{s.broadcasts[0]!.text}</p></>
+                  : <><p className="mi-last-meta">Nothing sent yet</p><p className="mi-last-text mi-last-none">People affected haven’t heard from IT about this incident. Illuminaite has a draft ready.</p></>}
+              </div>
+            )}
           </section>
         )}
 

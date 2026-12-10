@@ -19,6 +19,7 @@ const Mark = ({ s }: { s: Ci['status'] }) => <span className="cm-mark" data-s={s
 const name = (id: string) => ciById(id)?.name ?? id;
 
 /* ---------- Affected path strip ---------- */
+const STEP_STATE = { ok: 'Connected', fail: 'Certificate rejected', unreached: 'Not reached' } as const;
 export function AffectedPath({ onPick, highlight = [], selected, onExplore, title = 'Affected path' }: { onPick: (id: string) => void; highlight?: string[]; selected?: string | null; onExplore?: () => void; title?: string }) {
   const hl = new Set(highlight);
   const [apps, setApps] = useState(false);
@@ -38,29 +39,35 @@ export function AffectedPath({ onPick, highlight = [], selected, onExplore, titl
         <h2 id="cm-path-h" className="wb-eyebrow">{title}</h2>
         <span className="cm-head-end"><span className="cm-sample-text">Sample data</span>{onExplore && <button type="button" className="wb-link" onClick={onExplore}>Open in Infrastructure <Glyph.chevronRight /></button>}</span>
       </div>
-      <ol className="cm-path-row" aria-label="From the laptop to the apps">
-        {AFFECTED_PATH.map((p) => (
-          <Fragment key={p.id}>
-            <li className="cm-path-cell">
-              <button type="button" className="cm-node" data-state={p.id === 'gw-lon2' ? 'fail' : reached(p.id) ? undefined : 'unreached'} data-hl={hl.has(p.id) || undefined} aria-pressed={selected === p.id} onClick={() => onPick(p.id)}>{p.label}</button>
-            </li>
-            <li className="cm-link" data-broken={p.id === PATH_BROKEN_AFTER || undefined} aria-label={p.id === PATH_BROKEN_AFTER ? 'Certificate rejected' : 'then'}>
-              {p.id === PATH_BROKEN_AFTER && <em>Certificate rejected</em>}
-            </li>
-          </Fragment>
-        ))}
-        <li className="cm-path-cell cm-apps" ref={appsRef}>
-          <button type="button" className="cm-node" data-state="unreached" data-hl={appsOn || undefined} aria-expanded={apps} aria-haspopup="true" onClick={() => setApps(!apps)}>{PATH_SERVICES.length} apps</button>
-          {apps && (
-            <div className="cm-apps-menu" role="menu">
-              {PATH_SERVICES.map((id) => <button key={id} type="button" role="menuitem" aria-pressed={selected === id} onClick={() => { setApps(false); onPick(id); }}>{name(id)}</button>)}
-            </div>
-          )}
-        </li>
-      </ol>
-      <p className="cm-path-note">
-        Rejected at gateway vpn-lon-2 by policy v14 (changed 07:40). Sign-in and MFA pass. Select a step for details.
-      </p>
+      <div className="cm-path-panel">
+        <ol className="cm-steps" aria-label="From the laptop to the apps">
+          {AFFECTED_PATH.map((p) => {
+            const st = p.id === 'gw-lon2' ? 'fail' : reached(p.id) ? 'ok' : 'unreached';
+            return (
+              <li key={p.id} className="cm-step" data-state={st}>
+                <button type="button" className="cm-node" data-hl={hl.has(p.id) || undefined} aria-pressed={selected === p.id} onClick={() => onPick(p.id)}>
+                  <span className="cm-step-bar" aria-hidden />
+                  <b>{p.label}</b>
+                  <span className="cm-step-state">{STEP_STATE[st]}</span>
+                </button>
+              </li>
+            );
+          })}
+          <li className="cm-step cm-apps" data-state="unreached" ref={appsRef}>
+            <button type="button" className="cm-node" data-hl={appsOn || undefined} aria-expanded={apps} aria-haspopup="true" onClick={() => setApps(!apps)}>
+              <span className="cm-step-bar" aria-hidden />
+              <b>{PATH_SERVICES.length} apps <Glyph.chevronDown className="cm-step-chev" /></b>
+              <span className="cm-step-state">{STEP_STATE.unreached}</span>
+            </button>
+            {apps && (
+              <div className="cm-apps-menu" role="menu">
+                {PATH_SERVICES.map((id) => <button key={id} type="button" role="menuitem" aria-pressed={selected === id} onClick={() => { setApps(false); onPick(id); }}>{name(id)}</button>)}
+              </div>
+            )}
+          </li>
+        </ol>
+        <p className="cm-path-note">The gateway vpn-lon-2 rejects the laptop’s certificate under policy v14, changed at 07:40. Sign-in and MFA pass. Select a step for details.</p>
+      </div>
     </section>
   );
 }
