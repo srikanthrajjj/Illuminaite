@@ -7,6 +7,8 @@ import { VpnJourney } from './VpnJourney';
 import { playbookFor, type Playbook } from './playbooks';
 import { Workbench, type Tab as WbTab } from './Workbench';
 import { ChangesPage, InfraExplorer } from './Cmdb';
+import { EscalationsPage, QueueItemPage, QueuePage } from './QueuePages';
+import { ESCALATIONS, QUEUE, TEAM_ITEMS, type Escalation, type QItem } from './queue-data';
 import { AgentHome } from './AgentHome';
 import { HomeHero } from './HomeHero';
 import { WelcomeLoader } from './WelcomeLoader';
@@ -147,6 +149,8 @@ export interface AskHomeProps {
   initialCase?: boolean;
   /** Agent persona: open straight into the possible major incident (MI-0042). */
   initialIncident?: boolean;
+  /** Rahul's starting page: 'workbench' (home), 'queue' or 'escalations'. */
+  initialAgentPage?: string;
   /** Open a request's detail panel on load (My requests). */
   initialRequest?: string;
   mode?: 'light' | 'dark';
@@ -154,8 +158,8 @@ export interface AskHomeProps {
   welcome?: boolean;
 }
 
-export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: collapsedArg = false, initialAsk, initialView = 'home', initialRequest, mode: modeArg = 'light', initialPersona = 'employee', initialCase = false, initialIncident = false, welcome: welcomeArg = true }: AskHomeProps) {
-  const [welcoming, setWelcoming] = useState(welcomeArg && !initialCase && !initialIncident && initialView === 'home' && !initialAsk);
+export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: collapsedArg = false, initialAsk, initialView = 'home', initialRequest, mode: modeArg = 'light', initialPersona = 'employee', initialCase = false, initialIncident = false, initialAgentPage = 'workbench', welcome: welcomeArg = true }: AskHomeProps) {
+  const [welcoming, setWelcoming] = useState(welcomeArg && !initialCase && !initialIncident && initialView === 'home' && !initialAsk && initialAgentPage === 'workbench');
   useEffect(() => { if (!welcoming) return; const t = window.setTimeout(() => setWelcoming(false), 1900); return () => window.clearTimeout(t); }, [welcoming]);
   const [caseOpen, setCaseOpen] = useState(initialCase);
   const [miOpen, setMiOpen] = useState(initialIncident);
@@ -165,6 +169,10 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
   const [known, setKnown] = useState<string | null>(null);
   const [caseTab, setCaseTab] = useState<WbTab | undefined>(undefined);
   const [infraFocus, setInfraFocus] = useState<string | null>(null);
+  const [queue, setQueue] = useState<QItem[]>(QUEUE);
+  const [escal, setEscal] = useState<Escalation[]>(ESCALATIONS);
+  const [openItem, setOpenItem] = useState<string | undefined>(undefined);
+  const patchItem = (id: string, p: Partial<QItem>) => setQueue((qs) => qs.map((x) => (x.id === id ? { ...x, ...p } : x)));
   const explore = (id?: string) => { setCaseOpen(false); setMiOpen(false); setInfraFocus(id ?? null); setActive('infra'); };
   const [persona, setPersona] = useState<Persona>(initialPersona);
   const [menu, setMenu] = useState(false);
@@ -175,7 +183,7 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
     return () => window.removeEventListener('mousedown', close);
   }, [menu]);
   const [collapsed, setCollapsed] = useState(collapsedArg);
-  const [active, setActive] = useState(initialPersona === 'agent' ? 'workbench' : initialView === 'requests' ? 'requests' : 'home');
+  const [active, setActive] = useState(initialPersona === 'agent' ? initialAgentPage : initialView === 'requests' ? 'requests' : 'home');
   const [openReq, setOpenReq] = useState(initialRequest);
   const [requests, setRequests] = useState<Req[]>(REQUESTS);
   const patchRequest = (id: string, p: Partial<Req>) => setRequests((rs) => rs.map((r) => (r.id === id ? { ...r, ...p } : r)));
@@ -192,14 +200,28 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
     : l.id === 'updates' ? { ...l, badge: upUnread || undefined }
     : l));
   const decide = (id: string, state: 'approved' | 'declined') => setApprovals((as) => as.map((a) => (a.id === id ? { ...a, state, decidedAt: 'Just now' } : a)));
+  const r2041 = requests.find((r) => r.id === 'R-2041')!;
+  const queueLive = queue.map((x) => (x.id === 'R-2041' && r2041.status === 'completed' ? { ...x, status: 'resolved' as const, statusText: 'Resolved', withWho: '—' } : x));
+  const itemObj = openItem ? queueLive.find((x) => x.id === openItem) ?? TEAM_ITEMS.find((x) => x.id === openItem) : undefined;
+  const openQueueItem = (i: { id: string; open: string }) => {
+    if (i.open === 'case') { setCaseTab(undefined); setCaseOpen(true); }
+    else if (i.open === 'mi') setMiOpen(true);
+    else { setOpenItem(i.id); document.querySelector('.ah-main')?.scrollTo({ top: 0 }); }
+  };
+  const takeEscalation = (e: Escalation) => {
+    setEscal((es) => es.map((x) => (x.id === e.id ? { ...x, bucket: 'you', to: 'You', state: 'Taken by you' } : x)));
+    const t = TEAM_ITEMS.find((x) => x.id === e.ref);
+    if (t && !queue.some((x) => x.id === t.id)) setQueue((qs) => [...qs, { ...t, withWho: 'You', latest: { at: 'Now', who: 'Rahul Sharma', text: 'Took this from the Network team escalations.' } }]);
+  };
+  const agentLinks = AGENT_LINKS.map((l) => (l.id === 'queue' ? { ...l, badge: queueLive.filter((x) => x.status !== 'resolved').length } : l.id === 'escalations' ? { ...l, badge: escal.filter((x) => x.bucket === 'you').length || undefined } : l));
   const openReqObj = openReq ? requests.find((r) => r.id === openReq) : undefined;
   type EmpView = 'home' | 'requests' | 'approvals' | 'updates' | 'recent' | 'knowledge';
   const EMP_VIEWS: EmpView[] = ['requests', 'approvals', 'updates', 'recent', 'knowledge'];
   const view: EmpView | 'workbench' = persona === 'agent' ? 'workbench' : (EMP_VIEWS as string[]).includes(active) ? (active as EmpView) : 'home';
   const articleObj = view === 'knowledge' && openArticle ? ARTICLES.find((a) => a.id === openArticle) : undefined;
-  const switchPersona = (p: Persona, to?: string, req?: string) => { if (welcomeArg && !to) setWelcoming(true); setPersona(p); setCaseOpen(false); setMiOpen(false); setMenu(false); setJourney(null); setKnown(null); setActive(to ?? (p === 'agent' ? 'workbench' : 'home')); setOpenReq(req); };
+  const switchPersona = (p: Persona, to?: string, req?: string) => { setOpenItem(undefined); if (welcomeArg && !to) setWelcoming(true); setPersona(p); setCaseOpen(false); setMiOpen(false); setMenu(false); setJourney(null); setKnown(null); setActive(to ?? (p === 'agent' ? 'workbench' : 'home')); setOpenReq(req); };
   const who = persona === 'agent' ? { name: AGENT.name, initials: AGENT.initials } : { name, initials };
-  const navigate = (id: string) => { setActive(id); setJourney(null); setKnown(null); setCaseOpen(false); setMiOpen(false); setOpenReq(undefined); setOpenArticle(undefined); };
+  const navigate = (id: string) => { setOpenItem(undefined); setActive(id); setJourney(null); setKnown(null); setCaseOpen(false); setMiOpen(false); setOpenReq(undefined); setOpenArticle(undefined); };
   const [q, setQ] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -285,7 +307,7 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
     setActive('workbench'); setAgentActive(id);
     if (cv.go === 'changes' || cv.go === 'infra') { setCaseOpen(false); setMiOpen(false); setInfraFocus(cv.go === 'infra' ? 'gw-lon2' : null); setActive(cv.go); return; }
     if (cv.go === 'mi') { setCaseOpen(false); setMiOpen(true); }
-    else if (cv.go === 'home') { setCaseOpen(false); setMiOpen(false); }
+    else if (cv.go === 'home') { setCaseOpen(false); setMiOpen(false); setOpenItem(undefined); setActive('workbench'); }
     else { setMiOpen(false); setCaseTab(cv.go === 'case' ? undefined : cv.go); setCaseOpen(true); }
   };
   const openArticleById = (id: string) => { setActive('knowledge'); setJourney(null); setOpenReq(undefined); setOpenArticle(id); };
@@ -397,7 +419,8 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
       };
   // Both home pages already have the ask bar, so the floating assistant button is hidden there.
   const agentPage = persona === 'agent' && !caseOpen && !miOpen && (active === 'infra' || active === 'changes');
-  const onHome = (view === 'home' && !journey && !known) || (view === 'workbench' && !caseOpen && !miOpen && !agentPage);
+  const agentList = persona === 'agent' && !caseOpen && !miOpen && (active === 'queue' || active === 'escalations');
+  const onHome = (view === 'home' && !journey && !known) || (view === 'workbench' && !caseOpen && !miOpen && !agentPage && !agentList);
   const showGlobalAssist = !(view === 'workbench' && (caseOpen || miOpen)) && !agentPage && !onHome && !(view === 'home' && (journey || known)) && !welcoming;
 
   return (
@@ -405,7 +428,7 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
       <AskSidebar
         collapsed={collapsed}
         onCollapsedChange={setCollapsed}
-        links={persona === 'agent' ? AGENT_LINKS : links}
+        links={persona === 'agent' ? agentLinks : links}
         groups={persona === 'agent' ? AGENT_GROUPS : GROUPS}
         active={active}
         onNavigate={navigate}
@@ -444,6 +467,12 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
               <span className="ah-crumb-title"><span className="ah-crumb-parent">My requests</span><Glyph.chevronRight className="ah-crumb-sep" />{openReqObj.title}</span>
             </div>
           )}
+          {agentList && itemObj && (
+            <div className="ah-crumb">
+              <button type="button" className="ah-back" aria-label={`Back to ${active === 'queue' ? 'My queue' : 'Escalations'}`} data-tip={active === 'queue' ? 'My queue' : 'Escalations'} onClick={() => setOpenItem(undefined)}><Glyph.arrowUp className="ah-back-ico" /></button>
+              <span className="ah-crumb-title"><span className="ah-crumb-parent">{active === 'queue' ? 'My queue' : 'Escalations'}</span><Glyph.chevronRight className="ah-crumb-sep" />{itemObj.title}</span>
+            </div>
+          )}
           {articleObj && (
             <div className="ah-crumb">
               <button type="button" className="ah-back" aria-label="Back to Knowledge" data-tip="Knowledge" onClick={() => setOpenArticle(undefined)}><Glyph.arrowUp className="ah-back-ico" /></button>
@@ -466,6 +495,9 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
             ? <Workbench key={`wb-${caseTab ?? "brief"}`} initialTab={caseTab} req={requests.find((r) => r.id === 'R-2041')!} onPatch={(p) => patchRequest('R-2041', p)} onBack={() => setCaseOpen(false)} onViewAsEmployee={() => switchPersona('employee', 'requests', 'R-2041')} onExplore={explore} />
             : active === 'infra' ? <InfraExplorer key={`infra-${infraFocus ?? ''}`} initialFocus={infraFocus} />
             : active === 'changes' ? <ChangesPage key="changes" />
+            : agentList && itemObj ? <QueueItemPage key={`qi-${itemObj.id}`} item={itemObj} onPatch={(p) => (queue.some((x) => x.id === itemObj.id) ? patchItem(itemObj.id, p) : setQueue((qs) => [...qs, { ...itemObj, ...p }]))} onOpenMi={() => setMiOpen(true)} />
+            : active === 'queue' ? <QueuePage key="queue" items={queueLive} onOpen={openQueueItem} />
+            : active === 'escalations' ? <EscalationsPage key="esc" items={escal} onOpen={(e) => openQueueItem({ id: e.ref, open: e.open })} onTake={takeEscalation} />
             : welcoming ? <WelcomeLoader key="wl-ag" first={AGENT.name.split(' ')[0]!} steps={['Loading your network workspace…', 'Checking your queue and escalations…', 'Reading gateway health…', 'Almost ready']} />
             : <AgentHome key="ag" req={requests.find((r) => r.id === 'R-2041')!} onOpen={(t) => { setCaseTab(t); setCaseOpen(true); }}
                 incident={mi.dismissed ? null : { stage: miStage(mi) === 'candidate' ? 'candidate' : miStage(mi) === 'resolved' ? 'resolved' : 'open', status: miStatus(mi), count: mi.count, closed: mi.count - mi.reopened.length - (requests.find((r) => r.id === 'R-2041')!.statusText === 'Reopened' ? 1 : 0), p1: mi.escalated }}

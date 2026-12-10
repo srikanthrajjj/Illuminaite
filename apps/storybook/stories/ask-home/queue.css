@@ -1,0 +1,46 @@
+/* Rahul's My queue + Escalations. Builds on my-requests.css and employee-pages.css. */
+.qp-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0 4px; }
+.qp-tools .mi-search { flex: 0 1 380px; }
+.qp-count { font-size: 13px; color: var(--ah-ink-3); }
+.qp-sub { margin: 14px 12px 4px; font-size: 14px; color: var(--ah-ink-2); }
+
+.qp-cols, .qp-row { display: grid; grid-template-columns: minmax(0, 1fr) 72px 124px 168px 112px 16px; align-items: center; gap: 16px; }
+.qp-cols { padding: 10px 12px 8px; border-bottom: 1px solid var(--ah-line); font-size: 12.5px; font-weight: 500; color: var(--ah-ink-3); }
+.qp-row, .qe-row { width: 100%; padding: 14px 12px; border: 0; border-radius: 12px; background: transparent; color: var(--ah-ink); font: inherit; text-align: left; cursor: pointer; }
+.qp-row:hover, .qe-row:hover { background: rgb(255 255 255 / .7); }
+.ah[data-mode='dark'] .qp-row:hover, .ah[data-mode='dark'] .qe-row:hover { background: var(--ah-panel); }
+.qp-row:focus-visible, .qe-row:focus-visible { outline: 2px solid var(--ah-green); outline-offset: -2px; }
+.qp-row:hover .mr-row-chev, .qe-row:hover .mr-row-chev { transform: translateX(2px); color: var(--ah-ink); }
+.qp-row .mr-row-title, .qe-row .mr-row-title { font-size: 15px; }
+
+.qp-prio { font-size: 13.5px; font-weight: 500; color: var(--ah-ink-2); }
+.qp-prio[data-p='P1'], .qp-prio[data-p='High'] { color: var(--ah-ink); font-weight: 650; }
+.qp-sla { font-size: 13.5px; color: var(--ah-ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.qp-sla[data-tone='warn'] { color: #8a4b00; font-weight: 600; }
+.qp-sla[data-tone='bad'] { color: #b3261e; font-weight: 600; }
+.ah[data-mode='dark'] .qp-sla[data-tone='warn'] { color: #ffc56b; }
+.ah[data-mode='dark'] .qp-sla[data-tone='bad'] { color: #ff8a80; }
+.qp-status { justify-self: start; }
+.mr-status[data-status='new'] { background: transparent; color: var(--ah-ink-2); box-shadow: inset 0 0 0 1px var(--ah-line); }
+.qp-with { font-size: 13.5px; color: var(--ah-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Escalations: reason line under the title, action sits outside the row button */
+.qe-item { position: relative; }
+.qe-cols, .qe-row { display: grid; grid-template-columns: minmax(0, 1fr) 72px 124px 150px 16px; align-items: center; gap: 16px; }
+.qe-reason { margin-top: 2px; font-size: 14px; line-height: 1.45; color: var(--ah-ink-2); }
+.qe-act { padding: 0 12px 14px; margin-top: -4px; }
+
+/* Lean item page */
+.qi .mr-main { max-width: 820px; }
+.qi-head h1 { margin: 6px 0 0; font-size: clamp(26px, 2.6vw, 32px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
+.qi-facts { margin-top: 22px; }
+.qi-sec { margin-top: 26px; }
+.qi-sec h2 { margin: 0 0 6px; font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
+.qi-sec p { margin: 0 0 12px; font-size: 15px; line-height: 1.55; color: var(--ah-ink); }
+.qi-when { display: block; margin-bottom: 2px; font-size: 13px; color: var(--ah-ink-3); }
+
+@media (max-width: 900px) {
+  .qp-cols { display: none; }
+  .qp-row, .qe-row { grid-template-columns: minmax(0, 1fr) auto 16px; }
+  .qp-row .qp-prio, .qp-row .qp-with, .qp-row .qp-status, .qe-row .qp-prio, .qe-row .qp-with { display: none; }
+}

@@ -23,6 +23,12 @@ export const NetworkCase: Story = { name: 'Network workbench, R-2041', args: { i
 /** Workbench in dark mode. */
 export const MajorIncidentStory: Story = { name: 'Major incident, MI-0042', args: { initialPersona: 'agent', initialIncident: true } };
 
+/** Rahul's queue: requests assigned to him, most urgent SLA first. */
+export const NetworkQueue: Story = { name: 'Network queue', args: { initialPersona: 'agent', initialAgentPage: 'queue', welcome: false } };
+
+/** Escalations to Rahul and the Network team. */
+export const NetworkEscalations: Story = { name: 'Network escalations', args: { initialPersona: 'agent', initialAgentPage: 'escalations', welcome: false } };
+
 export const NetworkWorkbenchDark: Story = { name: 'Network workbench, dark', args: { initialPersona: 'agent', mode: 'dark' } };
 
 /** Employee home: one question, one input, four starters. Type to see intent read live. */
