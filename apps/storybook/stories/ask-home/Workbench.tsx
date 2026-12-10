@@ -1,85 +1,103 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ThinkingIndicator } from '@illuminaite/ai';
+import { AssistDrawer, type AssistMsg } from './AssistDrawer';
 import { Glyph } from './icons';
 import type { Req } from './requests';
 import {
-  AGENT, FINDINGS_DRAFT, FIXES, GROUP_CHECK, POLICY_DIFF, REFRESH_STEPS, REPORTS, REQUESTER, TIMELINE, TRACE,
-  type Fix, type FixId,
+  AGENT, BASE_ACTIVITY, BASE_RUN, CLUSTER_BARS, EVIDENCE, FIXES, GROUP_CHECK, POLICY_DIFF, REASONING, REFRESH_STEPS, REPORTS, TRACE,
+  type Activity, type ActorKind, type EvType, type Evidence, type Fix, type FixId,
 } from './workbench-data';
 import './workbench.css';
 
 /*
- * Network support workbench (agent persona). One escalated request, evidence first:
- * the Illuminaite brief, technical evidence, the attempted fix, investigation tools,
- * then resolve: findings, a fix that needs confirmation, status, and a plain-language
- * update that goes back to the employee through Illuminaite. Simulated data.
- *
- * Component seams: RequestHeader, BriefCard, EvidenceStrip, SourceTimeline, TraceLog,
- * PolicyDiff, ReportsTable, FixPicker + ConfirmDialog, RunSteps, OutcomeComposer.
+ * R-2041 decision canvas (network support). Top to bottom: the Illuminaite brief with a
+ * likely-cause confidence, ONE recommendation to approve, the agent run, typed evidence
+ * (verified / hypothesis / action), the related-reports cluster, and one activity timeline
+ * of humans and agents. A side assistant answers questions and asks before acting.
+ * The recommendation moves through stages: fix Aisha, tell Aisha, fix the cluster.
+ * Sending the outcome patches Aisha's request in the shared store. Simulated data.
  */
 
 export type Tab = 'trace' | 'policy' | 'reports';
 type RunState = { id: FixId; step: number; done: boolean };
-const STATUSES = ['In progress', 'Waiting on employee', 'Fix applied, awaiting confirmation', 'Resolved'] as const;
+const STATUSES = ['Investigating', 'Fix applied', 'Waiting on employee', 'Resolved'] as const;
 type Status = (typeof STATUSES)[number];
+type Filter = 'all' | EvType;
 
-const nowClock = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+/* Story clock: the case is worked from 10:03, one minute per action, so times stay in the R-2041 story. */
+let simMin = 10 * 60 + 3;
+const nowClock = () => { const m = simMin++; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+const TYPE_LABEL: Record<EvType, string> = { verified: 'Verified', hypothesis: 'Hypothesis', action: 'Action' };
 
 export interface WorkbenchProps {
   req: Req;
   onPatch: (p: Partial<Req>) => void;
   onViewAsEmployee?: () => void;
   onBack?: () => void;
+  /** Open with this evidence expanded (from the home's shortcuts). */
   initialTab?: Tab;
 }
 
-export function Workbench({ req, onPatch, onViewAsEmployee, onBack, initialTab = 'trace' }: WorkbenchProps) {
-  const [tab, setTab] = useState<Tab>(initialTab);
-  const [traceRun, setTraceRun] = useState(0); // lines shown
-  const [groupChecked, setGroupChecked] = useState(false);
+export function Workbench({ req, onPatch, onViewAsEmployee, onBack, initialTab }: WorkbenchProps) {
+  const [open, setOpen] = useState<string | null>(initialTab === 'policy' ? 'policy' : initialTab === 'trace' ? 'rejected' : null);
+  const [clusterOpen, setClusterOpen] = useState(initialTab === 'reports');
+  const [filter, setFilter] = useState<Filter>('all');
+  const [why, setWhy] = useState(false);
+  const [preview, setPreview] = useState(false);
+  const [others, setOthers] = useState(false);
+  const [traceRun, setTraceRun] = useState(0);
   const [linked, setLinked] = useState(false);
-  const [related, setRelated] = useState(() => Object.fromEntries(REPORTS.map((r) => [r.id, r.related])));
-  const [findings, setFindings] = useState('');
-  const [findingsSaved, setFindingsSaved] = useState(false);
-  const [pick, setPick] = useState<FixId>('cert');
   const [confirming, setConfirming] = useState<Fix | null>(null);
   const [run, setRun] = useState<RunState | null>(null);
   const [applied, setApplied] = useState<FixId[]>([]);
-  const [status, setStatus] = useState<Status>('In progress');
+  const [status, setStatus] = useState<Status>('Investigating');
   const [note, setNote] = useState('');
   const [sent, setSent] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [activity, setActivity] = useState<Activity[]>(BASE_ACTIVITY);
+  const [panel, setPanel] = useState(false);
+  const [msgs, setMsgs] = useState<AssistMsg[]>([]);
+  const [thinking, setThinking] = useState<string | null>(null);
+  useState(() => { simMin = 10 * 60 + 3; return 0; });
   const timers = useRef<number[]>([]);
+  const evRef = useRef<HTMLElement>(null);
+  const clusterRef = useRef<HTMLElement>(null);
+  const msgId = useRef(1);
   const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const later = (ms: number, fn: () => void) => { timers.current.push(window.setTimeout(fn, reduce ? Math.min(ms, 200) : ms)); };
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(null), 4200); return () => window.clearTimeout(t); }, [toast]);
+  useEffect(() => {
+    if (initialTab === 'reports') later(300, () => clusterRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+    else if (initialTab) later(300, () => evRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    if (initialTab === 'trace') replayTrace();
+  }, []);
 
-  const relatedCount = Object.values(related).filter(Boolean).length;
-
-  const runTrace = () => {
-    setTraceRun(0);
-    TRACE.forEach((_, i) => later(350 + i * 420, () => setTraceRun(i + 1)));
-  };
-
-  const apply = (f: Fix) => {
-    setConfirming(null);
-    setRun({ id: f.id, step: 0, done: false });
-    let at = 0;
-    f.steps.forEach((s, i) => {
-      at += s.ms;
-      later(at, () => setRun({ id: f.id, step: i + 1, done: i === f.steps.length - 1 }));
-    });
-    later(at + 150, () => {
-      setApplied((a) => [...a, f.id]);
-      if (f.id === 'cert') setStatus('Fix applied, awaiting confirmation');
-      setToast(f.id === 'cert' ? 'Certificate re-issued. Aisha’s session is out of quarantine.' : 'Exception published. 7 related sessions released.');
-      const next = FIXES.find((x) => x.id !== f.id && x.id !== 'rollback' && !applied.includes(x.id));
-      if (next) setPick(next.id);
-    });
-  };
+  const log = (kind: ActorKind, text: string) => setActivity((a) => [{ who: kind === 'agent' ? 'Illuminaite' : kind === 'you' ? AGENT.name : 'Gateway', kind, at: nowClock(), text }, ...a]);
 
   const certDone = applied.includes('cert');
   const exDone = applied.includes('exception');
+  const confirmed = req.status === 'completed';
+  const cert = FIXES.find((f) => f.id === 'cert')!;
+  const exception = FIXES.find((f) => f.id === 'exception')!;
+  const stage: 'cert' | 'update' | 'exception' | 'done' = !certDone ? 'cert' : !sent ? 'update' : !exDone ? 'exception' : 'done';
+  const running = !!run && !run.done;
+
+  const replayTrace = () => { setTraceRun(0); TRACE.forEach((_, i) => later(250 + i * 380, () => setTraceRun(i + 1))); };
+
+  const apply = (f: Fix) => {
+    setConfirming(null);
+    setPreview(false);
+    setRun({ id: f.id, step: 0, done: false });
+    log('you', f.id === 'cert' ? 'Approved: re-issue Aisha’s device certificate.' : 'Requested approval from Marcus Bell for a temporary Fundraising exception.');
+    let at = 0;
+    f.steps.forEach((s, i) => { at += s.ms; later(at, () => setRun({ id: f.id, step: i + 1, done: i === f.steps.length - 1 })); });
+    later(at + 150, () => {
+      setApplied((a) => [...a, f.id]);
+      if (f.id === 'cert') { setStatus('Fix applied'); log('agent', 'Certificate re-issued (Device CA 2). Posture check passed; session out of quarantine. Cause confirmed.'); setToast('Certificate re-issued. Aisha’s session is out of quarantine.'); }
+      else { log('agent', 'Marcus Bell approved. Exception published until 16 Dec; 7 related sessions released.'); setLinked(true); setToast('Exception published. 7 related sessions released.'); }
+    });
+  };
 
   // What Aisha will see. Illuminaite rewrites the technical state into plain language.
   const plain = (() => {
@@ -88,17 +106,14 @@ export function Workbench({ req, onPatch, onViewAsEmployee, onBack, initialTab =
       lines.push('Good news: we found what was blocking your VPN. This morning’s security update needed a newer security certificate on your laptop, and yours was due for an upgrade next week.');
       lines.push('Rahul from Network support has installed the new certificate remotely. You don’t need to restart or change any settings.');
       lines.push('Can you try the intranet or a shared drive now and tell me if it works?');
-    } else if (findingsSaved) {
-      lines.push('Rahul from Network support has found the cause: this morning’s VPN security update doesn’t recognise your laptop’s current security certificate.');
-      lines.push('He’s fixing it now. You don’t need to do anything, and I’ll update you here as soon as it’s done.');
     } else {
-      lines.push('Rahul from Network support is looking into your VPN problem now, starting with this morning’s security update.');
-      lines.push('You don’t need to do anything yet. I’ll update you here as soon as there’s news.');
+      lines.push('Rahul from Network support is on your VPN problem. It looks linked to this morning’s security update, and he’s confirming the fix now.');
+      lines.push('You don’t need to do anything yet. I’ll update you here as soon as it’s done.');
     }
     if (note.trim()) lines.push(`Rahul adds: “${note.trim()}”`);
     return lines;
   })();
-  const jargon = certDone || findingsSaved ? ['Device CA 2', 'posture check', 'quarantine VLAN 990', 'policy v14'] : ['Change 4471', 'policy v14'];
+  const jargon = certDone ? ['Device CA 2', 'posture check', 'quarantine VLAN 990', 'policy v14'] : ['Change 4471', 'policy v14'];
 
   const send = () => {
     const at = nowClock();
@@ -107,310 +122,394 @@ export function Workbench({ req, onPatch, onViewAsEmployee, onBack, initialTab =
     onPatch({
       status: 'in_progress',
       statusText: awaiting ? 'Fixed, please confirm' : 'With Network support',
-      latest: awaiting ? 'Rahul installed a new security certificate on your laptop. Please check the VPN works.' : findingsSaved ? 'Rahul found the cause and is fixing it now.' : 'Rahul is investigating this morning’s VPN security update.',
+      latest: awaiting ? 'Rahul installed a new security certificate on your laptop. Please check the VPN works.' : 'Rahul is confirming the fix for this morning’s VPN security update.',
       latestAt: 'Just now',
       conversation: [...req.conversation, { from: 'team', who: 'Rahul, Network support', text, at }],
       progress: req.progress.map((s, i) => ({ ...s, state: awaiting ? (i < 3 ? 'done' : i === 3 ? 'current' : 'todo') : s.state })),
-      findings: findingsSaved && !req.findings.some((f) => f.startsWith('Cause:'))
+      findings: awaiting && !req.findings.some((f) => f.startsWith('Cause:'))
         ? [...req.findings.filter((f) => f !== 'Root cause not yet confirmed'), 'Cause: laptop certificate not trusted by the 07:40 policy']
         : req.findings,
       actions: [
         ...req.actions,
-        ...(certDone ? [{ actor: 'team' as const, who: 'Rahul Sharma', text: 'Re-issued your laptop’s security certificate', at }] : []),
+        ...(awaiting ? [{ actor: 'team' as const, who: 'Rahul Sharma', text: 'Re-issued your laptop’s security certificate', at }] : []),
         { actor: 'team' as const, who: 'Rahul Sharma', text: 'Sent an update through Illuminaite', at },
       ],
-      handoff: req.handoff && (certDone || findingsSaved)
-        ? { ...req.handoff, caveat: certDone ? 'Cause found: this morning’s VPN security update didn’t trust your laptop’s certificate. New certificate installed.' : 'Cause found: this morning’s VPN security update didn’t trust your laptop’s certificate. Fix in progress.' }
+      handoff: req.handoff
+        ? { ...req.handoff, caveat: awaiting ? 'Cause found: this morning’s VPN security update didn’t trust your laptop’s certificate. New certificate installed.' : 'Likely cause: this morning’s VPN security update. Fix being confirmed.' }
         : req.handoff,
       next: awaiting
         ? { text: 'Check the intranet or a shared drive. If it works, confirm and this request closes.', cta: { kind: 'confirm', label: 'Yes, it’s working' } }
         : { text: 'Network support is fixing this. You don’t need to do anything yet.', cta: { kind: 'message', label: 'Message Network support' } },
     });
-    if (awaiting) setStatus('Waiting on employee');
-    setSent(at);
+    if (awaiting) { setStatus('Waiting on employee'); setSent(at); }
+    log('you', awaiting ? 'Sent Aisha the outcome and asked her to confirm.' : 'Sent Aisha an interim update.');
     setToast('Sent. Aisha sees it in My requests and gets a notification.');
   };
 
+  const changeStatus = (v: Status) => {
+    setStatus(v);
+    onPatch({ statusText: v === 'Investigating' ? 'With Network support' : v === 'Waiting on employee' ? 'Waiting for you' : v === 'Resolved' ? 'Completed' : 'Fixed, please confirm', status: v === 'Resolved' ? 'completed' : v === 'Waiting on employee' ? 'attention' : 'in_progress' });
+    log('you', `Status set to ${v}.`);
+  };
+
+  /* ---------- Assistant ---------- */
+  const reply = (q: string, body: () => ReactNode, think = 'Checking the evidence') => {
+    setPanel(true);
+    setMsgs((m) => [...m, { id: msgId.current++, from: 'you', body: q }]);
+    setThinking(think);
+    later(900, () => { setThinking(null); setMsgs((m) => [...m, { id: msgId.current++, from: 'ai', body: body() }]); });
+  };
+  const jump = (id: string | 'cluster') => {
+    if (id === 'cluster') { setClusterOpen(true); later(60, () => clusterRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })); return; }
+    setFilter('all'); setOpen(id); later(60, () => document.getElementById(`ev-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+  };
+  const counts = { verified: EVIDENCE.filter((e) => typeOf(e) === 'verified').length, hypothesis: EVIDENCE.filter((e) => typeOf(e) === 'hypothesis').length, action: EVIDENCE.filter((e) => typeOf(e) === 'action').length };
+  function typeOf(e: Evidence): EvType { return certDone && e.id === 'cause' ? 'verified' : e.type; }
+
+  const prompts = [
+    { label: 'Explain the evidence', run: () => reply('Explain the evidence', () => (
+      <>
+        <p>I’m sure of {counts.verified} things, from 5 sources. The strongest: v14 went live at 07:40, and Aisha’s laptop fails only its certificate check.</p>
+        <p>{certDone ? 'The cause is now confirmed: re-issuing her certificate fixed it.' : 'My best explanation is that v14 rejects her CA 1 certificate (82%). It isn’t confirmed until a fix is tested.'}</p>
+        <p className="wb-ai-unknown">Unknown: whether CA 1 laptops outside Fundraising are affected.</p>
+        <button type="button" className="wb-ai-act" onClick={() => jump('cause')}>Jump to evidence <Glyph.chevronRight /></button>
+      </>
+    )) },
+    { label: 'Draft an update to Aisha', run: () => reply('Draft an update to Aisha', () => (
+      <>
+        <p>Here’s a plain-language draft. I removed {jargon.length} technical terms.</p>
+        <blockquote>{plain.map((l) => <span key={l}>{l} </span>)}</blockquote>
+        <button type="button" className="wb-ai-act" data-primary onClick={send}><Glyph.send />Send to Aisha</button>
+      </>
+    ), 'Writing it in plain language') },
+    { label: 'Show the policy diff', run: () => reply('Show the policy diff', () => (
+      <>
+        <p>v13 to v14, deployed 07:40 by N. Patel (Change 4471). Two lines matter: CA 1 is no longer trusted, and failures now quarantine instead of warn.</p>
+        <button type="button" className="wb-ai-act" onClick={() => jump('policy')}>Open in evidence <Glyph.chevronRight /></button>
+      </>
+    )) },
+    { label: 'Merge related incidents', run: () => reply('Merge related incidents', () => (
+      linked ? <p>They’re already linked to R-2041 and will get the same updates.</p> : (
+        <>
+          <p>7 reports match Aisha’s pattern: CA 1 laptops failing after 07:40. Merging links them to R-2041, so they get its updates and close with it. Nothing else changes.</p>
+          <button type="button" className="wb-ai-act" data-primary onClick={() => { setLinked(true); log('you', 'Linked 7 matching reports to R-2041.'); setToast('7 reports linked to R-2041.'); }}><Glyph.link />Approve: merge 7 into R-2041</button>
+        </>
+      )
+    ), 'Comparing the 12 reports') },
+  ];
+  const askWhy = () => reply('Why this recommendation?', () => (
+    <>
+      <p>Re-issuing her certificate fixes Aisha in about 2 minutes, affects only her laptop and can be undone by revoking it.</p>
+      <p>A Fundraising exception would also help the 7 others, but it needs Marcus Bell’s approval. A rollback affects 1,240 people and reopens the security gap v14 closed, so I don’t recommend it.</p>
+      <p>If it works, it also confirms the cause, which is still a hypothesis.</p>
+    </>
+  ), 'Weighing the options');
+  const submitAsk = (q: string) => {
+    const p = /diff|policy|change/i.test(q) ? prompts[2] : /draft|update|aisha|message/i.test(q) ? prompts[1] : /link|related|reports|cluster/i.test(q) ? prompts[3] : /why|recommend|option/i.test(q) ? null : /evidence|sure|cause|explain/i.test(q) ? prompts[0] : undefined;
+    if (p === null) { askWhy(); return; }
+    if (p) { p.run(); return; }
+    reply(q, () => <p>In this demo I can explain the evidence, show the policy diff, draft an update to Aisha, or link the matching reports. Try one of those.</p>);
+  };
+
+  const rows = EVIDENCE.filter((e) => filter === 'all' || typeOf(e) === filter);
+  const fixRunning = run && FIXES.find((f) => f.id === run.id)!;
+  const runSteps = [
+    ...BASE_RUN.map((s) => ({ label: s.label, meta: s.at, state: s.state as 'done' | 'warn' | 'running' | 'queued' })),
+    ...(applied.includes('cert') || run?.id === 'cert' ? cert.steps.map((s, i) => ({ label: s.label, meta: certDone || (run?.id === 'cert' && i < run.step) ? 'done' : run?.id === 'cert' && i === run.step ? 'running' : 'queued', state: (certDone || (run?.id === 'cert' && i < run.step) ? 'done' : run?.id === 'cert' && i === run.step ? 'running' : 'queued') as 'done' | 'running' | 'queued' })) : [{ label: 'Re-issue certificate', meta: 'waiting for approval', state: 'queued' as const }]),
+    ...(exDone || run?.id === 'exception' ? exception.steps.map((s, i) => { const st = (exDone || (run?.id === 'exception' && i < run.step) ? 'done' : run?.id === 'exception' && i === run.step ? 'running' : 'queued') as 'done' | 'running' | 'queued'; return { label: s.label, meta: st === 'running' && s.wait ? 'waiting for Marcus' : st, state: st }; }) : []),
+  ];
+  const doneCount = runSteps.filter((s) => s.state === 'done' || s.state === 'warn').length;
+
   return (
     <div className="wb">
-      {/* ---------- Header ---------- */}
-      <header className="wb-head">
-        <div className="wb-head-main">
+      <div className="wb-canvas">
+        {/* ---------- Header ---------- */}
+        <header className="wb-head">
           <p className="wb-crumb">{onBack ? <button type="button" className="wb-back" onClick={onBack}><Glyph.arrowUp className="wb-back-ico" />Home</button> : 'Home'}<Glyph.chevronRight className="wb-crumb-sep" />Escalations<Glyph.chevronRight className="wb-crumb-sep" />{req.id}</p>
-          <h1 className="wb-title">VPN authentication failed after policy change</h1>
-          <div className="wb-chips">
-            <span className="wb-chip" data-tone="high"><Glyph.alert />High priority</span>
-            <span className="wb-chip">Network · VPN</span>
-            <span className="wb-chip">Escalated by Illuminaite 09:45</span>
-            <span className="wb-chip" data-tone={relatedCount ? 'info' : undefined}><Glyph.link />{relatedCount} related</span>
+          <div className="wb-title-row">
+            <span className="wb-prio">High</span>
+            <h1 className="wb-title">VPN authentication failing for Aisha Khan</h1>
+            <span className="wb-state" data-state={confirmed ? 'ok' : certDone ? 'fix' : 'inv'}>{confirmed ? 'Resolved' : certDone ? 'Fix applied' : 'Investigating'}</span>
           </div>
-        </div>
-      </header>
+          <div className="wb-sub">
+            <span>{req.id} · opened 09:41 by Aisha Khan, Fundraising Lead</span>
+            <span>Network support · {AGENT.name}</span>
+            <span className="wb-sla"><Glyph.clock />SLA 3h 20m left</span>
+            <label className="wb-status"><span className="ah-sr">Status</span>
+              <select value={confirmed ? 'Resolved' : status} onChange={(e) => changeStatus(e.target.value as Status)}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select>
+            </label>
+          </div>
+        </header>
 
-      <div className="wb-grid">
-        <div className="wb-col">
-          {/* ---------- Brief ---------- */}
-          <section className="wb-card wb-brief" aria-labelledby="wb-brief-h">
-            <div className="wb-card-head">
-              <h2 id="wb-brief-h">Illuminaite brief</h2>
-              <span className="wb-muted">Prepared 09:45 from the conversation and 4 checks</span>
+        {/* ---------- 1. Brief ---------- */}
+        <section className="wb-brief" aria-labelledby="wb-brief-h">
+          <div className="wb-brief-top">
+            <h2 id="wb-brief-h" className="wb-eyebrow">Illuminaite brief</h2>
+            <span className="wb-conf" data-ok={certDone || undefined}>{certDone ? 'Cause confirmed' : 'Likely cause · 82%'}</span>
+            <button type="button" className="wb-link wb-why" aria-expanded={why} onClick={() => setWhy((w) => !w)}>Why this?</button>
+          </div>
+          <p className="wb-brief-text">
+            Aisha can’t reach internal resources over VPN. Her network is healthy, but the gateway quarantines her session. A sign-in policy changed at <b>07:40</b>, and <b>8 of 12 VPN reports</b> today match her pattern.{' '}
+            {certDone ? <>Re-issuing her certificate fixed it, so the policy change <b>is confirmed</b> as the cause.</> : <>Illuminaite rates the policy change as the likely cause. The root cause is <b>not confirmed</b>.</>}
+          </p>
+          {why && <ul className="wb-why-list">{REASONING.cause!.map((r) => <li key={r}>{r}</li>)}</ul>}
+          <div className="wb-brief-foot">
+            <span className="wb-unknown"><span aria-hidden className="wb-ring" />Unknown: whether CA 1 laptops outside Fundraising are affected.</span>
+            <span className="wb-muted">Updated {certDone ? 'just now' : '10:02'} · Illuminaite</span>
+          </div>
+        </section>
+
+        {/* ---------- 2. Recommendation ---------- */}
+        <section className="wb-rec" aria-labelledby="wb-rec-h" data-stage={stage}>
+          <div className="wb-rec-top">
+            <span className="wb-eyebrow wb-eyebrow-tag">{stage === 'done' ? 'Done' : 'Recommendation'}</span>
+            <span className="wb-muted">{stage === 'done' ? (confirmed ? 'Aisha confirmed it works' : 'Waiting for Aisha to confirm') : running ? 'Running' : stage === 'exception' ? 'Needs Marcus Bell’s approval' : 'Needs your approval'}</span>
+          </div>
+
+          {stage === 'cert' && (
+            <>
+              <h2 id="wb-rec-h" className="wb-rec-title">Re-issue Aisha’s device certificate (Device CA 2)</h2>
+              <p className="wb-rec-why">v14 only trusts Device CA 2. Aisha’s laptop still has a CA 1 certificate, so every sign-in is quarantined. A new certificate fixes her now and tests the likely cause.</p>
+              <Facts items={[['Impact', 'unblocks Aisha'], ['Risk', 'low · revertible'], ['Evidence', 'sign-in log + policy diff'], ['Time', 'about 2 min']]} />
+              {preview && <PreviewChange fix={cert} />}
+              <div className="wb-rec-actions">
+                <button type="button" className="ah-primary" disabled={running} onClick={() => setConfirming(cert)}>{running ? 'Running…' : 'Approve fix'}</button>
+                <button type="button" className="ah-secondary" aria-expanded={preview} onClick={() => setPreview((p) => !p)}>{preview ? 'Hide preview' : 'Preview change'}</button>
+                <button type="button" className="wb-link" onClick={askWhy}>Ask why</button>
+                <button type="button" className="wb-link wb-others-btn" aria-expanded={others} onClick={() => setOthers((o) => !o)}>Other options (2)<Glyph.chevronDown /></button>
+              </div>
+              {others && (
+                <ul className="wb-others">
+                  <li><b>{exception.title}</b><span>Helps the 7 others too. Needs Marcus Bell’s approval. Offered after Aisha is fixed.</span></li>
+                  <li data-no><b>Roll back policy to v13</b><span>Not recommended: affects 1,240 people and reopens the gap v14 closed.</span></li>
+                </ul>
+              )}
+              <p className="wb-rec-note">Illuminaite will issue the certificate, push it to BW-LT-0419 and re-check posture. Every step is written to the audit log.</p>
+            </>
+          )}
+
+          {stage === 'update' && (
+            <>
+              <h2 id="wb-rec-h" className="wb-rec-title">Tell Aisha it’s fixed and ask her to confirm</h2>
+              <p className="wb-rec-why">Her session is out of quarantine. Only Aisha can confirm the intranet and shared drives work for her, so the request stays open until she does.</p>
+              <div className="wb-preview" aria-label="What Aisha will see">{plain.map((l) => <p key={l}>{l}</p>)}</div>
+              <p className="wb-jargon"><span>Jargon removed</span>{jargon.map((j) => <s key={j}>{j}</s>)}</p>
+              <label className="ah-sr" htmlFor="wb-note">Your note</label>
+              <textarea id="wb-note" className="wb-note" rows={1} value={note} placeholder="Add a personal note (optional)" onChange={(e) => setNote(e.target.value)} />
+              <div className="wb-rec-actions">
+                <button type="button" className="ah-primary" onClick={send}><Glyph.send />Approve and send</button>
+                <button type="button" className="wb-link" onClick={prompts[1]!.run}>Ask Illuminaite to redraft</button>
+              </div>
+              <p className="wb-rec-note">Sent through Illuminaite to Aisha’s My requests, with a notification.</p>
+            </>
+          )}
+
+          {stage === 'exception' && (
+            <>
+              <h2 id="wb-rec-h" className="wb-rec-title">Fix the 7 matching reports with a temporary exception</h2>
+              <p className="wb-rec-why">The same cause blocks 7 more people on CA 1 laptops. Trusting Device CA 1 for GRP-Fundraising-Remote until their CA 2 rollout on 16 Dec releases them all.</p>
+              <Facts items={[['Impact', 'unblocks 7 people'], ['Risk', 'medium · expires 16 Dec'], ['Approval', 'Marcus Bell'], ['Time', 'about 5 min']]} />
+              {preview && <PreviewChange fix={exception} />}
+              <div className="wb-rec-actions">
+                <button type="button" className="ah-primary" disabled={running} onClick={() => setConfirming(exception)}>{running ? 'Waiting for Marcus…' : 'Request approval'}</button>
+                <button type="button" className="ah-secondary" aria-expanded={preview} onClick={() => setPreview((p) => !p)}>{preview ? 'Hide preview' : 'Preview change'}</button>
+                {sent && onViewAsEmployee && <button type="button" className="wb-link" onClick={onViewAsEmployee}>See Aisha’s view <Glyph.chevronRight /></button>}
+              </div>
+              <p className="wb-rec-note">Sent to Marcus Bell first. Nothing changes on the gateway until he approves.</p>
+            </>
+          )}
+
+          {stage === 'done' && (
+            <>
+              <h2 id="wb-rec-h" className="wb-rec-title">{confirmed ? 'Resolved. Aisha confirmed the VPN works.' : 'All fixes applied. Waiting for Aisha to confirm.'}</h2>
+              <p className="wb-rec-why">Aisha’s certificate was re-issued, and 7 related sessions were released by the exception (expires 16 Dec). {confirmed ? 'The linked reports can be closed.' : 'The request closes when she confirms.'}</p>
+              {onViewAsEmployee && <div className="wb-rec-actions"><button type="button" className="ah-secondary" onClick={onViewAsEmployee}>See Aisha’s view <Glyph.chevronRight /></button></div>}
+            </>
+          )}
+        </section>
+
+        {/* ---------- 3. Agent run ---------- */}
+        <section className="wb-sec" aria-labelledby="wb-run-h">
+          <div className="wb-sec-head">
+            <h2 id="wb-run-h" className="wb-eyebrow">Agent run</h2>
+            <span className="wb-muted">Illuminaite ran {doneCount} of {runSteps.length} steps · started 09:41 · <button type="button" className="wb-link wb-inline">audit log</button></span>
+          </div>
+          <ol className="wb-run" aria-live="polite">
+            {runSteps.map((s, i) => (
+              <li key={s.label + i} data-state={s.state}>
+                <span className="wb-run-mark" aria-hidden />
+                <b>{s.label}</b>
+                <em>{s.meta}</em>
+              </li>
+            ))}
+          </ol>
+          {fixRunning && run && !run.done && <p className="wb-run-now"><ThinkingIndicator words={[fixRunning.steps[run.step]?.wait ? 'Waiting for Marcus Bell' : fixRunning.steps[run.step]?.label ?? 'Finishing']} /></p>}
+        </section>
+
+        {/* ---------- 4. Evidence ---------- */}
+        <section className="wb-sec" ref={evRef} aria-labelledby="wb-ev-h">
+          <div className="wb-sec-head">
+            <h2 id="wb-ev-h" className="wb-eyebrow">Evidence</h2>
+            <div className="wb-filters" role="tablist" aria-label="Filter evidence">
+              {([['all', 'All', EVIDENCE.length], ['verified', 'Verified', counts.verified], ['hypothesis', 'Hypotheses', counts.hypothesis], ['action', 'Actions', counts.action]] as const).map(([id, label, n]) => (
+                <button key={id} type="button" role="tab" aria-selected={filter === id} onClick={() => setFilter(id)}>{label} <span>{n}</span></button>
+              ))}
             </div>
-            <p className="wb-brief-lead">Aisha can’t reach internal resources over VPN since this morning. Her network is fine and a session refresh brought the tunnel up, but resources still time out.</p>
-            <dl className="wb-brief-dl">
-              <div><dt>Likely lead</dt><dd>Gateway sign-in policy v14, deployed 07:40, about an hour before her first rejection</dd></div>
-              <div><dt>Not the cause</dt><dd>Home broadband (42 ms), password, MFA, VPN client version</dd></div>
-              <div><dt>Suggested next</dt><dd>Compare v14 trusted issuers with Aisha’s device certificate</dd></div>
-            </dl>
-            <p className="wb-unconfirmed"><Glyph.alert />Root cause not confirmed by Illuminaite</p>
-          </section>
-
-          {/* ---------- Evidence ---------- */}
-          <section className="wb-evidence" aria-label="Key evidence">
-            <div><b>12</b><span>VPN reports today</span></div>
-            <div data-tone="warn"><b>{relatedCount}</b><span>Potentially related</span></div>
-            <div data-tone="warn"><b>07:40</b><span>Policy v14 deployed</span></div>
-            <div data-tone="bad"><b>3×</b><span>Sign-in rejected since 08:52</span></div>
-          </section>
-
-          {/* ---------- Investigate ---------- */}
-          <section className="wb-card" aria-labelledby="wb-inv-h">
-            <div className="wb-card-head">
-              <h2 id="wb-inv-h">Investigate</h2>
-              <div className="wb-tabs" role="tablist" aria-label="Investigation tools">
-                {([['trace', 'Sign-in trace', Glyph.terminal], ['policy', 'Policy change', Glyph.diff], ['reports', `Related reports`, Glyph.users]] as const).map(([id, label, Ico]) => (
-                  <button key={id} type="button" role="tab" id={`wb-tab-${id}`} aria-selected={tab === id} aria-controls={`wb-panel-${id}`} className="wb-tab" onClick={() => setTab(id)}>
-                    <Ico />{label}
-                  </button>
-                ))}
-              </div>
+          </div>
+          <div className="wb-ev" role="table" aria-label="Evidence">
+            <div className="wb-ev-row wb-ev-headrow" role="row">
+              <span role="columnheader">Signal</span><span role="columnheader">Type</span><span role="columnheader">Source</span><span role="columnheader">Time</span><span aria-hidden />
             </div>
-
-            {tab === 'trace' && (
-              <div role="tabpanel" id="wb-panel-trace" aria-labelledby="wb-tab-trace" className="wb-panel">
-                <div className="wb-panel-bar">
-                  <p className="wb-muted">Gateway LON-2 · aisha.khan · BW-LT-0419 · last session 09:44</p>
-                  <button type="button" className="ah-secondary wb-sm" onClick={runTrace}>{traceRun ? 'Run again' : 'Run sign-in trace'}</button>
-                </div>
-                <ol className="wb-log" aria-live="polite">
-                  {traceRun === 0 && <li className="wb-log-empty">Replays Aisha’s last sign-in step by step from gateway logs.</li>}
-                  {TRACE.slice(0, traceRun).map((l, i) => (
-                    <li key={i} data-level={l.level}><time>{l.t}</time><span className="wb-log-k">{l.k}</span><code>{l.text}</code></li>
-                  ))}
-                </ol>
-                {traceRun === TRACE.length && (
-                  <p className="wb-insight"><Glyph.check />Token and MFA pass. The device certificate fails the v14 issuer check, so the session is quarantined. That’s why the refresh reconnected but resources stay unreachable.</p>
-                )}
-              </div>
-            )}
-
-            {tab === 'policy' && (
-              <div role="tabpanel" id="wb-panel-policy" aria-labelledby="wb-tab-policy" className="wb-panel">
-                <div className="wb-panel-bar">
-                  <p className="wb-muted">remote-access v13 → v14 · 07:40 · N. Patel · Change 4471</p>
-                  <button type="button" className="ah-secondary wb-sm" onClick={() => setGroupChecked(true)} disabled={groupChecked}>{groupChecked ? 'Checked' : 'Check against Aisha’s group'}</button>
-                </div>
-                <pre className="wb-diff" aria-label="Policy differences">
-                  {POLICY_DIFF.map((l, i) => <span key={i} data-k={l.k === '+' ? 'add' : l.k === '-' ? 'del' : undefined}><i aria-hidden>{l.k}</i>{l.text}{'\n'}</span>)}
-                </pre>
-                {groupChecked && (
-                  <dl className="wb-check">
-                    {GROUP_CHECK.map((g) => <div key={g.label} data-bad={g.bad || undefined}><dt>{g.label}</dt><dd>{g.value}</dd></div>)}
-                  </dl>
-                )}
-                {groupChecked && <p className="wb-insight"><Glyph.check />v14 went live before Fundraising laptops received Device CA 2 certificates. 31 laptops in Aisha’s group can’t pass the new check.</p>}
-              </div>
-            )}
-
-            {tab === 'reports' && (
-              <div role="tabpanel" id="wb-panel-reports" aria-labelledby="wb-tab-reports" className="wb-panel">
-                <div className="wb-panel-bar">
-                  <p className="wb-muted">12 VPN reports today · {relatedCount} marked related by pattern: Device CA 1 laptop, failure after 07:40</p>
-                  <button type="button" className="ah-secondary wb-sm" onClick={() => { setLinked(true); setToast(`${relatedCount - 1} reports linked to R-2041. They’ll get the same update.`); }} disabled={linked}>
-                    <Glyph.link />{linked ? 'Linked' : `Link ${relatedCount - 1} to R-2041`}
-                  </button>
-                </div>
-                <div className="wb-table-wrap">
-                  <table className="wb-table">
-                    <thead><tr><th scope="col">Related</th><th scope="col">Request</th><th scope="col">Person</th><th scope="col">Team</th><th scope="col">Certificate</th><th scope="col">Reported</th><th scope="col">Symptom</th></tr></thead>
-                    <tbody>
-                      {REPORTS.map((r) => (
-                        <tr key={r.id} data-related={related[r.id] || undefined} data-self={r.id === req.id || undefined}>
-                          <td><input type="checkbox" aria-label={`${r.id} related`} checked={!!related[r.id]} disabled={r.id === req.id || linked} onChange={(e) => setRelated((x) => ({ ...x, [r.id]: e.target.checked }))} /></td>
-                          <td className="wb-mono">{r.id}</td>
-                          <td>{r.who}{r.id === req.id && <span className="wb-tag">This request</span>}</td>
-                          <td>{r.group}</td>
-                          <td><span className="wb-ca" data-ca={r.ca}>{r.ca}</span></td>
-                          <td className="wb-mono">{r.at}</td>
-                          <td>{r.symptom}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-          </section>
-
-          {/* ---------- Resolve ---------- */}
-          <section className="wb-card" aria-labelledby="wb-res-h">
-            <div className="wb-card-head"><h2 id="wb-res-h">Resolve</h2><span className="wb-muted">Nothing changes until you confirm</span></div>
-
-            <div className="wb-findings">
-              <div className="wb-label-row">
-                <label htmlFor="wb-findings" className="wb-label">Findings</label>
-                {!findings && <button type="button" className="wb-link" onClick={() => setFindings(FINDINGS_DRAFT)}>Use Illuminaite draft</button>}
-                {findingsSaved && <span className="wb-saved"><Glyph.check />Saved to R-2041</span>}
-              </div>
-              <textarea id="wb-findings" rows={findings ? 5 : 2} value={findings} placeholder="What you found and why it happened…" onChange={(e) => { setFindings(e.target.value); setFindingsSaved(false); }} />
-              <div className="wb-row-end">
-                <button type="button" className="ah-secondary wb-sm" disabled={!findings.trim() || findingsSaved} onClick={() => { setFindingsSaved(true); setToast('Findings saved to R-2041.'); }}>Save findings</button>
-              </div>
-            </div>
-
-            <p className="wb-label" id="wb-fix-l">Fix</p>
-            <div className="wb-fixes" role="radiogroup" aria-labelledby="wb-fix-l">
-              {FIXES.map((f) => {
-                const done = applied.includes(f.id);
-                const running = run?.id === f.id && !done;
-                return (
-                  <button key={f.id} type="button" role="radio" aria-checked={pick === f.id} className="wb-fix" data-done={done || undefined} data-risk={f.risk}
-                    disabled={done || f.id === 'rollback' || (!!run && !run.done && !done)} onClick={() => setPick(f.id)}>
-                    <span className="wb-fix-top">
-                      <span className="wb-radio" aria-hidden>{done ? <Glyph.check /> : null}</span>
-                      <span className="wb-fix-title">{f.title}</span>
-                      {done ? <span className="wb-badge" data-tone="ok">Applied</span>
-                        : running ? <span className="wb-badge">Running</span>
-                          : f.recommended ? <span className="wb-badge" data-tone="rec">{f.recommended}</span>
-                            : <span className="wb-badge" data-tone="no">Not recommended</span>}
-                    </span>
-                    <span className="wb-fix-sub">{f.sub}</span>
-                    <span className="wb-fix-meta">
-                      <span><Glyph.users />{f.scope}</span><span><Glyph.clock />{f.time}</span><span><Glyph.shield />{f.approval}</span><span data-risk={f.risk}>{f.risk} risk</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {run && (() => {
-              const f = FIXES.find((x) => x.id === run.id)!;
+            {rows.map((e) => {
+              const t = typeOf(e);
+              const isOpen = open === e.id;
               return (
-                <div className="wb-run" aria-live="polite">
-                  <p className="wb-run-title">{f.title}</p>
-                  <ol>
-                    {f.steps.map((s, i) => {
-                      const st = i < run.step ? 'done' : i === run.step ? 'running' : 'todo';
-                      return (
-                        <li key={s.label} data-status={st}>
-                          <span className="wb-run-n" aria-hidden>{st === 'done' ? <Glyph.check /> : i + 1}</span>
-                          <span><b>{s.label}</b>{st === 'done' ? <em>{s.detail}</em> : st === 'running' && s.wait ? <em>Waiting for approval…</em> : null}</span>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                  {run.done && <p className="wb-insight"><Glyph.check />{f.done}</p>}
+                <div key={e.id} id={`ev-${e.id}`} className="wb-ev-item" data-open={isOpen || undefined} role="rowgroup">
+                  <button type="button" className="wb-ev-row" role="row" aria-expanded={isOpen} onClick={() => { setOpen(isOpen ? null : e.id); if (!isOpen && e.detail === 'trace' && traceRun === 0) replayTrace(); }}>
+                    <span role="cell" className="wb-ev-sig">{e.signal}{certDone && e.id === 'cause' && <em className="wb-ev-upd">confirmed by fix</em>}{e.id === 'plan' && certDone && <em className="wb-ev-upd">done</em>}</span>
+                    <span role="cell"><span className="wb-type" data-type={t}>{TYPE_LABEL[t]}</span></span>
+                    <span role="cell" className="wb-ev-src">{e.id === 'plan' && certDone ? 'Illuminaite plan · approved by you' : e.source}{e.confidence && t === 'hypothesis' ? ` · ${e.confidence}%` : ''}</span>
+                    <span role="cell" className="wb-mono">{e.at}</span>
+                    <Glyph.chevronDown className="wb-ev-chev" />
+                  </button>
+                  {isOpen && <div className="wb-ev-detail"><EvidenceDetail e={e} traceRun={traceRun} onReplay={replayTrace} onCluster={() => jump('cluster')} /></div>}
                 </div>
               );
-            })()}
+            })}
+          </div>
+        </section>
 
-            <div className="wb-row-end">
-              {(() => {
-                const f = FIXES.find((x) => x.id === pick)!;
-                const blocked = applied.includes(pick) || (!!run && !run.done) || pick === 'rollback';
-                return <button type="button" className="ah-primary" disabled={blocked} onClick={() => setConfirming(f)}>{f.id === 'exception' ? 'Request approval and apply' : 'Apply fix'}</button>;
-              })()}
-            </div>
-          </section>
-        </div>
-
-        {/* ---------- Side ---------- */}
-        <aside className="wb-side" aria-label="Request context">
-          <section className="wb-card wb-meta" aria-label="Status and service levels">
-            <label className="wb-status">
-              <span>Status</span>
-              <select value={status} onChange={(e) => { const v = e.target.value as Status; setStatus(v); onPatch({ statusText: v === 'In progress' ? 'With Network support' : v === 'Waiting on employee' ? 'Waiting for you' : v === 'Resolved' ? 'Completed' : 'Fixed, please confirm', status: v === 'Resolved' ? 'completed' : v === 'Waiting on employee' ? 'attention' : 'in_progress' }); }}>
-                {STATUSES.map((s) => <option key={s}>{s}</option>)}
-              </select>
-            </label>
-            <dl className="wb-kv wb-meta-kv">
-              <div><dt>Assignee</dt><dd>{AGENT.name}</dd></div>
-              <div><dt>First response</dt><dd className="wb-ok">Met, 13 min</dd></div>
-              <div><dt>Resolve by</dt><dd>13:45 <span className="wb-muted">· 3h 20m left</span></dd></div>
-            </dl>
-            <div className="wb-sla-bar" aria-hidden><span style={{ width: certDone ? '34%' : '28%' }} /></div>
-          </section>
-          <section className="wb-card wb-person">
-            <span className="wb-av wb-av-lg">{REQUESTER.initials}</span>
+        {/* ---------- 5. Related reports ---------- */}
+        <section className="wb-sec" ref={clusterRef} aria-labelledby="wb-rel-h">
+          <div className="wb-sec-head">
+            <h2 id="wb-rel-h" className="wb-eyebrow">Related reports</h2>
+            <span className="wb-muted">12 reports · 8 match · gateways LON-1, LON-2</span>
+          </div>
+          <div className="wb-cluster">
+            <span className="wb-spark" aria-hidden>{CLUSTER_BARS.map((v, i) => <i key={i} style={{ height: `${8 + v * 6}px` }} data-hot={v > 1 || undefined} />)}</span>
             <div>
-              <p className="wb-person-name">{REQUESTER.name}</p>
-              <p className="wb-muted">{REQUESTER.role} · {REQUESTER.site}</p>
+              <b>VPN sign-in quarantined · CA 1 laptops</b>
+              <span className="wb-muted">First report 09:02 · last 10:05 · 7 of 8 are in Fundraising{linked ? ' · linked to R-2041' : ''}</span>
             </div>
-            <dl className="wb-kv">
-              <div><dt>Device</dt><dd>{REQUESTER.device}</dd></div>
-              <div><dt>Group</dt><dd className="wb-mono">{REQUESTER.group}</dd></div>
-              <div><dt>Enrolled</dt><dd>{REQUESTER.enrolled}</dd></div>
-            </dl>
-          </section>
-
-          <section className="wb-card" aria-labelledby="wb-tl-h">
-            <div className="wb-card-head"><h2 id="wb-tl-h">Timeline</h2></div>
-            <ol className="wb-tl">
-              {TIMELINE.map((t) => (
-                <li key={t.at + t.text} data-source={t.source} data-tone={t.tone}>
-                  <time>{t.at}</time>
-                  <span className="wb-tl-dotline" aria-hidden />
-                  <p><b>{t.who}</b> {t.text}</p>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          <section className="wb-card" aria-labelledby="wb-try-h">
-            <div className="wb-card-head"><h2 id="wb-try-h">Attempted fix</h2><span className="wb-badge" data-tone="bad">Didn’t resolve</span></div>
-            <p className="wb-try-title">VPN session refresh · 09:44 · approved by Aisha</p>
-            <ol className="wb-try">
-              {REFRESH_STEPS.map((s) => (
-                <li key={s.label} data-ok={s.ok || undefined}>
-                  <span aria-hidden>{s.ok ? <Glyph.check /> : <Glyph.close />}</span>
-                  <p><b>{s.label}</b><em>{s.detail}</em></p>
-                </li>
-              ))}
-            </ol>
-            <p className="wb-muted">Aisha reported “Still not working” at 09:45.</p>
-          </section>
-
-          <details className="wb-card wb-convo">
-            <summary><h2>Aisha’s conversation</h2><span className="wb-muted">{req.conversation.length} messages</span><Glyph.chevronDown className="wb-sum-chev" /></summary>
-            <ol>
-              {req.conversation.map((m, i) => (
-                <li key={i} data-from={m.from}><p className="wb-msg-meta"><b>{m.from === 'you' ? 'Aisha' : m.from === 'ai' ? 'Illuminaite' : m.who ?? 'Support'}</b> {m.at}</p><p>{m.text}</p></li>
-              ))}
-            </ol>
-          </details>
-
-          {/* ---------- Outcome to employee ---------- */}
-          <section className="wb-card wb-out" aria-labelledby="wb-out-h">
-            <div className="wb-card-head"><h2 id="wb-out-h">Update Aisha</h2><span className="wb-muted">Sent through Illuminaite</span></div>
-            <label htmlFor="wb-note" className="wb-label">Your note (optional)</label>
-            <textarea id="wb-note" rows={2} value={note} placeholder="Anything personal to add…" onChange={(e) => setNote(e.target.value)} />
-            <p className="wb-label">What Aisha will see</p>
-            <div className="wb-preview">
-              {plain.map((l) => <p key={l}>{l}</p>)}
+            <button type="button" className="ah-secondary wb-sm" aria-expanded={clusterOpen} onClick={() => setClusterOpen((c) => !c)}>{clusterOpen ? 'Hide reports' : 'Open cluster'}</button>
+          </div>
+          {clusterOpen && (
+            <div className="wb-table-wrap">
+              <table className="wb-table">
+                <thead><tr><th scope="col">Request</th><th scope="col">Person</th><th scope="col">Team</th><th scope="col">Certificate</th><th scope="col">Reported</th><th scope="col">Symptom</th><th scope="col">Match</th></tr></thead>
+                <tbody>
+                  {REPORTS.map((r) => (
+                    <tr key={r.id} data-related={r.related || undefined}>
+                      <td className="wb-mono">{r.id}</td>
+                      <td>{r.who}{r.id === req.id && <span className="wb-tag">This request</span>}</td>
+                      <td>{r.group}</td>
+                      <td><span className="wb-ca" data-ca={r.ca}>{r.ca}</span></td>
+                      <td className="wb-mono">{r.at}</td>
+                      <td>{r.symptom}</td>
+                      <td>{r.related ? <span className="wb-type" data-type="verified">{r.id === req.id ? 'Source' : linked ? 'Linked' : 'Match'}</span> : <span className="wb-muted">No</span>}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {!linked && <div className="wb-table-foot"><button type="button" className="ah-secondary wb-sm" onClick={() => { setLinked(true); log('you', 'Linked 7 matching reports to R-2041.'); setToast('7 reports linked to R-2041.'); }}><Glyph.link />Link 7 to R-2041</button></div>}
             </div>
-            <p className="wb-jargon"><span>Jargon removed</span>{jargon.map((j) => <s key={j}>{j}</s>)}</p>
-            <div className="wb-row-end">
-              {sent && <span className="wb-saved"><Glyph.check />Sent {sent}</span>}
-              <button type="button" className="ah-primary" onClick={send}><Glyph.send />{sent ? 'Send another update' : 'Send to Aisha'}</button>
-            </div>
-            {sent && onViewAsEmployee && <button type="button" className="wb-link wb-view-as" onClick={onViewAsEmployee}>See it as Aisha <Glyph.chevronRight /></button>}
-          </section>
-        </aside>
+          )}
+        </section>
+
+        {/* ---------- 6. Activity ---------- */}
+        <section className="wb-sec" aria-labelledby="wb-act-h">
+          <div className="wb-sec-head"><h2 id="wb-act-h" className="wb-eyebrow">Activity</h2><span className="wb-muted">Humans and agents, in one timeline</span></div>
+          <ol className="wb-act">
+            {activity.map((a, i) => (
+              <li key={a.at + a.text + i} data-kind={a.kind}>
+                <span className="wb-act-av" aria-hidden>{a.kind === 'agent' ? <AgentTile /> : a.kind === 'system' ? null : a.who.split(' ').map((w) => w[0]).join('')}</span>
+                <div>
+                  <p className="wb-act-meta"><b>{a.who}</b><span className="wb-act-kind">{a.kind === 'agent' ? 'Agent' : a.kind === 'you' ? 'You' : a.kind === 'employee' ? 'Employee' : 'System'}</span><span>{a.at}</span></p>
+                  <p>{a.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <p className="wb-foot"><span>{req.id} · Illuminaite decision canvas</span><span>Evidence is typed: verified fact, Illuminaite hypothesis, agent action.</span></p>
+        </section>
       </div>
+
+      {/* ---------- Assistant (reusable drawer) ---------- */}
+      <AssistDrawer
+        open={panel}
+        onOpenChange={setPanel}
+        context={`Working on ${req.id}`}
+        intro={<>
+          <p>I’ve finished the first pass on <b>{req.id}</b>. {certDone ? 'The certificate fix worked, so the cause is confirmed.' : 'The 07:40 policy change is the best lead, but it isn’t confirmed yet.'}</p>
+          <p>I can explain what I found or prepare the next step. Nothing runs until you approve it.</p>
+        </>}
+        prompts={prompts}
+        summary={<>
+          <p><span className="wb-type" data-type="verified">Verified</span>{counts.verified} facts · 5 sources</p>
+          <p><span className="wb-type" data-type="hypothesis">Hypothesis</span>{counts.hypothesis} open{counts.hypothesis ? ` · best at ${certDone ? 76 : 82}%` : ''}</p>
+          <button type="button" className="wb-link" onClick={() => jump(certDone ? 'shared' : 'cause')}>Jump to evidence <Glyph.chevronRight /></button>
+        </>}
+        messages={msgs}
+        thinking={thinking}
+        onAsk={submitAsk}
+      />
 
       {confirming && <ConfirmFix fix={confirming} onCancel={() => setConfirming(null)} onConfirm={() => apply(confirming)} />}
       {toast && <div className="wb-toast" role="status"><Glyph.check />{toast}</div>}
     </div>
   );
+}
+
+function AgentTile() { return <span className="wb-agent-tile" aria-hidden>AI</span>; }
+
+function Facts({ items }: { items: [string, string][] }) {
+  return <ul className="wb-facts">{items.map(([k, v]) => <li key={k}><span>{k}</span>{v}</li>)}</ul>;
+}
+
+function PreviewChange({ fix }: { fix: Fix }) {
+  return (
+    <div className="wb-prev">
+      <p className="wb-prev-h">What will run</p>
+      <ol>{fix.steps.map((s, i) => <li key={s.label}><span>{i + 1}</span><b>{s.label}</b><em>{s.detail}</em></li>)}</ol>
+      {fix.id === 'cert'
+        ? <pre className="wb-diff"><span data-k="del"><i>-</i>BW-LT-0419  issuer: Device CA 1  (12 Sep 2026)</span>{'\n'}<span data-k="add"><i>+</i>BW-LT-0419  issuer: Device CA 2  (valid to Dec 2027)</span></pre>
+        : <pre className="wb-diff"><span data-k="add"><i>+</i>exception GRP-Fundraising-Remote: trust ["Device CA 1"] until 16 Dec 18:00</span></pre>}
+      <p className="wb-muted">Undo: {fix.id === 'cert' ? 'revoke the new certificate.' : 'remove the exception, or let it expire on 16 Dec.'}</p>
+    </div>
+  );
+}
+
+function EvidenceDetail({ e, traceRun, onReplay, onCluster }: { e: Evidence; traceRun: number; onReplay: () => void; onCluster: () => void }) {
+  switch (e.detail) {
+    case 'trace':
+      return (
+        <>
+          <div className="wb-det-bar"><span className="wb-muted">Gateway LON-2 · aisha.khan · BW-LT-0419 · last session 09:44</span><button type="button" className="wb-link" onClick={onReplay}>Replay sign-in</button></div>
+          <ol className="wb-log" aria-live="polite">
+            {TRACE.slice(0, traceRun).map((l, i) => <li key={i} data-level={l.level}><time>{l.t}</time><span className="wb-log-k">{l.k}</span><code>{l.text}</code></li>)}
+          </ol>
+        </>
+      );
+    case 'policy':
+      return (
+        <>
+          <div className="wb-det-bar"><span className="wb-muted">remote-access v13 → v14 · 07:40 · N. Patel · Change 4471</span></div>
+          <pre className="wb-diff" aria-label="Policy differences">{POLICY_DIFF.map((l, i) => <span key={i} data-k={l.k === '+' ? 'add' : l.k === '-' ? 'del' : undefined}><i aria-hidden>{l.k}</i>{l.text}{'\n'}</span>)}</pre>
+        </>
+      );
+    case 'group':
+      return <dl className="wb-check">{GROUP_CHECK.map((g) => <div key={g.label} data-bad={g.bad || undefined}><dt>{g.label}</dt><dd>{g.value}</dd></div>)}</dl>;
+    case 'refresh':
+      return <ol className="wb-try">{REFRESH_STEPS.map((s) => <li key={s.label} data-ok={s.ok || undefined}><span aria-hidden>{s.ok ? <Glyph.check /> : <Glyph.close />}</span><p><b>{s.label}</b> <em>{s.detail}</em></p></li>)}</ol>;
+    case 'reports':
+      return <p className="wb-det-p">8 of 12 reports are on Device CA 1 laptops and started after 07:40. The other 4 have CA 2 certificates and unrelated symptoms. <button type="button" className="wb-link wb-inline" onClick={onCluster}>Open the cluster</button></p>;
+    case 'probe':
+      return <p className="wb-det-p">From BW-LT-0419: home router 3 ms, ISP 18 ms, gateway LON-2 42 ms, no packet loss. Password and MFA both pass.</p>;
+    case 'reason':
+      return <><p className="wb-det-p">Why Illuminaite thinks so{e.confidence ? ` (${e.confidence}%)` : ''}:</p><ul className="wb-why-list">{(REASONING[e.id] ?? []).map((r) => <li key={r}>{r}</li>)}</ul></>;
+    case 'plan':
+      return <p className="wb-det-p">Re-issue a Device CA 2 certificate to BW-LT-0419, re-check posture, then ask Aisha to confirm. If it works, it confirms the cause and Illuminaite will offer the same fix for the 7 matching reports.</p>;
+  }
 }
 
 function ConfirmFix({ fix, onCancel, onConfirm }: { fix: Fix; onCancel: () => void; onConfirm: () => void }) {
@@ -424,7 +523,7 @@ function ConfirmFix({ fix, onCancel, onConfirm }: { fix: Fix; onCancel: () => vo
   return (
     <div className="wb-modal-back" onClick={onCancel}>
       <div className="wb-modal" role="dialog" aria-modal="true" aria-labelledby="wb-m-h" onClick={(e) => e.stopPropagation()}>
-        <p className="wb-eyebrow">Confirm fix</p>
+        <p className="wb-eyebrow">{fix.id === 'exception' ? 'Request approval' : 'Approve fix'}</p>
         <h2 id="wb-m-h">{fix.title}</h2>
         <p className="wb-muted">{fix.sub}</p>
         <dl className="wb-kv">
@@ -435,7 +534,7 @@ function ConfirmFix({ fix, onCancel, onConfirm }: { fix: Fix; onCancel: () => vo
         </dl>
         <div className="wb-row-end">
           <button type="button" className="ah-secondary" onClick={onCancel}>Cancel</button>
-          <button ref={ok} type="button" className="ah-primary" onClick={onConfirm}>{fix.id === 'exception' ? 'Request approval' : 'Apply fix'}</button>
+          <button ref={ok} type="button" className="ah-primary" onClick={onConfirm}>{fix.id === 'exception' ? 'Send to Marcus' : 'Approve and run'}</button>
         </div>
       </div>
     </div>

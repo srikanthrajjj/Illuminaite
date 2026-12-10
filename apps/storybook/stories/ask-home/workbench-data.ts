@@ -104,3 +104,57 @@ export const FIXES: Fix[] = [
 
 export const FINDINGS_DRAFT =
   'Root cause: remote-access policy v14 (07:40, Change 4471) trusts only Device CA 2 and quarantines failures. Aisha’s laptop BW-LT-0419 has a Device CA 1 certificate (issued 12 Sep), so posture fails and the session lands in quarantine VLAN 990. The session refresh could not help because the certificate, not the token, is rejected. 8 of today’s 12 reports match (CA 1 laptops, mostly Fundraising, whose CA 2 rollout is scheduled for 16 Dec).';
+
+/* ---------- Decision canvas ---------- */
+
+export type EvType = 'verified' | 'hypothesis' | 'action';
+export type EvDetail = 'trace' | 'policy' | 'group' | 'refresh' | 'reports' | 'probe' | 'reason' | 'plan';
+export interface Evidence { id: string; signal: string; type: EvType; source: string; at: string; detail: EvDetail; confidence?: number }
+export const EVIDENCE: Evidence[] = [
+  { id: 'reports', signal: '12 VPN reports today, 8 share one pattern', type: 'verified', source: 'Request history · 12 reports', at: '09:43', detail: 'reports' },
+  { id: 'policy', signal: 'Gateway sign-in policy v14 deployed at 07:40', type: 'verified', source: 'Change log · Change 4471', at: '07:40', detail: 'policy' },
+  { id: 'rejected', signal: 'Aisha’s laptop fails the certificate check', type: 'verified', source: 'Gateway LON-2 · sign-in log', at: '09:44', detail: 'trace' },
+  { id: 'cert', signal: 'Her laptop still has a Device CA 1 certificate', type: 'verified', source: 'Device management · BW-LT-0419', at: '09:58', detail: 'group' },
+  { id: 'path', signal: 'Network path is healthy (42 ms)', type: 'verified', source: 'Illuminaite probe · 3 endpoints', at: '09:43', detail: 'probe' },
+  { id: 'refresh', signal: 'Session refresh tried with Aisha’s consent, didn’t help', type: 'verified', source: 'Illuminaite action · Aisha approved', at: '09:44', detail: 'refresh' },
+  { id: 'cause', signal: 'v14 rejects CA 1 certificates and quarantines the session', type: 'hypothesis', source: 'Illuminaite reasoning', at: '10:01', detail: 'reason', confidence: 82 },
+  { id: 'shared', signal: 'The 8 matching reports share this cause', type: 'hypothesis', source: 'Illuminaite reasoning', at: '10:01', detail: 'reason', confidence: 76 },
+  { id: 'plan', signal: 'Re-issue Aisha’s certificate, then confirm with her', type: 'action', source: 'Illuminaite plan · needs approval', at: '10:02', detail: 'plan' },
+];
+
+export const REASONING: Record<string, string[]> = {
+  cause: [
+    'Token and MFA pass; only the certificate issuer check fails (sign-in log).',
+    'v14 removed Device CA 1 from trusted issuers and switched failures to quarantine (change log).',
+    'Her first rejection came 72 minutes after v14 went live; none before.',
+    'Not yet confirmed: no certificate has been re-issued to test it.',
+  ],
+  shared: [
+    '8 of 12 reports are on CA 1 laptops and started after 07:40.',
+    '7 of the 8 are in Fundraising, whose CA 2 rollout is 16 Dec.',
+    'The other 4 reports have CA 2 certificates and different symptoms.',
+  ],
+};
+
+export interface RunStep { label: string; at: string; state: 'done' | 'warn' }
+export const BASE_RUN: RunStep[] = [
+  { label: 'Took Aisha’s request', at: '09:41', state: 'done' },
+  { label: 'Ran 4 checks', at: '09:43', state: 'done' },
+  { label: 'Matched 8 of 12 reports', at: '09:43', state: 'done' },
+  { label: 'Session refresh · Aisha approved', at: '09:44', state: 'warn' },
+  { label: 'Escalated to Network support', at: '09:45', state: 'done' },
+  { label: 'Compared policy v13 and v14', at: '10:01', state: 'done' },
+];
+
+export type ActorKind = 'agent' | 'employee' | 'you' | 'system';
+export interface Activity { who: string; kind: ActorKind; at: string; text: string }
+export const BASE_ACTIVITY: Activity[] = [
+  { who: 'Illuminaite', kind: 'agent', at: '10:02', text: 'Evidence points to the 07:40 policy change. Recommended re-issuing Aisha’s certificate. Waiting for approval.' },
+  { who: 'Rahul Sharma', kind: 'you', at: '09:58', text: 'Picked up the request and added it to the VPN cluster.' },
+  { who: 'Aisha Khan', kind: 'employee', at: '09:45', text: '“Still not working. I can connect but nothing loads.”' },
+  { who: 'Illuminaite', kind: 'agent', at: '09:44', text: 'Refreshed the VPN session with Aisha’s consent. Tunnel came up, resources still unreachable.' },
+  { who: 'Gateway', kind: 'system', at: '07:40', text: 'Sign-in policy v14 deployed to All-Remote-Staff (Change 4471).' },
+];
+
+/* Hourly VPN failures, 06:00 to 11:00, for the cluster sparkline. */
+export const CLUSTER_BARS = [0, 0, 1, 0, 2, 4, 3, 5, 2, 1, 1];

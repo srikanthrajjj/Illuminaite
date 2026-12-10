@@ -121,7 +121,7 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
   const [welcoming, setWelcoming] = useState(welcomeArg && !initialCase && initialView === 'home' && !initialAsk);
   useEffect(() => { if (!welcoming) return; const t = window.setTimeout(() => setWelcoming(false), 1900); return () => window.clearTimeout(t); }, [welcoming]);
   const [caseOpen, setCaseOpen] = useState(initialCase);
-  const [caseTab, setCaseTab] = useState<WbTab>('trace');
+  const [caseTab, setCaseTab] = useState<WbTab | undefined>(undefined);
   const [persona, setPersona] = useState<Persona>(initialPersona);
   const [menu, setMenu] = useState(false);
   useEffect(() => {
@@ -236,7 +236,7 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
           caseOpen
             ? <Workbench key="wb" initialTab={caseTab} req={requests.find((r) => r.id === 'R-2041')!} onPatch={(p) => patchRequest('R-2041', p)} onBack={() => setCaseOpen(false)} onViewAsEmployee={() => switchPersona('employee', 'requests', 'R-2041')} />
             : welcoming ? <WelcomeLoader key="wl-ag" first={AGENT.name.split(' ')[0]!} steps={['Loading your network workspace…', 'Checking your queue and escalations…', 'Reading gateway health…', 'Almost ready']} />
-            : <AgentHome key="ag" req={requests.find((r) => r.id === 'R-2041')!} onOpen={(t) => { setCaseTab(t ?? 'trace'); setCaseOpen(true); }} />
+            : <AgentHome key="ag" req={requests.find((r) => r.id === 'R-2041')!} onOpen={(t) => { setCaseTab(t); setCaseOpen(true); }} />
         ) : view === 'requests' ? (
           <MyRequests requests={requests} onChange={patchRequest} key={openReq ?? 'list'} initialSelected={openReq} onNewRequest={() => navigate('home')} />
         ) : journey ? (
