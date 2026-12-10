@@ -1,6 +1,5 @@
 /* My requests. Builds on ask-home.css tokens (--ah-*). */
 .mr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; width: 100%; max-width: 1240px; margin: 0 auto; padding-top: 8px; animation: vj-in .24s ease-out; }
-.mr[data-detail] { grid-template-columns: minmax(0, 1fr) 440px; }
 .mr-main { min-width: 0; }
 
 .mr-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
@@ -121,17 +120,12 @@
   .mr-row { grid-template-columns: 40px minmax(0, 1fr) auto 16px; }
   .mr-row-update { display: none; }
 }
-@media (max-width: 1100px) {
-  .mr[data-detail] { grid-template-columns: minmax(0, 1fr); }
-  .mr-detail { position: fixed; top: 16px; right: 16px; bottom: 16px; width: min(440px, calc(100vw - 32px)); max-height: none; z-index: 40; box-shadow: 0 0 0 1px var(--ah-line), 0 30px 80px -20px rgb(18 40 24 / .45); }
-}
 @media (max-width: 720px) {
   .mr-head { flex-direction: column; align-items: stretch; }
   .mr-metrics > div { padding: 12px 14px; }
   .mr-metrics dd { font-size: 22px; }
   .mr-row { grid-template-columns: 40px minmax(0, 1fr) 16px; gap: 12px; }
   .mr-row .mr-status { grid-column: 2; justify-self: start; }
-  .mr-detail { inset: 0; width: 100%; border-radius: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .mr, .mr-detail { animation: none; } .mr-row-chev { transition: none; } }
 .ah .mr-detail:focus-visible, .ah .mr-detail:focus { outline: none; }
@@ -140,3 +134,15 @@
   .mr[data-detail] .mr-row { grid-template-columns: 40px minmax(0, 1fr) auto 16px; }
   .mr[data-detail] .mr-row-update { display: none; }
 }
+
+/* Request detail as its own page (back control lives in the app top bar). */
+.mr.mr-page { max-width: 760px; }
+.mr-page .mr-detail { position: static; max-height: none; overflow: visible; padding: 8px 0 32px; border-radius: 0; background: transparent; box-shadow: none; gap: 28px; animation: vj-in .2s ease-out; }
+.ah[data-mode='dark'] .mr-page .mr-detail { box-shadow: none; }
+.mr-page .mr-d-titles h2 { font-size: clamp(26px, 2.6vw, 32px); font-weight: 700; letter-spacing: -0.03em; margin: 0 0 12px; }
+.mr-page .mr-d-next { padding: 20px 22px; border-radius: 16px; }
+.mr-page .mr-d-next p { font-size: 16px; }
+.mr-page .mr-quote p, .mr-page .mr-convo p { font-size: 15px; }
+.mr-page .mr-convo { max-height: none; overflow: visible; }
+.ah-crumb-parent { color: var(--ah-ink-3); font-weight: 500; }
+.ah-crumb-sep { width: 14px; height: 14px; margin: 0 6px; vertical-align: -2px; color: var(--ah-ink-3); }

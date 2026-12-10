@@ -6,7 +6,8 @@ import './my-requests.css';
 
 /*
  * My requests: a personal tracker, not a ticket table.
- * List on the left, a contextual detail panel on the right when a request is selected.
+ * The list is one page; opening a request shows its detail as its own page, with the
+ * back control in the app's top bar (owned by the parent, which controls `selected`).
  * Seams for later: RequestRow, StatusLabel, RequestDetail (Progress, Transcript, Findings, ActionLog, NextStep).
  */
 
@@ -26,13 +27,14 @@ export function StatusLabel({ status, text }: { status: ReqStatus; text: string 
 export interface MyRequestsProps {
   requests: Req[];
   onChange: (id: string, patch: Partial<Req>) => void;
-  initialSelected?: string;
+  selected: string | null;
+  onSelect: (id: string | null) => void;
   onNewRequest: () => void;
 }
 
-export function MyRequests({ requests, onChange, initialSelected, onNewRequest }: MyRequestsProps) {
+export function MyRequests({ requests, onChange, selected, onSelect, onNewRequest }: MyRequestsProps) {
   const [filter, setFilter] = useState<Filter>('all');
-  const [selected, setSelected] = useState<string | null>(initialSelected ?? null);
+  const lastOpened = useRef<string | null>(null);
   const counts = useMemo(() => ({
     all: requests.length,
     in_progress: requests.filter((r) => r.status === 'in_progress').length,
@@ -43,7 +45,13 @@ export function MyRequests({ requests, onChange, initialSelected, onNewRequest }
   const current = requests.find((r) => r.id === selected) ?? null;
   const rowRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  const close = () => { const id = selected; setSelected(null); if (id) requestAnimationFrame(() => rowRefs.current[id]?.focus()); };
+  const close = () => onSelect(null);
+  // Back on the list: return focus to the row that was opened, and start at the top on open.
+  useEffect(() => {
+    if (selected) { lastOpened.current = selected; window.scrollTo({ top: 0 }); return; }
+    const id = lastOpened.current;
+    if (id) requestAnimationFrame(() => rowRefs.current[id]?.focus());
+  }, [selected]);
   useEffect(() => {
     if (!selected) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
@@ -51,8 +59,16 @@ export function MyRequests({ requests, onChange, initialSelected, onNewRequest }
     return () => window.removeEventListener('keydown', onKey);
   }, [selected]);
 
+  if (current) {
+    return (
+      <div className="mr mr-page">
+        <RequestDetail key={current.id} req={current} onClose={close} onChange={(p) => onChange(current.id, p)} />
+      </div>
+    );
+  }
+
   return (
-    <div className="mr" data-detail={current ? true : undefined}>
+    <div className="mr">
       <section className="mr-main" aria-labelledby="mr-h1">
         <header className="mr-head">
           <div>
@@ -86,9 +102,7 @@ export function MyRequests({ requests, onChange, initialSelected, onNewRequest }
                   type="button"
                   ref={(el) => { rowRefs.current[r.id] = el; }}
                   className="mr-row"
-                  aria-current={selected === r.id ? 'true' : undefined}
-                  aria-controls="mr-detail"
-                  onClick={() => setSelected(selected === r.id ? null : r.id)}
+                  onClick={() => onSelect(r.id)}
                 >
                   <span className="mr-row-ico" aria-hidden><Ico /></span>
                   <span className="mr-row-main">
@@ -109,12 +123,11 @@ export function MyRequests({ requests, onChange, initialSelected, onNewRequest }
         <p className="mr-sim">Simulated data for this concept.</p>
       </section>
 
-      {current && <RequestDetail key={current.id} req={current} onClose={close} onChange={(p) => onChange(current.id, p)} />}
     </div>
   );
 }
 
-function RequestDetail({ req, onClose, onChange }: { req: Req; onClose: () => void; onChange: (p: Partial<Req>) => void }) {
+function RequestDetail({ req, onChange }: { req: Req; onClose: () => void; onChange: (p: Partial<Req>) => void }) {
   const [full, setFull] = useState(false);
   const [draft, setDraft] = useState('');
   const [composing, setComposing] = useState(false);
@@ -193,7 +206,6 @@ function RequestDetail({ req, onClose, onChange }: { req: Req; onClose: () => vo
           <h2 id="mr-d-title">{req.title}</h2>
           <div className="mr-d-sub"><StatusLabel status={req.status} text={req.statusText} /><span>{req.owner}</span></div>
         </div>
-        <button type="button" className="as-mini mr-close" aria-label="Close details" onClick={onClose}><Glyph.close /></button>
       </div>
 
       <div className="mr-track" aria-label={`Step ${stepNo} of ${steps.length}: ${stepLabel}`} role="img">

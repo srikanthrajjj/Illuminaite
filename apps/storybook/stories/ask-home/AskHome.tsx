@@ -138,10 +138,11 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
   const openCount = requests.filter((r) => r.status !== 'completed').length;
   const attnCount = requests.filter((r) => r.status === 'attention').length;
   const links = LINKS.map((l) => (l.id === 'requests' ? { ...l, badge: openCount, badgeTone: attnCount ? ('attention' as const) : undefined } : l));
+  const openReqObj = openReq ? requests.find((r) => r.id === openReq) : undefined;
   const view: 'home' | 'requests' | 'workbench' = persona === 'agent' ? 'workbench' : active === 'requests' ? 'requests' : 'home';
   const switchPersona = (p: Persona, to?: string, req?: string) => { if (welcomeArg && !to) setWelcoming(true); setPersona(p); setCaseOpen(false); setMenu(false); setJourney(null); setActive(to ?? (p === 'agent' ? 'workbench' : 'home')); setOpenReq(req); };
   const who = persona === 'agent' ? { name: AGENT.name, initials: AGENT.initials } : { name, initials };
-  const navigate = (id: string) => { setActive(id); setJourney(null); setCaseOpen(false); };
+  const navigate = (id: string) => { setActive(id); setJourney(null); setCaseOpen(false); setOpenReq(undefined); };
   const [q, setQ] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -218,6 +219,12 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
 
       <main className="ah-main">
         <header className="ah-top">
+          {view === 'requests' && openReqObj && (
+            <div className="ah-crumb">
+              <button type="button" className="ah-back" aria-label="Back to My requests" data-tip="My requests" onClick={() => setOpenReq(undefined)}><Glyph.arrowUp className="ah-back-ico" /></button>
+              <span className="ah-crumb-title"><span className="ah-crumb-parent">My requests</span><Glyph.chevronRight className="ah-crumb-sep" />{openReqObj.title}</span>
+            </div>
+          )}
           {journey && (
             <div className="ah-crumb">
               <button type="button" className="ah-back" aria-label="Back to home" data-tip="Home" onClick={exitJourney}><Glyph.arrowUp className="ah-back-ico" /></button>
@@ -238,7 +245,7 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
             : welcoming ? <WelcomeLoader key="wl-ag" first={AGENT.name.split(' ')[0]!} steps={['Loading your network workspace…', 'Checking your queue and escalations…', 'Reading gateway health…', 'Almost ready']} />
             : <AgentHome key="ag" req={requests.find((r) => r.id === 'R-2041')!} onOpen={(t) => { setCaseTab(t); setCaseOpen(true); }} />
         ) : view === 'requests' ? (
-          <MyRequests requests={requests} onChange={patchRequest} key={openReq ?? 'list'} initialSelected={openReq} onNewRequest={() => navigate('home')} />
+          <MyRequests requests={requests} onChange={patchRequest} selected={openReq ?? null} onSelect={(id) => setOpenReq(id ?? undefined)} onNewRequest={() => navigate('home')} />
         ) : journey ? (
           <VpnJourney key={journey.n} ask={journey.ask} playbook={journey.pb} onExit={exitJourney} onOpenRequests={() => navigate('requests')}
             onOutcome={(o, t) => recordOutcome(journey.pb, journey.ask, o, t)} />
