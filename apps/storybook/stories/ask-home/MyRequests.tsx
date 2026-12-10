@@ -95,7 +95,6 @@ export function MyRequests({ requests, onChange, selected, onSelect, onNewReques
         <ul className="mr-list" role="list">
           {shown.length === 0 && <li className="mr-empty">Nothing here right now.</li>}
           {shown.map((r) => {
-            const Ico = Glyph[r.icon];
             return (
               <li key={r.id}>
                 <button
@@ -104,7 +103,6 @@ export function MyRequests({ requests, onChange, selected, onSelect, onNewReques
                   className="mr-row"
                   onClick={() => onSelect(r.id)}
                 >
-                  <span className="mr-row-ico" aria-hidden><Ico /></span>
                   <span className="mr-row-main">
                     <span className="mr-row-title">{r.title}</span>
                     <span className="mr-row-meta">{r.id} · {r.category}</span>

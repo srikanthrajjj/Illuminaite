@@ -59,7 +59,6 @@ export function ApprovalsPage({ items, onDecide, onOpenRequest }: { items: Appro
             return (
               <li key={a.id} className="ep-ap" data-open={expanded || undefined}>
                 <button type="button" className="ep-row" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : a.id)}>
-                  <span className="mr-row-ico" aria-hidden>{a.mine ? <Glyph.keyLine /> : <Glyph.peopleLine />}</span>
                   <span className="mr-row-main">
                     <span className="mr-row-title">{a.title}</span>
                     <span className="mr-row-meta">{a.mine ? `With ${a.approver}` : `${a.who}, ${a.role}`}</span>
@@ -108,7 +107,6 @@ function ApState({ a }: { a: Approval }) {
 /* ---------------- Updates ---------------- */
 
 type UpTab = 'all' | 'requests' | 'notices';
-const UP_ICON = { request: Glyph.chatLine, approval: Glyph.peopleLine, notice: Glyph.bellLine, change: Glyph.refreshLine } as const;
 const UP_LABEL = { request: 'Your request', approval: 'Approval', notice: 'IT notice', change: 'Planned change' } as const;
 
 export function UpdatesPage({ items, onRead, onReadAll, onOpenRequest, onOpenArticle, onOpenApprovals }: {
@@ -142,12 +140,10 @@ export function UpdatesPage({ items, onRead, onReadAll, onOpenRequest, onOpenArt
             <h2 className="ep-group-h">{g}</h2>
             <ul className="mr-list" role="list">
               {rows.map((u) => {
-                const Ico = UP_ICON[u.kind];
                 const actionable = !!(u.requestId || u.articleId || u.kind === 'approval');
                 return (
                   <li key={u.id}>
                     <button type="button" className="ep-up" data-unread={u.unread || undefined} onClick={() => (actionable ? open(u) : onRead(u.id))}>
-                      <span className="mr-row-ico" aria-hidden><Ico /></span>
                       <span className="ep-up-main">
                         <span className="ep-up-kind">{UP_LABEL[u.kind]}{u.unread && <span className="ep-new"><i aria-hidden />New</span>}</span>
                         <span className="mr-row-title">{u.title}</span>
@@ -171,7 +167,6 @@ export function UpdatesPage({ items, onRead, onReadAll, onOpenRequest, onOpenArt
 /* ---------------- Recent ---------------- */
 
 type RcTab = 'all' | RecentKind;
-const RC_ICON = { conversation: Glyph.chatLine, request: Glyph.listCheck, article: Glyph.fileDoc, approval: Glyph.peopleLine } as const;
 
 export function RecentPage({ onOpenRequest, onOpenArticle, onOpenApprovals }: { onOpenRequest: (id: string) => void; onOpenArticle: (id: string) => void; onOpenApprovals: () => void }) {
   const [tab, setTab] = useState<RcTab>('all');
@@ -193,11 +188,9 @@ export function RecentPage({ onOpenRequest, onOpenArticle, onOpenApprovals }: { 
             <h2 className="ep-group-h">{g}</h2>
             <ul className="mr-list" role="list">
               {rows.map((r) => {
-                const Ico = RC_ICON[r.kind];
                 return (
                   <li key={r.id}>
                     <button type="button" className="ep-rc" onClick={() => (r.requestId ? onOpenRequest(r.requestId) : r.articleId ? onOpenArticle(r.articleId) : onOpenApprovals())}>
-                      <span className="mr-row-ico" aria-hidden><Ico /></span>
                       <span className="mr-row-main"><span className="mr-row-title">{r.title}</span><span className="mr-row-meta">{r.meta}</span></span>
                       <Glyph.chevronRight className="mr-row-chev" />
                     </button>
@@ -248,7 +241,6 @@ export function KnowledgePage({ article, onOpen, onAsk }: { article: string | un
           {shown.map((a) => (
             <li key={a.id}>
               <button type="button" className="ep-kb" onClick={() => onOpen(a.id)}>
-                <span className="mr-row-ico" aria-hidden><Glyph.fileDoc /></span>
                 <span className="mr-row-main"><span className="mr-row-title">{a.title}</span><span className="ep-up-body">{a.summary}</span></span>
                 <span className="ep-when">{a.category} · {a.minutes} min read</span>
                 <Glyph.chevronRight className="mr-row-chev" />
