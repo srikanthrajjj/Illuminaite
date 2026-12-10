@@ -12,6 +12,8 @@ import { WelcomeLoader } from './WelcomeLoader';
 import { AGENT } from './workbench-data';
 import { MyRequests } from './MyRequests';
 import { REQUESTS, type Req } from './requests';
+import { GlobalAssist, type AssistContext } from './GlobalAssist';
+import { Glyph as G } from './icons';
 import './ask-home.css';
 import './vpn-journey.css';
 
@@ -194,6 +196,79 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
   };
   const exitJourney = () => { setJourney(null); requestAnimationFrame(() => input.current?.focus()); };
 
+  /* ---------- Illuminaite assistant: one bubble on every screen, suggestions follow the page ---------- */
+  const [assistOpen, setAssistOpen] = useState(false);
+  const first = name.split(' ')[0]!;
+  const openList = requests.filter((r) => r.status !== 'completed');
+  const attn = requests.filter((r) => r.status === 'attention');
+  const openRequest = (id: string) => { setActive('requests'); setJourney(null); setOpenReq(id); };
+  const act = (label: string, onClick: () => void) => <button type="button" className="wb-ai-act" onClick={onClick}>{label} <G.chevronRight /></button>;
+  const reqLines = (list: Req[]) => (
+    <ul className="ad-list">{list.map((r) => <li key={r.id}><button type="button" onClick={() => openRequest(r.id)}><b>{r.title}</b><span>{r.statusText} · {r.id}</span></button></li>)}</ul>
+  );
+  const startFromAssist = (q: string) => { setActive('home'); setOpenReq(undefined); start(q); return <p>I’ve started that on the main screen. I’ll ask one question at a time and check with you before changing anything.</p>; };
+  const empAsk = (q: string) => startFromAssist(q);
+
+  const assistCtx: AssistContext = persona === 'agent'
+    ? {
+        id: 'agent-home', label: 'On your network workspace',
+        intro: <><p>Morning, Rahul. You have <b>12</b> in your queue and <b>2</b> high priority. R-2041 is the one to look at first: 8 VPN reports share its pattern.</p></>,
+        suggestions: [
+          { label: 'What should I work on first?', think: 'Ranking your queue', answer: () => <><p><b>R-2041</b>, Aisha Khan’s VPN failure. It’s high priority, the SLA has 3h 20m left, and 8 of today’s 12 VPN reports match it, so fixing it likely clears them too.</p>{act('Open R-2041', () => { setCaseTab(undefined); setCaseOpen(true); })}</> },
+          { label: 'How is the network right now?', think: 'Reading gateway health', answer: () => <p>Availability is 99.1%, down 0.6% today. The drop lines up with the VPN gateway quarantining sessions since 07:40. Everything else is normal.</p> },
+          { label: 'What changed today?', think: 'Checking change events', answer: () => <><p>One change: the gateway sign-in policy went to v14 at 07:40 (Change 4471). It’s the likely cause of today’s VPN reports, but that isn’t confirmed yet.</p>{act('Review it in R-2041', () => { setCaseTab('policy'); setCaseOpen(true); })}</> },
+          { label: 'Open R-2041', go: () => { setCaseTab(undefined); setCaseOpen(true); } },
+        ],
+        onAsk: () => <><p>In this demo I can rank your queue, read network health, or explain today’s change. R-2041 has the full investigation.</p>{act('Open R-2041', () => { setCaseTab(undefined); setCaseOpen(true); })}</>,
+      }
+    : journey
+    ? {
+        id: `journey-${journey.n}`, label: journey.pb.title,
+        intro: <p>We’re working through this together on the main screen. Ask me anything about it here, without losing your place.</p>,
+        suggestions: [
+          { label: 'What are you checking?', answer: () => <p>I check the usual causes first, one at a time, and show each one in the activity panel. Nothing changes on your device until you approve it.</p> },
+          { label: 'How long will this take?', answer: () => <p>Most of these are sorted in under 5 minutes. If I can’t fix it, I hand it to {journey.pb.team} with everything we’ve covered, so you won’t need to repeat yourself.</p> },
+          { label: 'I’d rather talk to a person', answer: () => <p>No problem. Choose “Talk to someone” at any point in the conversation, and I’ll send {journey.pb.team} the whole history.</p> },
+          { label: 'Track my requests', go: () => { navigate('requests'); } },
+        ],
+        onAsk: empAsk,
+      }
+    : view === 'requests' && openReqObj
+    ? {
+        id: `req-${openReqObj.id}`, label: `On ${openReqObj.id}`,
+        intro: <p>This is <b>{openReqObj.title}</b> ({openReqObj.id}). Status: {openReqObj.statusText}. Ask me where it’s up to or what happens next.</p>,
+        suggestions: [
+          { label: 'Where is this up to?', answer: () => { const cur = openReqObj.progress.find((x) => x.state === 'current'); const done = openReqObj.progress.filter((x) => x.state === 'done').length; return <p>{cur ? <>It’s at <b>{cur.label.toLowerCase()}</b>, step {done + 1} of {openReqObj.progress.length}.</> : <>All {openReqObj.progress.length} steps are done.</>} {openReqObj.latest}</p>; } },
+          { label: 'What happens next?', answer: () => <p>{openReqObj.next.text}</p> },
+          { label: 'Who is working on it?', answer: () => <p>{openReqObj.owner}. They can see the full conversation and what I checked, so you won’t need to explain it again.</p> },
+          { label: 'Back to all requests', go: () => { setOpenReq(undefined); } },
+        ],
+        onAsk: () => <p>{openReqObj.next.text} If something has changed, use the button on the page to message the team.</p>,
+      }
+    : view === 'requests'
+    ? {
+        id: 'requests', label: 'On My requests',
+        intro: <p>You have <b>{openList.length}</b> open {openList.length === 1 ? 'request' : 'requests'}{attn.length ? <>, and <b>{attn.length}</b> {attn.length === 1 ? 'needs' : 'need'} you</> : ''}.</p>,
+        suggestions: [
+          { label: 'What needs my attention?', answer: () => attn.length ? <><p>{attn.length === 1 ? 'This one is waiting on you:' : 'These are waiting on you:'}</p>{reqLines(attn)}</> : <p>Nothing is waiting on you right now.</p> },
+          { label: 'Summarise my open requests', answer: () => openList.length ? <><p>Here’s where each one is:</p>{reqLines(openList)}</> : <p>You have no open requests.</p> },
+          { label: 'Start a new request', go: () => { navigate('home'); return <p>Describe the problem on the home screen, or tell me here.</p>; } },
+        ],
+        onAsk: empAsk,
+      }
+    : {
+        id: 'home', label: 'On Home',
+        intro: <p>Hi {first}. You have <b>{openList.length}</b> open {openList.length === 1 ? 'request' : 'requests'}{attn.length ? <> and <b>{attn.length}</b> waiting on you</> : ''}. Tell me what’s wrong, or pick one below.</p>,
+        suggestions: [
+          ...(attn.length ? [{ label: 'What needs my attention?', answer: () => <>{reqLines(attn)}</> }] : []),
+          { label: 'My VPN isn’t connecting', go: () => startFromAssist('My company VPN isn’t connecting. It keeps showing authentication failed.') },
+          { label: 'Request app access', go: () => startFromAssist('I need access to Adobe Acrobat.') },
+          { label: 'My laptop is slow', go: () => startFromAssist('My laptop is really slow') },
+        ],
+        onAsk: empAsk,
+      };
+  const showGlobalAssist = !(view === 'workbench' && caseOpen) && !welcoming;
+
   return (
     <div className="ah" data-mode={mode} data-collapsed={collapsed || undefined} data-journey={journey ? true : undefined}>
       <AskSidebar
@@ -290,6 +365,7 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
         )}
           </div>
         )}
+        {showGlobalAssist && <GlobalAssist key={assistCtx.id} open={assistOpen} onOpenChange={setAssistOpen} context={assistCtx} />}
       </main>
     </div>
   );

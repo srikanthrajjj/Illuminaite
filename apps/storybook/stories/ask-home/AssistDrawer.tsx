@@ -13,6 +13,16 @@ import './assist-drawer.css';
  * at the bottom. It never acts on its own: answers can only offer approval buttons.
  */
 
+/** Illuminaite sparkle: one clean four-point star with a small companion. Not a cartoon burst. */
+export function AssistSparkle({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden focusable="false">
+      <path d="M11 2c.5 5.6 3 8.1 8.6 8.6-5.6.5-8.1 3-8.6 8.6-.5-5.6-3-8.1-8.6-8.6C8 10.1 10.5 7.6 11 2Z" />
+      <path d="M19.2 15.4c.2 2.1 1.1 3 3.2 3.2-2.1.2-3 1.1-3.2 3.2-.2-2.1-1.1-3-3.2-3.2 2.1-.2 3-1.1 3.2-3.2Z" opacity=".75" />
+    </svg>
+  );
+}
+
 export interface AssistMsg { id: number; from: 'ai' | 'you'; body: ReactNode }
 export interface AssistPrompt { label: string; run: () => void }
 
@@ -103,7 +113,7 @@ export function AssistDrawer({ open, onOpenChange, context, intro, prompts, summ
         <div className="ad-resize" role="separator" aria-orientation="vertical" aria-label="Resize assistant panel" aria-valuemin={MIN_W} aria-valuemax={MAX_W} aria-valuenow={width} tabIndex={0}
           onPointerDown={startDrag} onKeyDown={keyResize} onDoubleClick={() => setWidth(400)} />
         <div className="ad-head">
-          <span className="ad-tile" aria-hidden>AI</span>
+          <span className="ad-tile" aria-hidden><AssistSparkle /></span>
           <div><b>Illuminaite</b><span>{context} · asks before acting</span></div>
           <kbd className="ad-kbd" aria-hidden>⌘K</kbd>
           <button type="button" className="ad-close" aria-label="Close assistant panel" title="Close panel (Esc)" onClick={() => onOpenChange(false)}><Glyph.close /></button>
@@ -126,7 +136,8 @@ export function AssistDrawer({ open, onOpenChange, context, intro, prompts, summ
         <p className="ad-legal">Illuminaite acts only on steps you approve. Every action is logged.</p>
       </aside>
       <button type="button" className="ad-fab" data-hidden={open || undefined} aria-label="Ask Illuminaite (Ctrl or Cmd K)" onClick={() => onOpenChange(true)} tabIndex={open ? -1 : 0}>
-        <span className="ad-tile" aria-hidden>AI</span><span>Ask Illuminaite</span><kbd aria-hidden>⌘K</kbd>
+        <AssistSparkle className="ad-fab-ico" />
+        <span className="ad-fab-tip" aria-hidden>Ask Illuminaite <kbd>⌘K</kbd></span>
       </button>
     </>
   );

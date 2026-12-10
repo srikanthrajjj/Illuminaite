@@ -24,7 +24,7 @@
 .ad-head b { font-size: 14px; font-weight: 650; }
 .ad-head > div span { font-size: 12px; color: var(--ah-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ad-tile { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--ah-green); color: var(--ah-on-green); font-size: 11px; font-weight: 800; letter-spacing: .02em; flex: none; }
-.ad-kbd, .ad-fab kbd { padding: 2px 6px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--ah-line); font: inherit; font-size: 11px; font-weight: 600; color: var(--ah-ink-3); }
+.ad-kbd { padding: 2px 6px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--ah-line); font: inherit; font-size: 11px; font-weight: 600; color: var(--ah-ink-3); }
 .ad-close { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: var(--ah-ink-2); cursor: pointer; }
 .ad-close:hover { background: var(--ah-sage-2); color: var(--ah-ink); }
 .ad-close svg { width: 16px; height: 16px; }
@@ -45,9 +45,26 @@
 .ad-ask button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 9px; background: var(--ah-green); color: var(--ah-on-green); cursor: pointer; }
 .ad-ask button svg { width: 15px; height: 15px; }
 .ad-legal { padding: 8px 14px 12px; font-size: 11.5px; color: var(--ah-ink-3); text-align: center; }
-.ad-fab { position: fixed; right: 24px; bottom: 24px; z-index: 50; display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 12px 0 10px; border: 0; border-radius: 999px; background: var(--ah-panel); color: var(--ah-ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
-  box-shadow: 0 0 0 1px var(--ah-line), 0 14px 30px -14px rgb(18 40 24 / .45); transition: transform .25s cubic-bezier(.32, .72, 0, 1), opacity .2s; }
-.ad-fab:hover { transform: translateY(-2px); }
-.ad-fab[data-hidden] { opacity: 0; transform: translateY(12px); pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .ad, .ad[data-open], .ad-fab { transition: none; } .ad-msg { animation: none; } }
+.ad-tile svg { width: 16px; height: 16px; }
+/* Chat bubble: round, brand green, refined sparkle. Label appears on hover/focus. */
+.ad-fab { position: fixed; right: 24px; bottom: 24px; z-index: 50; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%;
+  background: #118000; color: #fff; cursor: pointer;
+  box-shadow: 0 1px 0 rgb(255 255 255 / .18) inset, 0 10px 24px -10px rgb(17 128 0 / .55), 0 2px 6px rgb(0 0 0 / .12);
+  transition: transform .25s cubic-bezier(.32, .72, 0, 1), opacity .2s, box-shadow .2s; }
+.ad-fab-ico { width: 28px; height: 28px; margin: 1px 0 0 1px; transition: transform .45s cubic-bezier(.34, 1.4, .64, 1); }
+.ad-fab:hover { transform: translateY(-2px); box-shadow: 0 1px 0 rgb(255 255 255 / .18) inset, 0 14px 30px -10px rgb(17 128 0 / .6), 0 2px 6px rgb(0 0 0 / .12); }
+.ad-fab:hover .ad-fab-ico, .ad-fab:focus-visible .ad-fab-ico { transform: scale(1.1); }
+.ad-fab:focus-visible { outline: 2px solid var(--ah-green); outline-offset: 3px; }
+.ad-fab-tip { position: absolute; right: calc(100% + 10px); top: 50%; transform: translate(4px, -50%); display: inline-flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; white-space: nowrap;
+  background: var(--ah-tip-bg, #1f1f1e); color: var(--ah-tip-fg, #fff); font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; }
+.ad-fab-tip kbd { padding: 1px 5px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .25); font: inherit; font-size: 11px; color: inherit; opacity: .8; }
+.ad-fab:hover .ad-fab-tip, .ad-fab:focus-visible .ad-fab-tip { opacity: 1; transform: translate(0, -50%); }
+.ad-fab[data-hidden] { opacity: 0; transform: scale(.85); pointer-events: none; }
+.ah[data-mode='dark'] .ad-fab { background: #19AF00; color: #0f1a0c; }
+@media (prefers-reduced-motion: reduce) { .ad, .ad[data-open], .ad-fab, .ad-fab-ico { transition: none; } .ad-msg { animation: none; } }
 .ad-ask input:focus, .ad-ask input:focus-visible { outline: none; box-shadow: none; }
+.ad-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ad-list button { display: grid; gap: 2px; width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: var(--ah-sage-2); color: var(--ah-ink); font: inherit; text-align: left; cursor: pointer; }
+.ad-list button:hover { background: color-mix(in srgb, var(--ah-brand) 10%, var(--ah-sage-2)); }
+.ad-list b { font-size: 13.5px; font-weight: 600; }
+.ad-list span { font-size: 12px; color: var(--ah-ink-3); }
