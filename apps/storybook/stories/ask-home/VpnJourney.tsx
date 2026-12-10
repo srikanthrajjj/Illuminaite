@@ -24,7 +24,8 @@ type Entry =
   | { id: string; role: 'ai'; type: 'run' }
   | { id: string; role: 'ai'; type: 'verify' }
   | { id: string; role: 'ai'; type: 'resolved' }
-  | { id: string; role: 'ai'; type: 'handoff' };
+  | { id: string; role: 'ai'; type: 'handoff' }
+  | { id: string; role: 'ai'; type: 'chip' };
 
 type Stage = 'asking' | 'investigating' | 'awaiting' | 'declined' | 'fixing' | 'verifying' | 'resolved' | 'handoff' | 'handedoff';
 
@@ -37,9 +38,13 @@ const clock = (t: number) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-
 let uid = 0;
 const nid = () => `e${++uid}`;
 
-export interface VpnJourneyProps { ask: string; playbook?: Playbook; onExit: () => void; onOutcome?: (o: 'resolved' | 'handedoff', transcript: { from: 'you' | 'ai'; text: string }[]) => void; onOpenRequests?: () => void }
+export interface VpnJourneyProps { ask: string; playbook?: Playbook; onExit: () => void; onOutcome?: (o: 'resolved' | 'handedoff', transcript: { from: 'you' | 'ai'; text: string }[]) => void; onOpenRequests?: () => void;
+  /** The assistant panel is open: the activity panel steps aside so only one panel docks. */
+  assistOpen?: boolean;
+  /** Called when the activity panel opens, so the page can close the assistant. */
+  onPanelOpen?: () => void }
 
-export function VpnJourney({ ask, playbook: pb = VPN, onExit, onOutcome, onOpenRequests }: VpnJourneyProps) {
+export function VpnJourney({ ask, playbook: pb = VPN, onExit, onOutcome, onOpenRequests, assistOpen, onPanelOpen }: VpnJourneyProps) {
   const labelOf = (key: string, v?: string) => pb.questions.find((q) => q.key === key)?.options.find((o) => o.value === v)?.label ?? v ?? '';
   const routeOnly = pb.fix.length === 0;
   const [entries, setEntries] = useState<Entry[]>(() => [{ id: nid(), role: 'me', text: ask }]);
@@ -51,6 +56,15 @@ export function VpnJourney({ ask, playbook: pb = VPN, onExit, onOutcome, onOpenR
   const [fix, setFix] = useState<Task[]>([]);
   const [findings, setFindings] = useState(0);
   const [panel, setPanel] = useState<'hidden' | 'open' | 'closed'>('hidden');
+  // Dock like the assistant: the page makes room instead of being covered.
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const shell = root.current?.closest<HTMLElement>('.ah');
+    if (!shell) return;
+    if (panel === 'open') { shell.setAttribute('data-vj-docked', ''); onPanelOpen?.(); } else shell.removeAttribute('data-vj-docked');
+  }, [panel]);
+  useEffect(() => () => root.current?.closest<HTMLElement>('.ah')?.removeAttribute('data-vj-docked'), []);
+  useEffect(() => { if (assistOpen) setPanel((p) => (p === 'open' ? 'closed' : p)); }, [assistOpen]);
   const [note, setNote] = useState('');
   const [approved, setApproved] = useState(false);
   const [handoffNote, setHandoffNote] = useState('');
@@ -143,6 +157,8 @@ export function VpnJourney({ ask, playbook: pb = VPN, onExit, onOutcome, onOpenR
   };
 
   const explain = (a: Answers) => {
+    push({ id: nid(), role: 'ai', type: 'chip' });
+    later(900, () => setPanel((p) => (p === 'open' ? 'closed' : p)));
     say(900, () => ({ id: nid(), role: 'ai', type: 'text', text: pb.explain(a) }), () => suggest(), 'Connecting the findings');
   };
 
@@ -234,6 +250,16 @@ export function VpnJourney({ ask, playbook: pb = VPN, onExit, onOutcome, onOpenR
     const live = pending === e.id;
     let body: ReactNode = null;
     switch (e.type) {
+      case 'chip':
+        return (
+          <div key={e.id} className="vj-ai">
+            <button type="button" className="vj-chip" aria-expanded={panelOpen} aria-controls="vj-panel" onClick={() => setPanel(panelOpen ? 'closed' : 'open')}>
+              <Glyph.check className="vj-chip-ico" />
+              <span>Checked {tasks.length} things{findings ? ` · ${findings} ${findings === 1 ? 'finding' : 'findings'}` : ''}</span>
+              <span className="vj-chip-act">{panelOpen ? 'Hide' : 'View activity'}</span>
+            </button>
+          </div>
+        );
       case 'text': body = typeof e.text === 'string' ? <p>{e.text}</p> : e.text; break;
       case 'q':
         if (!e.text) { // post-decline choice
@@ -311,9 +337,9 @@ export function VpnJourney({ ask, playbook: pb = VPN, onExit, onOutcome, onOpenR
   };
 
   return (
-    <div className="vj" data-panel={panel}>
+    <div className="vj" ref={root} data-panel={panel}>
       <section className="vj-convo" aria-label="Conversation with Illuminaite">
-        {panel === 'closed' && (
+        {panel === 'closed' && doneTasks < tasks.length && (
         <div className="vj-convo-head">
           {(
             <button type="button" className="vj-activity-btn" onClick={() => setPanel('open')} aria-expanded={false} aria-controls="vj-panel">
@@ -351,7 +377,7 @@ export function VpnJourney({ ask, playbook: pb = VPN, onExit, onOutcome, onOpenR
               <p className="vj-eyebrow">Activity</p>
               <p className="vj-stage" data-stage={stage}>{stageLabel(pb, stage)}</p>
             </div>
-            <button type="button" className="as-mini" aria-label="Collapse activity panel" aria-expanded={panelOpen} onClick={() => setPanel('closed')}><Glyph.close /></button>
+            <button type="button" className="as-mini" aria-label="Close activity panel" title="Close (you can reopen it from the conversation)" aria-expanded={panelOpen} onClick={() => setPanel('closed')}><Glyph.close /></button>
           </div>
 
           {(stage === 'resolved' || stage === 'handedoff' || stage === 'verifying' || stage === 'handoff') && (

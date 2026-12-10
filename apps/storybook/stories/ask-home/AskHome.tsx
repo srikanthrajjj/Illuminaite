@@ -322,7 +322,7 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
         ) : view === 'requests' ? (
           <MyRequests requests={requests} onChange={patchRequest} selected={openReq ?? null} onSelect={(id) => setOpenReq(id ?? undefined)} onNewRequest={() => navigate('home')} />
         ) : journey ? (
-          <VpnJourney key={journey.n} ask={journey.ask} playbook={journey.pb} onExit={exitJourney} onOpenRequests={() => navigate('requests')}
+          <VpnJourney key={journey.n} ask={journey.ask} playbook={journey.pb} onExit={exitJourney} onOpenRequests={() => navigate('requests')} assistOpen={assistOpen} onPanelOpen={() => setAssistOpen(false)}
             onOutcome={(o, t) => recordOutcome(journey.pb, journey.ask, o, t)} />
         ) : welcoming ? (
           <WelcomeLoader key="wl-emp" first={name.split(' ')[0]!} steps={['Getting your workspace ready…', 'Checking your requests…', 'Loading your apps and devices…', 'Almost ready']} />

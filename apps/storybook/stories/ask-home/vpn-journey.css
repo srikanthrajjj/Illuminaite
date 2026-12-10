@@ -7,7 +7,6 @@
   width: 100%; flex: 1; min-height: 0;
   animation: vj-in .28s ease-out;
 }
-.vj[data-panel='open'] { grid-template-columns: minmax(0, 1fr) 340px; }
 @keyframes vj-in { from { opacity: 0; transform: translateY(8px); } }
 
 /* Conversation column */
@@ -106,16 +105,21 @@
 .vj-composer { position: sticky; bottom: 16px; margin-top: auto; margin-bottom: 16px; padding-left: 22px; }
 .vj-composer .ah-send { width: 48px; height: 42px; border-radius: 14px; }
 
-/* Activity panel */
+/* Activity panel: docked on the right like the assistant, pushing the conversation over. */
 .vj-panel {
-  position: sticky; top: 72px; align-self: start; max-height: calc(100vh - 88px); overflow: auto;
-  padding: 18px 18px 14px; border-radius: 20px;
-  background: var(--ah-glass); backdrop-filter: blur(18px) saturate(1.2);
-  box-shadow: 0 0 0 1px var(--ah-line), 0 16px 36px -22px rgb(18 40 24 / .35);
-  animation: vj-panel .26s cubic-bezier(.2, .9, .3, 1);
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 45; width: 360px; overflow: auto;
+  padding: 18px 18px 14px; background: var(--ah-panel); box-shadow: -1px 0 0 var(--ah-line);
+  animation: vj-panel .3s cubic-bezier(.32, .72, 0, 1); scrollbar-width: thin;
 }
+.ah[data-vj-docked] .ah-main { padding-right: calc(360px + 24px); }
+.vj-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 6px 4px 10px; border: 0; border-radius: 10px; background: var(--ah-sage-2); color: var(--ah-ink-2); font: inherit; font-size: 13.5px; font-weight: 550; cursor: pointer; transition: background .12s; }
+.vj-chip:hover { background: color-mix(in srgb, var(--ah-brand) 12%, var(--ah-sage-2)); color: var(--ah-ink); }
+.vj-chip:focus-visible { outline: 2px solid var(--ah-green); outline-offset: 2px; }
+.vj-chip-ico { width: 14px; height: 14px; color: var(--ah-green); }
+.vj-chip-act { padding: 3px 8px; border-radius: 7px; background: var(--ah-panel); font-size: 12.5px; font-weight: 600; color: var(--ah-green); }
+.ah[data-mode='dark'] .vj-chip-ico, .ah[data-mode='dark'] .vj-chip-act { color: var(--ah-brand); }
 .vj-panel[hidden] { display: none; }
-@keyframes vj-panel { from { opacity: 0; transform: translateX(16px); } }
+@keyframes vj-panel { from { transform: translateX(100%); } }
 .vj-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
 .vj-eyebrow { margin: 0; font-size: 12px; font-weight: 600; color: var(--ah-ink-3); }
 .vj-stage { margin: 2px 0 0; font-weight: 650; font-size: 16px; letter-spacing: -0.01em; }
@@ -151,16 +155,18 @@
 .ah[data-mode='dark'] .vj-outcome[data-stage='handedoff'], .ah[data-mode='dark'] .vj-outcome[data-stage='handoff'] { background: #4a3d1e; color: #ffd98a; }
 .vj-sim { margin: 16px 0 0; font-size: 11.5px; color: var(--ah-ink-3); }
 
-@media (max-width: 1100px) {
-  .vj[data-panel='open'] { grid-template-columns: minmax(0, 1fr); }
-  .vj-panel { position: fixed; right: 16px; top: 72px; width: min(340px, calc(100vw - 32px)); z-index: 30; }
+/* Small screens: a bottom sheet over the conversation instead of a docked column. */
+@media (max-width: 900px) {
+  .ah[data-vj-docked] .ah-main { padding-right: 8px; }
+  .vj-panel { top: auto; left: 0; width: auto; max-height: 62vh; border-radius: 18px 18px 0 0; box-shadow: 0 -1px 0 var(--ah-line), 0 -18px 40px -20px rgb(0 0 0 / .35); animation-name: vj-sheet; }
+  .vj-panel::before { content: ''; display: block; width: 36px; height: 4px; margin: -6px auto 10px; border-radius: 2px; background: var(--ah-line); }
 }
+@keyframes vj-sheet { from { transform: translateY(100%); } }
 @media (max-width: 720px) { .vj-traits { grid-template-columns: 1fr; } .vj-summary dl > div, .vj-handoff dl > div { grid-template-columns: 1fr; gap: 2px; } }
 @media (prefers-reduced-motion: reduce) {
   .vj, .vj-log > *, .vj-choice, .vj-panel, .vj-findings li { animation: none; }
   .vj-bar span, .vj-timeline li[data-status='running'] .vj-node, .vj-steps li[data-status='running'] .vj-step-n { animation: none; }
 }
-@media (prefers-reduced-transparency: reduce) { .vj-panel { background: var(--ah-panel); backdrop-filter: none; } }
 
 /* Journey title lives in the page top bar: one row, aligned with bell and avatar */
 .ah[data-journey] .ah-top { position: sticky; top: 0; z-index: 10; margin: 0 -24px; padding: 0 24px; height: 64px; background: linear-gradient(var(--ah-bg) 75%, transparent); }
@@ -173,3 +179,6 @@
 .vj-convo-head { justify-content: flex-end; padding: 0 0 8px; background: none; position: static; }
 .ah[data-mode='dark'] .vj-action[data-state='live'] { box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 0 0 1.5px var(--ah-brand), 0 14px 32px -18px rgb(0 0 0 / .6); }
 .ah[data-mode='dark'] .vj-action-ico { background: #323230; }
+/* Keep the assistant bubble clear of the docked activity panel. */
+.ah[data-vj-docked] .ad-fab { right: calc(360px + 24px); }
+@media (max-width: 900px) { .ah[data-vj-docked] .ad-fab { right: 24px; opacity: 0; pointer-events: none; } }
