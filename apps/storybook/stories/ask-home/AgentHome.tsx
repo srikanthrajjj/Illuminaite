@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Tab } from './Workbench';
-import { Glyph, LineIcon } from './icons';
+import { Glyph } from './icons';
 
-const LineH = { bolt: LineIcon('bolt'), investigate: LineIcon('investigate'), change: LineIcon('change'), chart: LineIcon('chart'), automation: LineIcon('automation') };
 import { HomeHero } from './HomeHero';
 import type { Req } from './requests';
 import './agent-home.css';
@@ -121,13 +120,11 @@ export function AgentHome({ req, onOpen, onAsk }: AgentHomeProps) {
 
       <section className="ag-kpis" aria-label="Today">
         {KPIS.map((k) => {
-          const I = Glyph[k.icon];
           return (
             <div key={k.label} className="ag-kpi" data-tone={k.tone}>
-              <span className="ag-kpi-ico"><I /></span>
               <div>
-                <b>{k.value}</b>
                 <span>{k.label}</span>
+                <b>{k.value}</b>
               </div>
               {'extra' in k && <em className="ag-badge">{k.extra}</em>}
               {'delta' in k && (() => { const A = k.delta.dir === 'up' ? Glyph.trendUp : Glyph.trendDown; return (
@@ -141,7 +138,7 @@ export function AgentHome({ req, onOpen, onAsk }: AgentHomeProps) {
       <div className="ag-row3">
         <section className="ag-card" aria-labelledby="ag-pri-h">
           <div className="ag-card-head">
-            <h2 id="ag-pri-h"><LineH.bolt size={18} />Priority requests <span>(2)</span></h2>
+            <h2 id="ag-pri-h">Priority requests <span>(2)</span></h2>
             <button type="button" className="ag-link">View queue <Glyph.chevronRight /></button>
           </div>
           <ul className="ag-pri">
@@ -171,7 +168,7 @@ export function AgentHome({ req, onOpen, onAsk }: AgentHomeProps) {
 
         <section className="ag-card" aria-labelledby="ag-inc-h">
           <div className="ag-card-head">
-            <h2 id="ag-inc-h"><LineH.investigate size={18} />Active incidents</h2>
+            <h2 id="ag-inc-h">Active incidents</h2>
             <button type="button" className="ag-link">View all <Glyph.chevronRight /></button>
           </div>
           <p className="ag-inc-count"><b>2</b><span className="ag-pill" data-tone="high">Ongoing</span></p>
@@ -194,7 +191,7 @@ export function AgentHome({ req, onOpen, onAsk }: AgentHomeProps) {
         </section>
 
         <section className="ag-card" aria-labelledby="ag-rec-h">
-          <div className="ag-card-head"><h2 id="ag-rec-h"><LineH.change size={18} />Recommended by Illuminaite</h2></div>
+          <div className="ag-card-head"><h2 id="ag-rec-h">Recommended by Illuminaite</h2></div>
           <ul className="ag-recs">
             {recs.map((r, i) => { const I = Glyph[r.icon as 'play']; return (
               <li key={r.text}>
@@ -210,15 +207,14 @@ export function AgentHome({ req, onOpen, onAsk }: AgentHomeProps) {
         <TypesDonut />
         <section className="ag-card" id="ag-changes" data-flash={flash === 'ag-changes' || undefined} aria-labelledby="ag-chg-h">
           <div className="ag-card-head">
-            <h2 id="ag-chg-h"><LineH.chart size={18} />Recent change events</h2>
+            <h2 id="ag-chg-h">Recent change events</h2>
             <button type="button" className="ag-link">View all <Glyph.chevronRight /></button>
           </div>
           <ul className="ag-changes">
-            {CHANGES.map((c) => { const I = Glyph[c.icon]; return (
+            {CHANGES.map((c) => { return (
               <li key={c.title}>
                 <button type="button" data-top={'hot' in c || undefined} onClick={'hot' in c ? () => onOpen('policy') : undefined}>
-                  <span className="ag-chg-ico"><I /></span>
-                  <span><b>{c.title}</b><em>{c.meta}</em></span>
+                                    <span><b>{c.title}</b><em>{c.meta}</em></span>
                   {'hot' in c && <Glyph.chevronRight className="ag-row-chev" />}
                 </button>
               </li>
@@ -273,7 +269,7 @@ function HealthChart({ flash }: { flash?: boolean }) {
   return (
     <section className="ag-card ag-health" id="ag-health" data-flash={flash || undefined} aria-labelledby="ag-health-h">
       <div className="ag-card-head">
-        <h2 id="ag-health-h" className="ag-h2-ico"><LineH.chart size={18} />Network health</h2>
+        <h2 id="ag-health-h" className="ag-h2-ico">Network health</h2>
         <label className="ag-select"><span className="ah-sr">Range</span>
           <select value={range} onChange={(e) => { setRange(e.target.value as '24h' | '7d'); setHover(null); }}>
             <option value="24h">Last 24 hours</option>
@@ -327,7 +323,7 @@ function TypesDonut() {
   let acc = 0;
   return (
     <section className="ag-card ag-types" aria-labelledby="ag-types-h">
-      <div className="ag-card-head"><h2 id="ag-types-h"><LineH.automation size={18} />Top issue categories <span>(7 days)</span></h2></div>
+      <div className="ag-card-head"><h2 id="ag-types-h">Top issue categories <span>(7 days)</span></h2></div>
       <div className="ag-donut-row">
         <div className="ag-donut">
           <svg viewBox="0 0 140 140" role="img" aria-label="48 requests in 7 days. VPN and remote access 42%.">

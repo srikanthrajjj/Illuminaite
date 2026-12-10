@@ -19,7 +19,7 @@
 
 /* KPIs */
 .ag-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
-.ag-kpi { position: relative; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: 18px; background: var(--ah-panel); box-shadow: 0 1px 2px rgb(18 40 24 / .04), inset 0 0 0 1px var(--ah-line); transition: transform .18s cubic-bezier(.34, 1.56, .64, 1), box-shadow .18s; }
+.ag-kpi { position: relative; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-radius: 18px; background: var(--ah-panel); box-shadow: 0 1px 2px rgb(18 40 24 / .04), inset 0 0 0 1px var(--ah-line); transition: transform .18s cubic-bezier(.34, 1.56, .64, 1), box-shadow .18s; }
 .ag-kpi:hover { box-shadow: inset 0 0 0 1px var(--ah-line); }
 .ag-kpi-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--ah-sage-2); flex: none; }
 .ag-kpi-ico { color: var(--ah-green); background: color-mix(in srgb, var(--ah-brand) 12%, var(--ah-panel)) !important; }
@@ -28,7 +28,7 @@
 .ag-kpi[data-tone='red'] .ag-kpi-ico { color: var(--ag-red); background: var(--ag-red-bg) !important; }
 .ag-kpi:hover .ag-kpi-ico svg { transform: scale(1.08) rotate(-4deg); }
 .ag-kpi-ico svg { transition: transform .2s cubic-bezier(.34, 1.56, .64, 1); }
-.ag-kpi b { display: block; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ag-kpi b { display: block; margin-top: 4px; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .ag-kpi > div { min-width: 0; }
 .ag-kpi > div > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; font-size: 14px; color: var(--ah-ink-2); }
 .ag-kpi em { white-space: nowrap; font-style: normal; padding: 1px 7px; border-radius: 7px; background: var(--ah-sage); color: var(--ah-green); font-size: 12px; font-weight: 650; }
@@ -112,6 +112,7 @@ button:hover > .ag-row-chev { transform: translateX(3px); }
 .ag-inc-count b { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
 .ag-inc { position: relative; display: grid; gap: 4px; }
 .ag-inc::before { content: ''; position: absolute; left: 18px; top: 26px; bottom: 26px; width: 1.5px; background: var(--ah-line); }
+.ag-changes button { grid-template-columns: minmax(0, 1fr) auto !important; }
 .ag-inc button, .ag-recs button, .ag-changes button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; padding: 11px 12px; border: 0; border-radius: 12px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background .15s; }
 .ag-inc button:hover, .ag-recs button:hover, .ag-changes button[data-top]:hover { background: var(--ah-sage-2); }
 .ag-changes button:not([data-top]) { cursor: default; }
