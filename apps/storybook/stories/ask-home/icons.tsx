@@ -221,3 +221,25 @@ export const Glyph = {
   trendDown: line(<path d="M12 5v14M6 13l6 6 6-6" />, 14),
   paperclip: line(<path d="m20 11.5-8.2 8.2a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.4 8.4a1.7 1.7 0 0 1-2.4-2.4l7.7-7.7" />, 18),
 };
+
+/* Navigation glyphs: single-colour line icons at 18px, the size Claude/ChatGPT-style sidebars use. */
+const nav = (d: ReactNode) => ({ size = 18, className }: { size?: number; className?: string }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} className={className} aria-hidden focusable="false" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
+);
+export const NavIcon: Partial<Record<DuoIconName, ReturnType<typeof nav>>> = {
+  home: nav(<><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-3.5v-6h-6v6H5.5A1.5 1.5 0 0 1 4 19Z" /></>),
+  requests: nav(<><rect x="4.5" y="3.5" width="15" height="17" rx="2.5" /><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4" /></>),
+  approvals: nav(<><path d="M12 3.5 5 6.5v5c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9v-5Z" /><path d="m9 12 2.2 2.2L15.5 10" /></>),
+  inbox: nav(<><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15Z" /><path d="M10 21h4" /></>),
+  recent: nav(<><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>),
+  knowledge: nav(<><path d="M4.5 5.5A1.5 1.5 0 0 1 6 4h5v16H6a1.5 1.5 0 0 1-1.5-1.5Z" /><path d="M13 4h5a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 18 20h-5Z" /></>),
+  folder: nav(<path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h4.5l2 2.5H19A1.5 1.5 0 0 1 20.5 9.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5Z" />),
+  folderOutline: nav(<path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h4.5l2 2.5H19A1.5 1.5 0 0 1 20.5 9.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5Z" />),
+  person: nav(<><circle cx="12" cy="8" r="3.5" /><path d="M5 20a7 7 0 0 1 14 0" /></>),
+  bolt: nav(<path d="M13 3 5.5 13.5h6l-1 7.5L18.5 10.5h-6Z" />),
+  investigate: nav(<><circle cx="10.5" cy="10.5" r="6" /><path d="m20 20-5-5" /></>),
+  change: nav(<><path d="M4 8h13l-3.5-3.5" /><path d="M20 16H7l3.5 3.5" /></>),
+  chart: nav(<><path d="M4 20V4" /><path d="M4 20h16" /><path d="M8.5 16v-4M12.5 16V8M16.5 16v-6" /></>),
+  automation: nav(<><path d="M19.5 12a7.5 7.5 0 0 1-13 5.1" /><path d="M4.5 12a7.5 7.5 0 0 1 13-5.1" /><path d="M17.5 3.5v3.4h-3.4M6.5 20.5v-3.4h3.4" /></>),
+  team: nav(<><circle cx="9" cy="8.5" r="3.2" /><path d="M3.5 19.5c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6" /><path d="M15.5 5.5a3.2 3.2 0 0 1 0 6.2" /><path d="M17.5 15c1.6.6 2.7 2 3 4.5" /></>),
+};

@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { DuoIcon, Glyph, type DuoIconName } from './icons';
+import { DuoIcon, Glyph, NavIcon, type DuoIconName } from './icons';
+
+const navIcon = (n: DuoIconName) => NavIcon[n] ?? DuoIcon[n];
 
 /*
  * AskSidebar: light sage panel with two states.
@@ -51,7 +53,7 @@ export function AskSidebar({ collapsed: railed, onCollapsedChange, links, groups
   useEffect(() => () => { window.clearTimeout(peekTimer.current); window.clearTimeout(closeTimer.current); }, []);
 
   const renderLink = (l: NavLink) => {
-    const Icon = DuoIcon[l.icon];
+    const Icon = navIcon(l.icon);
     const label = l.badge ? `${l.label}, ${l.badge} new` : l.label;
     return (
       <li key={l.id}>
@@ -63,7 +65,7 @@ export function AskSidebar({ collapsed: railed, onCollapsedChange, links, groups
           data-tip={collapsed ? l.label : undefined}
           onClick={() => onNavigate(l.id)}
         >
-          <span className="as-ico"><Icon size={23} />{collapsed && l.badge ? <span className="as-rail-badge" data-tone={l.badgeTone}>{badgeText(l.badge)}</span> : null}</span>
+          <span className="as-ico"><Icon size={18} />{collapsed && l.badge ? <span className="as-rail-badge" data-tone={l.badgeTone}>{badgeText(l.badge)}</span> : null}</span>
           {!collapsed && <span className="as-label">{l.label}</span>}
           {!collapsed && l.badge ? <span className="as-badge" data-tone={l.badgeTone} aria-hidden>{badgeText(l.badge)}</span> : null}
         </button>
@@ -96,7 +98,7 @@ export function AskSidebar({ collapsed: railed, onCollapsedChange, links, groups
       <ul className="as-list">
         {groups.map((g) => {
           const isOpen = !!open[g.id];
-          const Icon = DuoIcon[collapsed || isOpen ? g.icon : g.iconClosed ?? g.icon];
+          const Icon = navIcon(collapsed || isOpen ? g.icon : g.iconClosed ?? g.icon);
           const childActive = g.items.some((i) => i.id === active);
 
           if (collapsed) {
@@ -115,7 +117,7 @@ export function AskSidebar({ collapsed: railed, onCollapsedChange, links, groups
                   onClick={() => setFly(shown ? null : g.id)}
                   onFocus={() => openFly(g.id)}
                 >
-                  <span className="as-ico"><Icon size={23} /></span>
+                  <span className="as-ico"><Icon size={18} /></span>
                 </button>
                 {shown && (
                   <div className="as-fly" id={`${flyId}-${g.id}`} role="group" aria-label={g.label} onMouseEnter={() => openFly(g.id)} onMouseLeave={closeFly}>
@@ -138,28 +140,18 @@ export function AskSidebar({ collapsed: railed, onCollapsedChange, links, groups
 
           return (
             <li key={g.id} className="as-group" data-open={isOpen || undefined}>
-              <div className="as-group-head">
-                <button
-                  type="button"
-                  className="as-item as-group-btn"
-                  aria-expanded={isOpen}
-                  onClick={() => setOpen((o) => ({ ...o, [g.id]: !o[g.id] }))}
-                >
-                  <span className="as-ico"><Icon size={23} /></span>
-                  <span className="as-label as-strong">{g.label}</span>
-                  {isOpen ? <Glyph.chevronUp className="as-chev" /> : <Glyph.chevronDown className="as-chev" />}
+              <div className="as-sec">
+                <button type="button" className="as-sec-btn" aria-expanded={isOpen} onClick={() => setOpen((o) => ({ ...o, [g.id]: !o[g.id] }))}>
+                  <span className="as-label">{g.label}</span>
+                  <Glyph.chevronDown className="as-sec-chev" />
                 </button>
-                {isOpen && g.addLabel && (
-                  <button type="button" className="as-mini" aria-label={g.addLabel}><Glyph.plus /></button>
-                )}
+                {g.addLabel && <button type="button" className="as-mini" aria-label={g.addLabel} data-tip={g.addLabel}><Glyph.plus /></button>}
               </div>
               {isOpen && (
                 <ul className="as-subs">
                   {g.items.map((i) => (
                     <li key={i.id}>
-                      <button type="button" className="as-sub" aria-current={active === i.id ? 'page' : undefined} onClick={() => onNavigate(i.id)}>
-                        <Glyph.lines className="as-sub-mark" />{i.label}
-                      </button>
+                      <button type="button" className="as-sub" aria-current={active === i.id ? 'page' : undefined} onClick={() => onNavigate(i.id)}>{i.label}</button>
                     </li>
                   ))}
                 </ul>
