@@ -12,7 +12,7 @@
 /* The page makes room instead of being covered. */
 .ah .ah-main { transition: margin-right .3s cubic-bezier(.32, .72, 0, 1); }
 /* Leave room for the panel with a margin, so the main column's own scrollbar sits just left of it. */
-.ah[data-ad-docked] .ah-main { margin-right: calc(var(--ad-dock, 400px) - 16px); }
+.ah[data-ad-docked] .ah-main { margin-right: var(--ad-dock, 400px); }
 .ah[data-ad-dragging] .ah-main, .ah[data-ad-dragging] { transition: none; cursor: col-resize; user-select: none; }
 @media (max-width: 900px) {
   .ad { width: 100%; }

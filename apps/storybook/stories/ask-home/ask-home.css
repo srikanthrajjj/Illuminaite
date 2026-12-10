@@ -34,10 +34,10 @@
   display: grid;
   grid-template-columns: auto 1fr;
   grid-template-rows: minmax(0, 1fr);
-  gap: 16px;
+  gap: 0;
   /* App shell: the page never scrolls; the main column does, so its scrollbar sits beside the content. */
   height: 100vh; height: 100dvh; overflow: hidden;
-  padding: 16px;
+  padding: 0;
   box-sizing: border-box;
   background: var(--ah-bg);
   color: var(--ah-ink);
@@ -96,16 +96,17 @@
 .ah-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------------- Sidebar ---------------- */
-.as-slot { position: sticky; top: 16px; align-self: start; height: calc(100vh - 32px); z-index: 20; }
+.as-slot { position: sticky; top: 0; align-self: start; height: 100vh; height: 100dvh; z-index: 20; }
 .as-slot[data-railed] { width: 64px; }
 .as {
   position: relative;
   display: flex; flex-direction: column;
-  width: 248px; height: calc(100vh - 32px);
-  padding: 12px 10px;
+  width: 248px; height: 100vh; height: 100dvh;
+  padding: 16px 10px 12px;
   background: var(--ah-panel);
-  border-radius: 20px;
-  box-shadow: 0 1px 2px rgb(18 40 24 / .05);
+  border-radius: 0;
+  /* Fixed to the left edge: a hairline divider, no card, no shadow */
+  box-shadow: inset -1px 0 0 var(--ah-line);
   /* One easing for the whole open/close: fast start, long soft settle. */
   --as-ease: cubic-bezier(.32, .72, 0, 1);
   transition: width .34s var(--as-ease), box-shadow .2s;
@@ -126,7 +127,7 @@
 @keyframes as-pop { from { opacity: 0; transform: scale(.4); } }
 .as-rail-badge { animation: as-pop .3s cubic-bezier(.34, 1.56, .64, 1) .12s both; }
 /* Peek: opens over the page, the content underneath does not move */
-.as[data-peek] { position: absolute; top: 0; left: 0; box-shadow: 0 1px 2px rgb(18 40 24 / .06), 0 24px 48px -16px rgb(18 40 24 / .28); }
+.as[data-peek] { position: absolute; top: 0; left: 0; box-shadow: inset -1px 0 0 var(--ah-line), 16px 0 32px -16px rgb(18 40 24 / .18); }
 .as[data-peek] .as-label, .as[data-peek] .as-badge, .as[data-peek] .as-ws-name { animation: as-in .14s ease-out; }
 @keyframes as-in { from { opacity: 0; } }
 .as[data-collapsed] { width: 64px; }
@@ -242,7 +243,7 @@
 .as-gear { width: 32px; height: 32px; }
 
 /* ---------------- Main ---------------- */
-.ah-main { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; padding: 8px 24px 96px; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: auto; }
+.ah-main { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; padding: 16px 32px 96px; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: auto; }
 .ah-top { align-self: stretch; display: flex; justify-content: flex-end; align-items: center; gap: 12px; height: 48px; }
 .ah-bell { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
 .ah-bell:hover, .ah-theme:hover { background: var(--ah-sage-2); }

@@ -111,7 +111,7 @@
   padding: 18px 18px 14px; background: var(--ah-panel); box-shadow: -1px 0 0 var(--ah-line);
   animation: vj-panel .3s cubic-bezier(.32, .72, 0, 1); scrollbar-width: thin;
 }
-.ah[data-vj-docked] .ah-main { margin-right: calc(360px - 16px); }
+.ah[data-vj-docked] .ah-main { margin-right: 360px; }
 .vj-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 6px 4px 10px; border: 0; border-radius: 10px; background: var(--ah-sage-2); color: var(--ah-ink-2); font: inherit; font-size: 13.5px; font-weight: 550; cursor: pointer; transition: background .12s; }
 .vj-chip:hover { background: color-mix(in srgb, var(--ah-brand) 12%, var(--ah-sage-2)); color: var(--ah-ink); }
 .vj-chip:focus-visible { outline: 2px solid var(--ah-green); outline-offset: 2px; }
@@ -169,7 +169,7 @@
 }
 
 /* Journey title lives in the page top bar: one row, aligned with bell and avatar */
-.ah[data-journey] .ah-top { position: sticky; top: 0; z-index: 10; margin: 0 -24px; padding: 0 24px; height: 64px; background: linear-gradient(var(--ah-bg) 75%, transparent); }
+.ah[data-journey] .ah-top { position: sticky; top: 0; z-index: 10; margin: -16px -32px 0; padding: 0 32px; height: 64px; background: linear-gradient(var(--ah-bg) 75%, transparent); }
 .ah-crumb { display: flex; align-items: center; gap: 10px; margin-right: auto; min-width: 0; }
 .ah-back { position: relative; display: grid; place-items: center; width: 36px; height: 36px; flex: none; border: 0; border-radius: 50%; background: var(--ah-panel); color: var(--ah-ink-2); box-shadow: 0 0 0 1px var(--ah-line); cursor: pointer; }
 .ah-back:hover { color: var(--ah-ink); background: var(--ah-sage-2); }
