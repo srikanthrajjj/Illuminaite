@@ -19,7 +19,7 @@ const KPIS = [
   { icon: 'boltLine', value: '2', label: 'High priority', tone: 'red' },
   { icon: 'checkCircle', value: '18', label: 'Resolved today', tone: 'green' },
   { icon: 'pulse', value: '99.1%', label: 'Network availability', delta: { dir: 'down', text: '0.6%', tone: 'bad' }, tone: 'green' },
-  { icon: 'users', value: '8', label: 'Users affected', delta: { dir: 'up', text: '5', tone: 'bad' }, tone: 'green' },
+  { icon: 'users', value: '12', label: 'Users affected', delta: { dir: 'up', text: '9', tone: 'bad' }, tone: 'green' },
 ] as const;
 
 type Go = { tab: Tab } | { scroll: string };
@@ -63,6 +63,9 @@ export interface AgentHomeProps {
   onOpen: (tab?: Tab) => void;
   /** Anything the home can't answer itself starts a conversation. */
   onAsk?: (q: string) => void;
+  /** Possible or declared major incident (MI-0042), shown as one banner above the KPIs. */
+  incident?: { stage: 'candidate' | 'open' | 'resolved'; status: string; confirmed: number } | null;
+  onOpenIncident?: () => void;
 }
 
 /* Read an engineer's ask: R-2041 topics open the workspace, health and changes jump to their card. */
@@ -75,7 +78,7 @@ function route(q: string): Go | null {
   return null;
 }
 
-export function AgentHome({ req, onOpen, onAsk }: AgentHomeProps) {
+export function AgentHome({ req, onOpen, onAsk, incident, onOpenIncident }: AgentHomeProps) {
   const fixSent = /confirm|waiting for you/i.test(req.statusText) || req.status === 'completed';
   const done = req.status === 'completed';
   const [q, setQ] = useState('');
@@ -117,6 +120,17 @@ export function AgentHome({ req, onOpen, onAsk }: AgentHomeProps) {
         chips={CHIPS.map((c) => ({ icon: c.icon, label: c.label, onClick: () => go(c.go) }))}
         hint={miss ? 'In this demo, try a VPN issue, the gateway policy, related incidents, network health or recent changes.' : null}
       />
+
+      {incident && onOpenIncident && (
+        <section className="ag-mi" data-stage={incident.stage} aria-label="Major incident">
+          <span className="ag-mi-mark" aria-hidden />
+          <div>
+            <b>{incident.stage === 'candidate' ? '12 VPN requests look related' : incident.stage === 'resolved' ? 'MI-0042 resolved: VPN sign-ins restored' : 'MI-0042 · VPN sign-ins failing for 12 people'}</b>
+            <span>{incident.stage === 'candidate' ? 'Possible major incident · grouped by Illuminaite at 10:26' : incident.stage === 'resolved' ? `12 requests updated · ${incident.confirmed} of 12 employees confirmed` : `P1 major incident · ${incident.status}`}</span>
+          </div>
+          <button type="button" className={incident.stage === 'candidate' ? 'ah-primary' : 'ah-secondary'} onClick={onOpenIncident}>{incident.stage === 'candidate' ? 'Review' : 'Open'}</button>
+        </section>
+      )}
 
       <section className="ag-kpis" aria-label="Today">
         {KPIS.map((k) => {
@@ -174,9 +188,9 @@ export function AgentHome({ req, onOpen, onAsk }: AgentHomeProps) {
           <p className="ag-inc-count"><b>2</b><span className="ag-pill" data-tone="high">Ongoing</span></p>
           <ul className="ag-inc">
             <li data-tone="high">
-              <button type="button" onClick={() => onOpen('reports')}>
+              <button type="button" onClick={() => (onOpenIncident ? onOpenIncident() : onOpen('reports'))}>
                 <span className="ag-inc-mark" aria-hidden />
-                <span><b>VPN authentication failures (8 users)</b><em>Since 07:42 AM · linked to R-2041</em></span>
+                <span><b>VPN authentication failures (12 users)</b><em>Since 07:42 AM · {incident && incident.stage !== 'candidate' ? 'MI-0042' : 'possible major incident'}</em></span>
                 <Glyph.chevronRight className="ag-row-chev" />
               </button>
             </li>

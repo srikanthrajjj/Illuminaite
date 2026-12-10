@@ -21,6 +21,8 @@ export const NetworkWorkbench: Story = { name: 'Network workbench', args: { init
 export const NetworkCase: Story = { name: 'Network workbench, R-2041', args: { initialPersona: 'agent', initialCase: true } };
 
 /** Workbench in dark mode. */
+export const MajorIncidentStory: Story = { name: 'Major incident, MI-0042', args: { initialPersona: 'agent', initialIncident: true } };
+
 export const NetworkWorkbenchDark: Story = { name: 'Network workbench, dark', args: { initialPersona: 'agent', mode: 'dark' } };
 
 /** Employee home: one question, one input, four starters. Type to see intent read live. */

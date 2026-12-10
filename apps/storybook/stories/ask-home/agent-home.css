@@ -154,3 +154,12 @@ button:hover > .ag-row-chev { transform: translateX(3px); }
   .ag-line { stroke-dashoffset: 0; }
   .ag-kpi, .ag-kpi:hover { transition: none; transform: none; }
 }
+
+/* Major incident banner: one quiet row above the KPIs */
+.ag-mi { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 14px; background: var(--ah-panel); box-shadow: inset 0 0 0 1px var(--ah-line); }
+.ag-mi[data-stage='candidate'], .ag-mi[data-stage='open'] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ag-red) 35%, var(--ah-line)); }
+.ag-mi-mark { width: 10px; height: 10px; border-radius: 2px; transform: rotate(45deg); background: var(--ag-red); }
+.ag-mi[data-stage='resolved'] .ag-mi-mark { background: var(--ah-brand); }
+.ag-mi b { display: block; font-size: 15px; font-weight: 650; }
+.ag-mi span { display: block; font-size: 13.5px; color: var(--ah-ink-2); margin-top: 2px; }
+.ag-mi .ah-primary, .ag-mi .ah-secondary { min-height: 38px; padding: 0 16px; }
