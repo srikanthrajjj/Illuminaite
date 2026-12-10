@@ -1,5 +1,5 @@
 /* My requests. Builds on ask-home.css tokens (--ah-*). */
-.mr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; width: 100%; max-width: 1240px; margin: 0 auto; padding-top: 8px; animation: vj-in .24s ease-out; }
+.mr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; width: 100%; max-width: 1240px; margin: 0 auto; padding-top: 8px; }
 .mr-main { min-width: 0; }
 
 .mr-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
@@ -137,7 +137,7 @@
 
 /* Request detail as its own page (back control lives in the app top bar). */
 .mr.mr-page { max-width: 760px; }
-.mr-page .mr-detail { position: static; max-height: none; overflow: visible; padding: 8px 0 32px; border-radius: 0; background: transparent; box-shadow: none; gap: 28px; animation: vj-in .2s ease-out; }
+.mr-page .mr-detail { position: static; max-height: none; overflow: visible; padding: 8px 0 32px; border-radius: 0; background: transparent; box-shadow: none; gap: 28px; }
 .ah[data-mode='dark'] .mr-page .mr-detail { box-shadow: none; }
 .mr-page .mr-d-titles h2 { font-size: clamp(26px, 2.6vw, 32px); font-weight: 700; letter-spacing: -0.03em; margin: 0 0 12px; }
 .mr-page .mr-d-next { padding: 20px 22px; border-radius: 16px; }

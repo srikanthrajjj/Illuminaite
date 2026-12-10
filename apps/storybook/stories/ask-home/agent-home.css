@@ -1,7 +1,7 @@
 /* Network support home. Uses Ask home tokens. */
 .ag { --ag-line: #19af00; --ag-red: #c4321f; --ag-red-bg: #fde8e5; --ag-amber: #8a5a00; --ag-amber-bg: #fff1d6;
   --ag-s0: #118000; --ag-s1: #19af00; --ag-s2: #7fd36a; --ag-s3: #b9e6a8; --ag-s4: #d9dfd6;
-  width: 100%; max-width: 1440px; margin: 0 auto; display: grid; gap: 20px; animation: vj-in .24s ease-out; }
+  width: 100%; max-width: 1440px; margin: 0 auto; display: grid; gap: 20px; }
 .ah[data-mode='dark'] .ag { --ag-line: #5fd13f; --ag-red: #ffb4a8; --ag-red-bg: #44292a; --ag-amber: #ffd38a; --ag-amber-bg: #3d3220;
   --ag-s0: #5fd13f; --ag-s1: #3e9a2b; --ag-s2: #9be07f; --ag-s3: #4d6b44; --ag-s4: #4a4a46; }
 .ag h1, .ag h2, .ag p, .ag ul, .ag ol { margin: 0; }

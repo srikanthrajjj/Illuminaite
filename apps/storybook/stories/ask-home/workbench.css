@@ -1,7 +1,7 @@
 /* R-2041 decision canvas. Uses the Ask home tokens (--ah-*). */
 .wb { --wb-mono: ui-monospace, 'Geist Mono', 'SF Mono', Menlo, monospace; --wb-warn: #8a5a00; --wb-warn-bg: #fff4dc; --wb-bad: #b42318; --wb-bad-bg: #fde8e5; --wb-ok-bg: #e8f6e2;
   --wb-hyp: #6b5300; --wb-hyp-bg: #fbf1cf; --wb-act: #0f4c81; --wb-act-bg: #e3effa;
-  width: 100%; max-width: 1560px; margin: 0 auto; padding-top: 4px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; animation: vj-in .24s ease-out; }
+  width: 100%; max-width: 1560px; margin: 0 auto; padding-top: 4px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
 .ah[data-mode='dark'] .wb { --wb-warn: #ffd38a; --wb-warn-bg: #3d3220; --wb-bad: #ffb4a8; --wb-bad-bg: #44292a; --wb-ok-bg: #2c3a26; --wb-hyp: #f3d27a; --wb-hyp-bg: #3a331d; --wb-act: #a9cff5; --wb-act-bg: #1f2e3d; }
 .wb h1, .wb h2, .wb p, .wb dl, .wb dd, .wb ol, .wb ul { margin: 0; }
 .wb ol, .wb ul { padding: 0; list-style: none; }
@@ -159,7 +159,7 @@ button.wb-ev-row:hover { background: var(--ah-sage-2); }
 .wb-spark { display: flex; align-items: flex-end; gap: 3px; height: 40px; }
 .wb-spark i { width: 7px; border-radius: 2px; background: var(--ah-sage); }
 .wb-spark i[data-hot] { background: var(--ah-brand); }
-.wb-table-wrap { overflow-x: auto; border-radius: 12px; background: var(--ah-panel); box-shadow: inset 0 0 0 1px var(--ah-line); animation: vj-in .2s ease-out; }
+.wb-table-wrap { overflow-x: auto; border-radius: 12px; background: var(--ah-panel); box-shadow: inset 0 0 0 1px var(--ah-line); }
 .wb-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .wb-table th { text-align: left; font-weight: 600; font-size: 12px; color: var(--ah-ink-3); padding: 10px 12px; border-bottom: 1px solid var(--ah-line); white-space: nowrap; }
 .wb-table td { padding: 9px 12px; border-bottom: 1px solid var(--ah-line); white-space: nowrap; }

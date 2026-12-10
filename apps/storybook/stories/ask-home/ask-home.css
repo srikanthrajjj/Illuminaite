@@ -240,7 +240,7 @@
 
 /* ---------------- Main ---------------- */
 .ah-main { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; padding: 16px 32px 96px; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: auto; }
-.ah-top { align-self: stretch; display: flex; justify-content: flex-end; align-items: center; gap: 12px; height: 48px; }
+.ah-top { flex: none; align-self: stretch; display: flex; justify-content: flex-end; align-items: center; gap: 12px; height: 48px; }
 .ah-bell { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
 .ah-bell:hover, .ah-theme:hover { background: var(--ah-sage-2); }
 .ah-theme { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--ah-ink-2); cursor: pointer; }
@@ -423,7 +423,7 @@ button.ah-avatar:hover { transform: scale(1.05); box-shadow: 0 0 0 3px var(--ah-
 @media (prefers-reduced-motion: reduce) { .ah-persona-menu { animation: none; } button.ah-avatar { transition: none; } }
 
 /* Shared home hero (employee + engineer): identical type, heights and spacing */
-.ah-home { width: 100%; display: flex; flex-direction: column; align-items: center; animation: vj-in .3s ease-out; }
+.ah-home { width: 100%; display: flex; flex-direction: column; align-items: center; }
 .hx { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; padding: 18px 0 0; text-align: center; isolation: isolate; }
 .ah .hx h1 { margin: 0 0 22px; font-size: clamp(30px, 3.4vw, 44px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.08; }
 .hx h1 span { color: var(--ah-green); }
