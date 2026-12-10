@@ -24,7 +24,7 @@
 /* Approvals */
 .ep-chev { color: var(--ah-ink-3); transition: transform .15s; }
 .ep-ap[data-open] .ep-chev { transform: rotate(180deg); }
-.ep-ap[data-open] { background: var(--ah-panel); border-radius: 14px; box-shadow: 0 0 0 1px var(--ah-line); }
+.ep-ap[data-open] { background: var(--ah-panel); border-radius: 14px; }
 .ep-ap[data-open] + li { border-top-color: transparent; }
 .ep-ap[data-open] .ep-row:hover { background: transparent; }
 .ep-ap-body { display: grid; gap: 16px; padding: 0 20px 20px 12px; }

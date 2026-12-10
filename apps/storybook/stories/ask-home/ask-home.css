@@ -74,13 +74,12 @@
   --ah-glow-3: rgb(120 200 90 / .025);
   color-scheme: dark;
 }
-.ah[data-mode='dark'] .as, .ah[data-mode='dark'] .ah-card, .ah[data-mode='dark'] .ah-run,
-.ah[data-mode='dark'] .vj-action, .ah[data-mode='dark'] .vj-handoff, .ah[data-mode='dark'] .vj-summary, .ah[data-mode='dark'] .vj-run, .ah[data-mode='dark'] .vj-panel {
+.ah[data-mode='dark'] .as, .ah[data-mode='dark'] .vj-panel {
   box-shadow: 0 0 0 1px var(--ah-line);
 }
 .ah[data-mode='dark'] .ah-ask { background: var(--ah-panel); box-shadow: none; }
 .ah[data-mode='dark'] .ah-ask:focus-within { border-color: var(--ah-brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ah-brand) 22%, transparent); }
-.ah[data-mode='dark'] .ah-proposal { box-shadow: inset 0 0 0 1px var(--ah-line); }
+.ah[data-mode='dark'] .ah-proposal { box-shadow: none; }
 .ah[data-mode='dark'] .ah-secondary, .ah[data-mode='dark'] .vj-choice { background: #323230; box-shadow: inset 0 0 0 1px #4a4a46; }
 .ah[data-mode='dark'] .ah-secondary:hover { background: #3c3c39; }
 .ah[data-mode='dark'] .vj-choice:hover { background: var(--ah-pressed); box-shadow: inset 0 0 0 1.5px var(--ah-brand); }

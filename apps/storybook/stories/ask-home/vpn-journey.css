@@ -56,7 +56,6 @@
 /* Action proposal */
 .vj-action, .vj-handoff, .vj-summary, .vj-run {
   border-radius: 18px; background: var(--ah-panel);
-  box-shadow: 0 0 0 1px var(--ah-line);
   padding: 18px 20px;
 }
 .vj-action[data-state='live'] { box-shadow: 0 0 0 1.5px var(--ah-brand); }

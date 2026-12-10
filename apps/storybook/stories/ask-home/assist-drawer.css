@@ -31,7 +31,7 @@
 .ad-close svg { width: 16px; height: 16px; }
 .ad-body { display: grid; align-content: start; gap: 12px; padding: 14px; overflow-y: auto; scrollbar-width: thin; }
 .ad-msg { display: grid; gap: 8px; font-size: 12px; line-height: 1.55; animation: vj-in .22s ease-out; }
-.ad-msg[data-from='ai'] { padding: 12px 14px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--ah-line); }
+.ad-msg[data-from='ai'] { padding: 12px 14px; border-radius: 14px; background: var(--ah-bg); }
 .ad-msg[data-from='you'] { justify-self: end; max-width: 85%; padding: 8px 12px; border-radius: 12px; background: var(--ah-sage); }
 .ad-msg blockquote { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--ah-sage-2); font-size: 11.5px; }
 .ad-prompts { display: grid; gap: 6px; margin-top: 4px; }

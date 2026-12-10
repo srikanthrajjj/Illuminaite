@@ -1,7 +1,7 @@
 /* HandoffCard. Uses --ah-* tokens. Premium through hierarchy and spacing, not decoration. */
 .hc { display: flex; flex-direction: column; gap: 18px; padding: 20px 22px; border-radius: 20px; background: var(--ah-panel);
-  box-shadow: 0 0 0 1px var(--ah-line); }
-.ah[data-mode='dark'] .hc { box-shadow: 0 0 0 1px var(--ah-line); }
+  }
+.ah[data-mode='dark'] .hc { box-shadow: none; }
 .hc[data-state='draft'] { box-shadow: 0 0 0 1.5px var(--ah-brand); }
 .hc p { margin: 0; }
 
@@ -88,7 +88,7 @@
 }
 @media (prefers-reduced-motion: reduce) { .hc-brief-body { animation: none; } }
 /* Inside the narrow request panel */
-.mr-detail .hc { padding: 16px; box-shadow: 0 0 0 1px var(--ah-line); }
+.mr-detail .hc { padding: 16px; box-shadow: none; }
 .mr-detail .hc-evidence { grid-template-columns: 1fr; }
 .mr-detail .hc-fact { flex-direction: row; align-items: baseline; gap: 12px; padding: 10px 14px; }
 .mr-detail .hc-fact-v { font-size: 15px; min-width: 64px; }
