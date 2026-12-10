@@ -67,7 +67,6 @@ export function AskSidebar({ collapsed: railed, onCollapsedChange, links, groups
   const hiddenActive = links.slice(PRIMARY).some((l) => l.id === active) || groups.some((g) => g.items.some((i) => i.id === active));
   const [moreOpen, setMore] = useState(false);
   const moreBtn = useRef<HTMLButtonElement>(null);
-  const hiddenBadges = links.slice(PRIMARY).reduce((a, l) => a + (l.badge ?? 0), 0);
   const renderLink = (l: NavLink) => {
     const Icon = navIcon(l.icon);
     const label = l.badge ? `${l.label}, ${l.badge} new` : l.label;
@@ -115,7 +114,6 @@ export function AskSidebar({ collapsed: railed, onCollapsedChange, links, groups
               onClick={() => setMore((o) => !o)} onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); setMore(true); } }}>
               <span className="as-ico"><Dots className="as-more-ico" /></span>
               <span className="as-label">More</span>
-              {hiddenBadges > 0 && <span className="as-badge" aria-hidden>{badgeText(hiddenBadges)}</span>}
               <Glyph.chevronRight className="as-more-chev" />
             </button>
           </li>
