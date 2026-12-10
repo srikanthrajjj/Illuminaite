@@ -21,11 +21,13 @@ export interface AskSidebarProps {
   /** Footer: signed-in person (name and title). Pass onClick + menu for an account menu. */
   workspace: { name: string; initial: string; title?: string; onClick?: () => void; menuOpen?: boolean; menu?: ReactNode };
   brand?: ReactNode;
+  /** Small control beside the logo, such as notifications. Hidden when the sidebar is a rail. */
+  headerAction?: ReactNode;
 }
 
 const badgeText = (n: number) => (n > 99 ? '99+' : String(n));
 
-export function AskSidebar({ collapsed: railed, onCollapsedChange, links, groups, active, onNavigate, workspace, brand }: AskSidebarProps) {
+export function AskSidebar({ collapsed: railed, onCollapsedChange, links, groups, active, onNavigate, workspace, brand, headerAction }: AskSidebarProps) {
   const [open, setOpen] = useState<Record<string, boolean>>(() => Object.fromEntries(groups.map((g, i) => [g.id, i === 0])));
   const [fly, setFly] = useState<string | null>(null);
   const closeTimer = useRef<number | undefined>(undefined);
@@ -74,6 +76,7 @@ export function AskSidebar({ collapsed: railed, onCollapsedChange, links, groups
     <nav className="as" data-collapsed={collapsed || undefined} aria-label="Main">
       <div className="as-head">
         {brand && !collapsed ? <span className="as-brand">{brand}</span> : null}
+        {headerAction && !collapsed ? <span className="as-head-action">{headerAction}</span> : null}
         <button
           type="button"
           className="as-toggle"

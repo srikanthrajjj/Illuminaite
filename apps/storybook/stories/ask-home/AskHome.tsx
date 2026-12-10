@@ -286,9 +286,19 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
               <p>View as</p>
               <button type="button" role="menuitemradio" aria-checked={persona === 'employee'} onClick={() => switchPersona('employee')}><span className="ah-avatar-sm">{initials}</span><span><b>{name}</b><em>Employee · Fundraising</em></span>{persona === 'employee' && <Glyph.check />}</button>
               <button type="button" role="menuitemradio" aria-checked={persona === 'agent'} onClick={() => switchPersona('agent')}><span className="ah-avatar-sm">{AGENT.initials}</span><span><b>{AGENT.name}</b><em>Network support</em></span>{persona === 'agent' && <Glyph.check />}</button>
+              <p>Appearance</p>
+              <div className="ah-appearance" role="radiogroup" aria-label="Appearance">
+                <button type="button" role="radio" aria-checked={mode !== 'dark'} onClick={() => setMode('light')}><Glyph.sun />Light</button>
+                <button type="button" role="radio" aria-checked={mode === 'dark'} onClick={() => setMode('dark')}><Glyph.moon />Dark</button>
+              </div>
             </div>
           ),
         }}
+        headerAction={
+          <button type="button" className="ah-bell" aria-label="Notifications, 3 new" data-tip="Notifications">
+            <DuoIcon.bell size={20} /><span className="ah-bell-count" aria-hidden>3</span>
+          </button>
+        }
         brand={<img className="ah-logo" src={mode === 'dark' ? logoDark : logo} alt="Illuminaite" width={136} height={20} />}
       />
 
@@ -306,12 +316,6 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
               <span className="ah-crumb-title">{journey.pb.title}</span>
             </div>
           )}
-          <button type="button" className="ah-theme" aria-label={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={() => setMode(mode === 'dark' ? 'light' : 'dark')}>
-            {mode === 'dark' ? <Glyph.sun /> : <Glyph.moon />}
-          </button>
-          <button type="button" className="ah-bell" aria-label="Notifications, 3 new">
-            <DuoIcon.bell size={24} /><span className="ah-bell-count" aria-hidden>3</span>
-          </button>
         </header>
 
         {view === 'workbench' ? (

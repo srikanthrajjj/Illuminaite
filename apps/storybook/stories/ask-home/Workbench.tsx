@@ -215,8 +215,8 @@ export function Workbench({ req, onPatch, onViewAsEmployee, onBack, initialTab }
   const fixRunning = run && FIXES.find((f) => f.id === run.id)!;
   const runSteps = [
     ...BASE_RUN.map((s) => ({ label: s.label, meta: s.at, state: s.state as 'done' | 'warn' | 'running' | 'queued' })),
-    ...(applied.includes('cert') || run?.id === 'cert' ? cert.steps.map((s, i) => ({ label: s.label, meta: certDone || (run?.id === 'cert' && i < run.step) ? 'done' : run?.id === 'cert' && i === run.step ? 'running' : 'queued', state: (certDone || (run?.id === 'cert' && i < run.step) ? 'done' : run?.id === 'cert' && i === run.step ? 'running' : 'queued') as 'done' | 'running' | 'queued' })) : [{ label: 'Re-issue certificate', meta: 'waiting for approval', state: 'queued' as const }]),
-    ...(exDone || run?.id === 'exception' ? exception.steps.map((s, i) => { const st = (exDone || (run?.id === 'exception' && i < run.step) ? 'done' : run?.id === 'exception' && i === run.step ? 'running' : 'queued') as 'done' | 'running' | 'queued'; return { label: s.label, meta: st === 'running' && s.wait ? 'waiting for Marcus' : st, state: st }; }) : []),
+    ...(applied.includes('cert') || run?.id === 'cert' ? cert.steps.map((s, i) => ({ label: s.label, meta: certDone || (run?.id === 'cert' && i < run.step) ? 'done' : run?.id === 'cert' && i === run.step ? 'running' : 'queued', state: (certDone || (run?.id === 'cert' && i < run.step) ? 'done' : run?.id === 'cert' && i === run.step ? 'running' : 'queued') as 'done' | 'running' | 'queued' })) : [{ label: 'Re-issue certificate', meta: 'Waiting for approval', state: 'queued' as const }]),
+    ...(exDone || run?.id === 'exception' ? exception.steps.map((s, i) => { const st = (exDone || (run?.id === 'exception' && i < run.step) ? 'done' : run?.id === 'exception' && i === run.step ? 'running' : 'queued') as 'done' | 'running' | 'queued'; return { label: s.label, meta: st === 'running' && s.wait ? 'Waiting for Marcus' : st, state: st }; }) : []),
   ];
   const doneCount = runSteps.filter((s) => s.state === 'done' || s.state === 'warn').length;
 

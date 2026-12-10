@@ -48,7 +48,7 @@ export function MyRequests({ requests, onChange, selected, onSelect, onNewReques
   const close = () => onSelect(null);
   // Back on the list: return focus to the row that was opened, and start at the top on open.
   useEffect(() => {
-    if (selected) { lastOpened.current = selected; window.scrollTo({ top: 0 }); return; }
+    if (selected) { lastOpened.current = selected; document.querySelector('.ah-main')?.scrollTo({ top: 0 }); return; }
     const id = lastOpened.current;
     if (id) requestAnimationFrame(() => rowRefs.current[id]?.focus());
   }, [selected]);

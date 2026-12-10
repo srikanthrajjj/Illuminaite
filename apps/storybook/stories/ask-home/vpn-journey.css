@@ -10,7 +10,7 @@
 @keyframes vj-in { from { opacity: 0; transform: translateY(8px); } }
 
 /* Conversation column */
-.vj-convo { display: flex; flex-direction: column; width: 100%; max-width: 760px; margin: 0 auto; min-height: calc(100vh - 96px); }
+.vj-convo { display: flex; flex-direction: column; width: 100%; max-width: 760px; margin: 0 auto; min-height: calc(100vh - 88px); }
 .vj-convo-head { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 14px 0 16px; background: linear-gradient(var(--ah-bg) 72%, transparent); }
 .vj-back { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 8px; border: 0; border-radius: 10px; background: transparent; color: var(--ah-ink-2); font-size: 14px; font-weight: 500; cursor: pointer; }
 .vj-back:hover { background: var(--ah-sage-2); color: var(--ah-ink); }
@@ -111,7 +111,7 @@
   padding: 18px 18px 14px; background: var(--ah-panel); box-shadow: -1px 0 0 var(--ah-line);
   animation: vj-panel .3s cubic-bezier(.32, .72, 0, 1); scrollbar-width: thin;
 }
-.ah[data-vj-docked] .ah-main { padding-right: calc(360px + 24px); }
+.ah[data-vj-docked] .ah-main { margin-right: calc(360px - 16px); }
 .vj-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 6px 4px 10px; border: 0; border-radius: 10px; background: var(--ah-sage-2); color: var(--ah-ink-2); font: inherit; font-size: 13.5px; font-weight: 550; cursor: pointer; transition: background .12s; }
 .vj-chip:hover { background: color-mix(in srgb, var(--ah-brand) 12%, var(--ah-sage-2)); color: var(--ah-ink); }
 .vj-chip:focus-visible { outline: 2px solid var(--ah-green); outline-offset: 2px; }
@@ -157,7 +157,7 @@
 
 /* Small screens: a bottom sheet over the conversation instead of a docked column. */
 @media (max-width: 900px) {
-  .ah[data-vj-docked] .ah-main { padding-right: 8px; }
+  .ah[data-vj-docked] .ah-main { margin-right: 0; }
   .vj-panel { top: auto; left: 0; width: auto; max-height: 62vh; border-radius: 18px 18px 0 0; box-shadow: 0 -1px 0 var(--ah-line), 0 -18px 40px -20px rgb(0 0 0 / .35); animation-name: vj-sheet; }
   .vj-panel::before { content: ''; display: block; width: 36px; height: 4px; margin: -6px auto 10px; border-radius: 2px; background: var(--ah-line); }
 }

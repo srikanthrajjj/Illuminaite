@@ -10,13 +10,14 @@
 .ad-resize:focus-visible { outline: none; }
 .ad-resize:focus-visible::after { background: var(--ah-green); }
 /* The page makes room instead of being covered. */
-.ah .ah-main { transition: padding-right .3s cubic-bezier(.32, .72, 0, 1); }
-.ah[data-ad-docked] .ah-main { padding-right: calc(var(--ad-dock, 400px) + 24px); }
+.ah .ah-main { transition: margin-right .3s cubic-bezier(.32, .72, 0, 1); }
+/* Leave room for the panel with a margin, so the main column's own scrollbar sits just left of it. */
+.ah[data-ad-docked] .ah-main { margin-right: calc(var(--ad-dock, 400px) - 16px); }
 .ah[data-ad-dragging] .ah-main, .ah[data-ad-dragging] { transition: none; cursor: col-resize; user-select: none; }
 @media (max-width: 900px) {
   .ad { width: 100%; }
   .ad-resize { display: none; }
-  .ah[data-ad-docked] .ah-main { padding-right: 24px; }
+  .ah[data-ad-docked] .ah-main { margin-right: 0; }
 }
 .ad p { margin: 0; }
 .ad-head { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--ah-line); }

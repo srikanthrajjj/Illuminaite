@@ -33,8 +33,10 @@
 
   display: grid;
   grid-template-columns: auto 1fr;
+  grid-template-rows: minmax(0, 1fr);
   gap: 16px;
-  min-height: 100vh;
+  /* App shell: the page never scrolls; the main column does, so its scrollbar sits beside the content. */
+  height: 100vh; height: 100dvh; overflow: hidden;
   padding: 16px;
   box-sizing: border-box;
   background: var(--ah-bg);
@@ -240,7 +242,7 @@
 .as-gear { width: 32px; height: 32px; }
 
 /* ---------------- Main ---------------- */
-.ah-main { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 8px 24px 48px; }
+.ah-main { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; padding: 8px 24px 96px; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: auto; }
 .ah-top { align-self: stretch; display: flex; justify-content: flex-end; align-items: center; gap: 12px; height: 48px; }
 .ah-bell { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
 .ah-bell:hover, .ah-theme:hover { background: var(--ah-sage-2); }
@@ -458,3 +460,20 @@ button.ah-avatar:hover { transform: scale(1.05); box-shadow: 0 0 0 3px var(--ah-
 .wl-bar span { position: absolute; inset: 0; border-radius: inherit; background: var(--ah-brand); transform-origin: left; animation: wl-fill 1.8s cubic-bezier(.32, .72, 0, 1) forwards; }
 @keyframes wl-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .wl, .wl-msg, .ah-home, .wl-mark-main, .wl-mark-small { animation: none; } .wl-bar span { animation: none; transform: none; } }
+
+/* Top bar holds only the crumb now; collapse it when empty */
+.ah-top:empty { height: 12px; }
+
+/* Bell beside the logo */
+.as-head-action { margin-left: auto; display: inline-flex; }
+.as-head-action + .as-toggle { margin-left: 2px; }
+.as-head-action .ah-bell { width: 32px; height: 32px; border-radius: 10px; color: var(--ah-ink-2); }
+.as-head-action .ah-bell svg { width: 18px; height: 18px; }
+.as-head-action .ah-bell-count { top: 1px; right: -1px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 8px; font-size: 10px; line-height: 15px; box-shadow: 0 0 0 2px var(--ah-side, var(--ah-bg)); }
+
+/* Appearance switch inside the account menu */
+.ah-persona-menu .ah-appearance { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin: 0 6px 4px; padding: 3px; border-radius: 10px; background: var(--ah-sage-2); }
+.ah-persona-menu .ah-appearance button { justify-content: center; gap: 6px; padding: 6px 8px; border-radius: 8px; font-size: 13px; font-weight: 550; color: var(--ah-ink-2); }
+.ah-persona-menu .ah-appearance button svg { width: 15px; height: 15px; }
+.ah-persona-menu .ah-appearance button[aria-checked='true'] { background: var(--ah-panel, #fff); color: var(--ah-ink); box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
+.ah-persona-menu .ah-appearance button:hover { background: var(--ah-panel, #fff); }

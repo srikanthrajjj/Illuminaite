@@ -100,20 +100,24 @@
 .wb-sec-head .wb-muted { font-size: 12.5px; }
 
 /* Agent run */
-.wb-run { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(118px, 1fr); border-radius: 14px; background: var(--ah-panel); box-shadow: inset 0 0 0 1px var(--ah-line); overflow-x: auto; scrollbar-width: thin; }
-.wb-run li { position: relative; display: grid; align-content: start; gap: 3px; padding: 12px 12px 12px 30px; min-width: 0; font-size: 12.5px; }
-.wb-run li + li { box-shadow: inset 1px 0 0 var(--ah-line); }
-.wb-run li b { font-weight: 600; line-height: 1.3; }
-.wb-run li em { font-style: normal; font-size: 11.5px; color: var(--ah-ink-3); font-family: var(--wb-mono); }
-.wb-run-mark { position: absolute; left: 12px; top: 15px; width: 9px; height: 9px; border-radius: 2px; transform: rotate(45deg); background: var(--ah-brand); }
-.wb-run li[data-state='warn'] .wb-run-mark { background: #d99a1e; }
-.wb-run li[data-state='running'] { background: color-mix(in srgb, var(--ah-brand) 8%, var(--ah-panel)); }
-.wb-run li[data-state='running'] b, .wb-run li[data-state='running'] em { color: var(--ah-green); }
 .ah[data-mode='dark'] .wb-run li[data-state='running'] b, .ah[data-mode='dark'] .wb-run li[data-state='running'] em { color: var(--ah-brand); }
-.wb-run li[data-state='running'] .wb-run-mark { animation: wb-spin 1.2s linear infinite; }
 @keyframes wb-spin { to { transform: rotate(405deg); } }
+/* Agent run: a vertical timeline. One step per row, time on the right. */
+.wb .wb-run { list-style: none; margin: 0; padding: 8px 20px; border-radius: 12px; background: var(--ah-panel); box-shadow: inset 0 0 0 1px var(--ah-line); }
+.wb-run li { position: relative; display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; column-gap: 14px; padding: 10px 0; font-size: 13.5px; }
+/* connector line between markers */
+.wb-run li::before { content: ''; position: absolute; left: 7.5px; top: 0; bottom: 0; width: 1px; background: var(--ah-line); }
+.wb-run li:first-child::before { top: 50%; }
+.wb-run li:last-child::before { bottom: 50%; }
+.wb-run li b { font-weight: 550; line-height: 1.4; }
+.wb-run li em { font-style: normal; font-size: 12.5px; color: var(--ah-ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wb-run-mark { position: relative; z-index: 1; justify-self: center; width: 8px; height: 8px; border-radius: 1.5px; transform: rotate(45deg); background: var(--ah-brand); box-shadow: 0 0 0 3px var(--ah-panel); }
+.wb-run li[data-state='warn'] .wb-run-mark { background: #d99a1e; }
+.wb-run li[data-state='running'] b, .wb-run li[data-state='running'] em { color: var(--ah-green); }
+.wb-run li[data-state='running'] .wb-run-mark { animation: wb-spin 1.2s linear infinite; }
 .wb-run li[data-state='queued'] { color: var(--ah-ink-3); }
-.wb-run li[data-state='queued'] .wb-run-mark { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ah-ink-3); }
+.wb-run li[data-state='queued'] b { font-weight: 500; }
+.wb-run li[data-state='queued'] .wb-run-mark { background: var(--ah-panel); box-shadow: inset 0 0 0 1.5px var(--ah-ink-3), 0 0 0 3px var(--ah-panel); }
 .wb-run-now { font-size: 13px; }
 
 /* Evidence */
