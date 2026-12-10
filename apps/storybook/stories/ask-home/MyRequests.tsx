@@ -120,8 +120,6 @@ function RequestDetail({ req, onClose, onChange }: { req: Req; onClose: () => vo
   const [composing, setComposing] = useState(false);
   const panel = useRef<HTMLElement>(null);
   useEffect(() => { panel.current?.focus(); }, []);
-  const convo = full ? req.conversation : req.conversation.slice(-3);
-  const hidden = req.conversation.length - convo.length;
   const now = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
   const submit = () => {
@@ -180,20 +178,32 @@ function RequestDetail({ req, onClose, onChange }: { req: Req; onClose: () => vo
     setComposing(true);
   };
 
+  const steps = req.progress;
+  const curIdx = steps.findIndex((s) => s.state === 'current');
+  const doneCount = steps.filter((s) => s.state === 'done').length;
+  const stepNo = curIdx >= 0 ? curIdx + 1 : doneCount;
+  const stepLabel = curIdx >= 0 ? steps[curIdx]!.label : steps[steps.length - 1]?.label;
+  const latest = [...req.conversation].reverse().find((m) => m.from !== 'you') ?? req.conversation[req.conversation.length - 1];
+  const who = (m: Req['conversation'][number]) => (m.from === 'you' ? 'You' : m.from === 'ai' ? 'Illuminaite' : m.who);
+
   return (
     <aside id="mr-detail" ref={panel} tabIndex={-1} className="mr-detail" aria-labelledby="mr-d-title">
       <div className="mr-d-head">
-        <span className="mr-row-ico" aria-hidden>{(() => { const I = Glyph[req.icon]; return <I />; })()}</span>
         <div className="mr-d-titles">
-          <p className="mr-row-meta">{req.id} · {req.category} · Opened {req.opened}</p>
           <h2 id="mr-d-title">{req.title}</h2>
           <div className="mr-d-sub"><StatusLabel status={req.status} text={req.statusText} /><span>{req.owner}</span></div>
         </div>
         <button type="button" className="as-mini mr-close" aria-label="Close details" onClick={onClose}><Glyph.close /></button>
       </div>
 
-      <section className="mr-d-next" data-status={req.status} aria-label="Next step">
-        <p className="mr-d-label">Next step</p>
+      <div className="mr-track" aria-label={`Step ${stepNo} of ${steps.length}: ${stepLabel}`} role="img">
+        <div className="mr-track-bar" aria-hidden>
+          {steps.map((s) => <span key={s.label} data-state={s.state} />)}
+        </div>
+        <p aria-hidden><span>Step {stepNo} of {steps.length}</span> {stepLabel}</p>
+      </div>
+
+      <section className="mr-d-next" data-status={req.status} aria-label="What happens next">
         <p>{req.next.text}</p>
         {composing ? (
           <div className="mr-compose">
@@ -210,57 +220,67 @@ function RequestDetail({ req, onClose, onChange }: { req: Req; onClose: () => vo
         ) : null}
       </section>
 
-      {req.handoff && req.status !== 'completed' && (
-        <section aria-labelledby="mr-d-hand">
-          <h3 id="mr-d-hand" className="mr-d-h">Handoff</h3>
-          <HandoffCard data={req.handoff} state="sent" note="" />
+      {latest && (
+        <section aria-labelledby="mr-d-conv" className="mr-latest">
+          <h3 id="mr-d-conv" className="mr-d-h">{full ? 'Conversation' : 'Latest update'}</h3>
+          {full ? (
+            <ol className="mr-convo">
+              {req.conversation.map((m, i) => (
+                <li key={i} data-from={m.from}>
+                  <span className="mr-c-who">{who(m)}<span className="mr-c-at">{m.at}</span></span>
+                  <p>{m.text}</p>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <div className="mr-quote">
+              <span className="mr-c-who">{who(latest)}<span className="mr-c-at">{latest.at}</span></span>
+              <p>{latest.text}</p>
+            </div>
+          )}
+          <div className="mr-links">
+            {req.conversation.length > 1 && (
+              <button type="button" className="vj-link" aria-expanded={full} onClick={() => setFull((f) => !f)}>
+                {full ? 'Show latest only' : `View conversation (${req.conversation.length})`}
+              </button>
+            )}
+            {!composing && cta?.kind !== 'message' && req.status !== 'completed' && (
+              <button type="button" className="vj-link" onClick={() => setComposing(true)}>Send a message</button>
+            )}
+          </div>
         </section>
       )}
 
-      <section aria-labelledby="mr-d-prog">
-        <h3 id="mr-d-prog" className="mr-d-h">Progress</h3>
-        <ol className="mr-progress">
-          {req.progress.map((s) => (
-            <li key={s.label} data-state={s.state}>
-              <span className="mr-p-node" aria-hidden>{s.state === 'done' ? <Glyph.check /> : null}</span>
-              <span className="mr-p-label">{s.label}</span>
-              <span className="ah-sr">{s.state === 'done' ? ', done' : s.state === 'current' ? ', current step' : ''}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section aria-labelledby="mr-d-conv">
-        <h3 id="mr-d-conv" className="mr-d-h">Conversation</h3>
-        {hidden > 0 && <button type="button" className="vj-link mr-more" onClick={() => setFull(true)}>Show {hidden} earlier messages</button>}
-        <ol className="mr-convo">
-          {convo.map((m, i) => (
-            <li key={i} data-from={m.from}>
-              <span className="mr-c-who">{m.from === 'you' ? 'You' : m.from === 'ai' ? 'Illuminaite' : m.who}<span className="mr-c-at">{m.at}</span></span>
-              <p>{m.text}</p>
-            </li>
-          ))}
-        </ol>
-        {full && req.conversation.length > 3 && <button type="button" className="vj-link mr-more" onClick={() => setFull(false)}>Show less</button>}
-      </section>
-
-      <section aria-labelledby="mr-d-find">
-        <h3 id="mr-d-find" className="mr-d-h">What Illuminaite found</h3>
-        <ul className="mr-findings">{req.findings.map((f) => <li key={f}>{f}</li>)}</ul>
-      </section>
-
-      <section aria-labelledby="mr-d-act">
-        <h3 id="mr-d-act" className="mr-d-h">Actions taken</h3>
-        <ol className="mr-actions">
-          {req.actions.map((a, i) => (
-            <li key={i} data-actor={a.actor}>
-              <span className="mr-a-who">{a.who}</span>
-              <span className="mr-a-text">{a.text}</span>
-              <span className="mr-c-at">{a.at}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <details className="mr-more-d">
+        <summary>Details <span>{req.id} · {req.category} · Opened {req.opened}</span></summary>
+        <div className="mr-more-body">
+          {req.findings.length > 0 && (
+            <div>
+              <h3 className="mr-d-h">What we checked</h3>
+              <ul className="mr-findings">{req.findings.map((f) => <li key={f}>{f}</li>)}</ul>
+            </div>
+          )}
+          {req.actions.length > 0 && (
+            <div>
+              <h3 className="mr-d-h">History</h3>
+              <ol className="mr-actions">
+                {req.actions.map((a, i) => (
+                  <li key={i} data-actor={a.actor}>
+                    <span className="mr-c-at">{a.at}</span>
+                    <span className="mr-a-text">{a.text}<span className="mr-a-who">{a.who}</span></span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+          {req.handoff && req.status !== 'completed' && (
+            <div>
+              <h3 className="mr-d-h">What the team received</h3>
+              <HandoffCard data={req.handoff} state="sent" note="" />
+            </div>
+          )}
+        </div>
+      </details>
     </aside>
   );
 }

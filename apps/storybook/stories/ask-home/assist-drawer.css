@@ -1,10 +1,25 @@
-/* Illuminaite assistant drawer: slides in from the right, over the page, no backdrop. */
-.ad { position: fixed; top: 12px; right: 12px; bottom: 12px; z-index: 55; width: min(380px, calc(100vw - 24px)); display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto;
-  border-radius: 18px; background: var(--ah-panel); box-shadow: 0 0 0 1px var(--ah-line), 0 24px 60px -24px rgb(0 0 0 / .35);
-  transform: translateX(calc(100% + 24px)); visibility: hidden; transition: transform .34s cubic-bezier(.32, .72, 0, 1), visibility 0s linear .34s; }
-.ad[data-open] { transform: none; visibility: visible; transition: transform .34s cubic-bezier(.32, .72, 0, 1), visibility 0s; }
+/* Illuminaite assistant: docked right panel that pushes the page (Claude/ChatGPT style). */
+.ad { position: fixed; top: 0; right: 0; bottom: 0; z-index: 55; width: var(--ad-w, 400px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto;
+  background: var(--ah-panel); box-shadow: -1px 0 0 var(--ah-line);
+  transform: translateX(100%); visibility: hidden; transition: transform .3s cubic-bezier(.32, .72, 0, 1), visibility 0s linear .3s; }
+.ad[data-open] { transform: none; visibility: visible; transition: transform .3s cubic-bezier(.32, .72, 0, 1), visibility 0s; }
+.ad[data-dragging] { user-select: none; }
+.ad-resize { position: absolute; top: 0; bottom: 0; left: -4px; width: 8px; cursor: col-resize; z-index: 1; touch-action: none; }
+.ad-resize::after { content: ''; position: absolute; top: 0; bottom: 0; left: 3px; width: 2px; background: transparent; transition: background .15s; }
+.ad-resize:hover::after, .ad[data-dragging] .ad-resize::after { background: var(--ah-brand); }
+.ad-resize:focus-visible { outline: none; }
+.ad-resize:focus-visible::after { background: var(--ah-green); }
+/* The page makes room instead of being covered. */
+.ah .ah-main { transition: padding-right .3s cubic-bezier(.32, .72, 0, 1); }
+.ah[data-ad-docked] .ah-main { padding-right: calc(var(--ad-dock, 400px) + 24px); }
+.ah[data-ad-dragging] .ah-main, .ah[data-ad-dragging] { transition: none; cursor: col-resize; user-select: none; }
+@media (max-width: 900px) {
+  .ad { width: 100%; }
+  .ad-resize { display: none; }
+  .ah[data-ad-docked] .ah-main { padding-right: 24px; }
+}
 .ad p { margin: 0; }
-.ad-head { display: flex; align-items: center; gap: 10px; padding: 14px 12px 12px 16px; border-bottom: 1px solid var(--ah-line); }
+.ad-head { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--ah-line); }
 .ad-head > div { display: grid; flex: 1; min-width: 0; }
 .ad-head b { font-size: 14px; font-weight: 650; }
 .ad-head > div span { font-size: 12px; color: var(--ah-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -35,3 +50,4 @@
 .ad-fab:hover { transform: translateY(-2px); }
 .ad-fab[data-hidden] { opacity: 0; transform: translateY(12px); pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .ad, .ad[data-open], .ad-fab { transition: none; } .ad-msg { animation: none; } }
+.ad-ask input:focus, .ad-ask input:focus-visible { outline: none; box-shadow: none; }

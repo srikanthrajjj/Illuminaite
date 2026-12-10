@@ -1,11 +1,14 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type PointerEvent as RPointerEvent, type KeyboardEvent as RKeyboardEvent } from 'react';
 import { ThinkingIndicator } from '@illuminaite/ai';
 import { Glyph } from './icons';
 import './assist-drawer.css';
 
 /*
- * Illuminaite assistant drawer. Reusable on any page: slides in from the right, closed by
- * default, opened from the floating button, Cmd/Ctrl+K, or any "Ask why" link. It opens
+ * Illuminaite assistant side panel. Reusable on any page: docks on the right and pushes the
+ * page over (like Claude's and ChatGPT's side panels), so nothing is covered. Closed by
+ * default, opened from the floating button, Cmd/Ctrl+K, or any "Ask why" link. Drag the
+ * left edge (or focus it and use the arrow keys) to resize; the width is remembered.
+ * Below 900px wide it becomes a full-height overlay instead. It opens
  * already aware of the page's context, offers a few prompts, and keeps its composer pinned
  * at the bottom. It never acts on its own: answers can only offer approval buttons.
  */
@@ -30,11 +33,51 @@ export interface AssistDrawerProps {
   placeholder?: string;
 }
 
+const MIN_W = 320;
+const MAX_W = 640;
+const clamp = (w: number) => Math.round(Math.min(MAX_W, Math.max(MIN_W, w)));
+
 export function AssistDrawer({ open, onOpenChange, context, intro, prompts, summary, messages, thinking, onAsk, placeholder = 'Ask Illuminaite, or give a command…' }: AssistDrawerProps) {
   const [q, setQ] = useState('');
   const end = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const opener = useRef<Element | null>(null);
+  const panel = useRef<HTMLElement>(null);
+  const [width, setWidth] = useState(() => {
+    const saved = typeof window !== 'undefined' ? Number(window.localStorage.getItem('ad-width')) : 0;
+    return saved >= MIN_W && saved <= MAX_W ? saved : 400;
+  });
+  const [dragging, setDragging] = useState(false);
+
+  // Dock: tell the page shell how much room to make.
+  useEffect(() => {
+    const shell = panel.current?.closest<HTMLElement>('.ah');
+    if (!shell) return;
+    shell.style.setProperty('--ad-dock', `${width}px`);
+    if (open) shell.setAttribute('data-ad-docked', ''); else shell.removeAttribute('data-ad-docked');
+    if (dragging) shell.setAttribute('data-ad-dragging', ''); else shell.removeAttribute('data-ad-dragging');
+  }, [open, width, dragging]);
+  useEffect(() => () => {
+    const shell = panel.current?.closest<HTMLElement>('.ah');
+    shell?.removeAttribute('data-ad-docked'); shell?.removeAttribute('data-ad-dragging');
+  }, []);
+  useEffect(() => { window.localStorage.setItem('ad-width', String(width)); }, [width]);
+
+  const startDrag = (e: RPointerEvent) => {
+    e.preventDefault();
+    const startX = e.clientX, startW = width;
+    setDragging(true);
+    const move = (ev: PointerEvent) => setWidth(clamp(startW + (startX - ev.clientX)));
+    const up = () => { setDragging(false); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+  const keyResize = (e: RKeyboardEvent) => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); setWidth((w) => clamp(w + 24)); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); setWidth((w) => clamp(w - 24)); }
+    else if (e.key === 'Home') { e.preventDefault(); setWidth(MIN_W); }
+    else if (e.key === 'End') { e.preventDefault(); setWidth(MAX_W); }
+  };
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -56,12 +99,14 @@ export function AssistDrawer({ open, onOpenChange, context, intro, prompts, summ
 
   return (
     <>
-      <aside className="ad" data-open={open || undefined} aria-label="Illuminaite assistant" aria-hidden={!open} inert={!open || undefined}>
+      <aside ref={panel} className="ad" data-open={open || undefined} data-dragging={dragging || undefined} style={{ ['--ad-w' as string]: `${width}px` }} aria-label="Illuminaite assistant" aria-hidden={!open} inert={!open || undefined}>
+        <div className="ad-resize" role="separator" aria-orientation="vertical" aria-label="Resize assistant panel" aria-valuemin={MIN_W} aria-valuemax={MAX_W} aria-valuenow={width} tabIndex={0}
+          onPointerDown={startDrag} onKeyDown={keyResize} onDoubleClick={() => setWidth(400)} />
         <div className="ad-head">
           <span className="ad-tile" aria-hidden>AI</span>
           <div><b>Illuminaite</b><span>{context} · asks before acting</span></div>
           <kbd className="ad-kbd" aria-hidden>⌘K</kbd>
-          <button type="button" className="ad-close" aria-label="Close assistant" onClick={() => onOpenChange(false)}><Glyph.close /></button>
+          <button type="button" className="ad-close" aria-label="Close assistant panel" title="Close panel (Esc)" onClick={() => onOpenChange(false)}><Glyph.close /></button>
         </div>
         <div className="ad-body">
           <div className="ad-msg" data-from="ai">
