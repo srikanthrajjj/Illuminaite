@@ -13,3 +13,4 @@ export {
   type AnswerCardProps, type AnswerSource, type ApprovalChainProps, type ApprovalStepData, type ApprovalState,
 } from './Answer/Answer.js';
 export { AskDock, type AskDockProps } from './AskDock/AskDock.js';
+export { ThinkingIndicator, type ThinkingIndicatorProps } from './ThinkingIndicator/ThinkingIndicator.js';

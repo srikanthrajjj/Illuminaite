@@ -56,7 +56,7 @@ function Itsm({ view: initialView = 'desk', initialMode = 'light', stage = 0 }: 
 }
 
 const meta: Meta<typeof Itsm> = {
-  title: 'Showcase/Illuminaite ITSM',
+  title: 'Archive/Showcase/Illuminaite ITSM',
   component: Itsm,
   argTypes: {
     view: { control: 'inline-radio', options: ['desk', 'flow'] },

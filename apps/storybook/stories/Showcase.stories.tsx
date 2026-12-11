@@ -32,7 +32,7 @@ function Assistant() {
   );
 }
 
-const meta: Meta = { title: 'Showcase/Assistant', parameters: { layout: 'fullscreen' } };
+const meta: Meta = { title: 'Archive/Showcase/Assistant', parameters: { layout: 'fullscreen' } };
 export default meta;
 export const Assistant_: StoryObj = {
   name: 'Assistant',

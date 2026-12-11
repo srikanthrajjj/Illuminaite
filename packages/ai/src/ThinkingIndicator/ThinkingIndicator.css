@@ -1,0 +1,32 @@
+/* ThinkingIndicator. Sizes in em and lh so it scales with the inherited font-size. */
+.ill-thinking {
+  --ti-base: var(--color-text-muted);
+  --ti-sheen: var(--color-text-primary);
+  --ti-glyph: var(--color-accent-default);
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  color: var(--ti-base);
+}
+.ill-thinking-sr {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.ill-thinking-glyph { width: 1lh; height: 1lh; flex-shrink: 0; color: var(--ti-glyph); overflow: visible; }
+.ill-thinking-words { display: inline-grid; overflow: hidden; }
+.ill-thinking-sizer, .ill-thinking-word { grid-column: 1; grid-row: 1; white-space: nowrap; }
+.ill-thinking-sizer { visibility: hidden; }
+.ill-thinking-word {
+  background-image:
+    linear-gradient(90deg, transparent calc(50% - var(--ti-spread, 1em)), var(--ti-sheen), transparent calc(50% + var(--ti-spread, 1em))),
+    linear-gradient(var(--ti-base), var(--ti-base));
+  background-size: 250% 100%, auto;
+  background-repeat: no-repeat, padding-box;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.ill-thinking-word[data-static] { background: none; color: var(--ti-base); }
+@media (forced-colors: active) {
+  .ill-thinking-word { background: none; color: CanvasText; }
+}
