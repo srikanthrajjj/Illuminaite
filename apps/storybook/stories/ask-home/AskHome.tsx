@@ -14,6 +14,7 @@ import { HomeHero } from './HomeHero';
 import { WelcomeLoader } from './WelcomeLoader';
 import { AGENT } from './workbench-data';
 import { MyRequests } from './MyRequests';
+import { HomeStatus } from './HomeStatus';
 import { ApprovalsPage, UpdatesPage, RecentPage, KnowledgePage } from './EmployeePages';
 import { APPROVALS, UPDATES, ARTICLES, type Approval, type Update } from './employee-data';
 import { REQUESTS, type Req } from './requests';
@@ -532,6 +533,8 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
           placeholder="Ask Illuminaite anything or describe an issue…"
           hint={intent ? <><span className="ah-tag">{intent.label}</span>{intent.hint}</> : null}
         />
+
+        <HomeStatus requests={requests} approvals={approvals} onOpenRequest={openRequest} onOpenApprovals={() => navigate('approvals')} onAllRequests={() => navigate('requests')} />
 
         {(
           <section className="ah-starters" aria-labelledby="ah-starters-h">
