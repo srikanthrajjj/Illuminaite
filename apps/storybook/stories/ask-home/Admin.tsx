@@ -9,6 +9,8 @@ import {
   type Agent, type AuditEntry, type Level, type Rule,
 } from './admin-data';
 import type { NavLink } from './AskSidebar';
+import { IncidentRecord, IncidentsPage, ProblemRecord, ProblemsPage } from './Records';
+import { INCIDENTS, PROBLEMS, SUGGESTED, type Incident, type Problem } from './records-data';
 import type { Recent } from './AskSidebar';
 import './my-requests.css';
 import './employee-pages.css';
@@ -28,6 +30,8 @@ import './admin.css';
 
 export const ADMIN_LINKS: NavLink[] = [
   { id: 'overview', label: 'Overview', icon: 'home' },
+  { id: 'incidents', label: 'Incidents', icon: 'bolt' },
+  { id: 'problems', label: 'Problems', icon: 'investigate' },
   { id: 'agents', label: 'AI agents', icon: 'automation' },
   { id: 'rules', label: 'Rules & workflows', icon: 'change' },
   { id: 'audit', label: 'Audit log', icon: 'recent' },
@@ -38,8 +42,10 @@ export const ADMIN_LINKS: NavLink[] = [
   { id: 'settings', label: 'Settings', icon: 'settings' },
 ];
 
-export type AdminCmd = { page: string; agent?: string; rule?: string; incident?: string; ask?: string; n: number };
+export type AdminCmd = { page: string; record?: string; agent?: string; rule?: string; incident?: string; ask?: string; n: number };
 export const ADMIN_CONVOS: (Recent & { cmd: Omit<AdminCmd, 'n'> })[] = [
+  { id: 'd-group', title: 'Group VPN incidents into MI-0042', cmd: { page: 'incidents' } },
+  { id: 'd-prb', title: 'Root cause of the VPN failures', cmd: { page: 'problems', record: 'PRB-0412' } },
   { id: 'd-route', title: 'Route Manchester VPN to Network support', cmd: { page: 'rules', rule: 'Route all VPN issues from Manchester to Rahul’s team' } },
   { id: 'd-approve', title: 'Speed up software approvals', cmd: { page: 'rules', rule: 'Auto-approve software under £50 from the approved list' } },
   { id: 'd-triage', title: 'Network triage autonomy', cmd: { page: 'agents', agent: 'n-triage' } },
@@ -54,6 +60,8 @@ const top = () => document.querySelector('.ah-main')?.scrollTo({ top: 0 });
 /** Read an admin's ask and send it to the screen that does it. */
 function routeAsk(q: string): Omit<AdminCmd, 'n'> | null {
   if (/okta|intune|slack|teams|integration|sync/i.test(q)) return { page: 'integrations' };
+  if (/problem|root cause|known error/i.test(q)) return { page: 'problems' };
+  if (/(show|list|open|all|my|unassigned|breach).*incidents|incidents (list|today)/i.test(q)) return { page: 'incidents' };
   if (/incident|can.?t|cannot|not working|down|broken|failing|outage/i.test(q) && !/rule|route|assign/i.test(q)) return { page: 'incident', incident: q };
   if (/route|assign|rule|approv|escalat|sla|send .* to|workflow/i.test(q)) return { page: 'rules', rule: q };
   if (/agent|autonom|permission|do it|ask first|triage/i.test(q)) return { page: 'agents' };
@@ -81,6 +89,13 @@ export function AdminConsole({ page, onNavigate, cmd }: AdminConsoleProps) {
   const [assistOpen, setAssistOpen] = useState(false);
   const [pending, setPending] = useState<{ q: string; n: number } | null>(null);
   const [settingsQ, setSettingsQ] = useState('');
+  const [incidents, setIncidents] = useState<Incident[]>(INCIDENTS);
+  const [problems, setProblems] = useState<Problem[]>(PROBLEMS);
+  const [recId, setRecId] = useState<string | null>(null);
+  const [suggestedTaken, setSuggestedTaken] = useState(false);
+  const patchInc = (id: string, p: Partial<Incident>) => setIncidents((xs) => xs.map((x) => (x.id === id ? { ...x, ...p } : x)));
+  const patchPrb = (id: string, p: Partial<Problem>) => setProblems((xs) => xs.map((x) => (x.id === id ? { ...x, ...p } : x)));
+  const openRec = (page: 'incidents' | 'problems', id: string) => { setRecId(id); onNavigate(page); top(); };
 
   const log = (e: Omit<AuditEntry, 'id' | 'at' | 'day'>) => {
     const at = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
@@ -90,6 +105,7 @@ export function AdminConsole({ page, onNavigate, cmd }: AdminConsoleProps) {
 
   const run = (c: Omit<AdminCmd, 'n'>) => {
     if (c.page === 'agents') setAgentId(c.agent ?? null);
+    if (c.page === 'incidents' || c.page === 'problems') setRecId(c.record ?? null);
     if (c.page === 'rules' && c.rule) setRuleAsk({ q: c.rule, n: Date.now() });
     if (c.page === 'incident') setIncAsk(c.incident ?? '');
     if (c.page === 'settings' && c.ask) setSettingsQ(/brand|logo|colou?r/i.test(c.ask) ? 'brand' : /language|tone/i.test(c.ask) ? 'language' : /retention/i.test(c.ask) ? 'keep' : /api|sso/i.test(c.ask) ? c.ask.match(/api|sso/i)![0] : '');
@@ -100,6 +116,8 @@ export function AdminConsole({ page, onNavigate, cmd }: AdminConsoleProps) {
   const seen = useRef(0);
   useEffect(() => { if (cmd && cmd.n !== seen.current) { seen.current = cmd.n; run(cmd); } }); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (page !== 'agents') setAgentId(null); }, [page]);
+  const lastPage = useRef(page);
+  useEffect(() => { if (lastPage.current !== page && !(['incidents', 'problems'].includes(page) && ['incidents', 'problems'].includes(lastPage.current))) setRecId(null); lastPage.current = page; }, [page]);
 
   const fixOkta = () => {
     setAttn((s) => ({ ...s, okta: 'busy' }));
@@ -128,7 +146,38 @@ export function AdminConsole({ page, onNavigate, cmd }: AdminConsoleProps) {
     if (/kb-?0112|wrong answer|article/i.test(q)) return <><p><b>KB-0112</b> still says to pick <b>Device CA 1</b> when signing in. Gateway policy v14 (07:40 today) only trusts <b>Device CA 2</b>, so 12 answers this week sent people down the old steps.</p><p>Knowledge upkeep has drafted the fix. It changes step 3 and adds a note for laptops still on CA 1.</p>{act('Review the update', () => { onNavigate('overview'); setAttn((s) => ({ ...s, kb: s.kb === 'done' ? 'done' : 'busy' })); })}</>;
     return <p>I can change rules, agent permissions and settings for you, and I always show the impact before anything is saved. Try “Route printer issues in Leeds to Facilities” or “Who changed the P3 target?”</p>;
   };
-  const ctx: AssistContext = page === 'agents'
+  const incObj = page === 'incidents' && recId ? incidents.find((i) => i.id === recId) : undefined;
+  const prbObj = page === 'problems' && recId ? problems.find((p) => p.id === recId) : undefined;
+  const likeMi = incidents.filter((i) => i.likeMi && !i.parent && i.status !== 'resolved');
+  const ctx: AssistContext = page === 'incidents'
+    ? {
+        id: `adm-inc-${recId ?? 'list'}`, label: incObj ? `On ${incObj.id}` : 'On Incidents',
+        intro: incObj ? <p>{incObj.summary}</p> : <p>{incidents.filter((i) => i.status !== 'resolved').length} open incidents. {likeMi.length ? <><b>{likeMi.length}</b> look like MI-0042 and aren’t linked yet.</> : 'Everything related to MI-0042 is linked.'}</p>,
+        suggestions: incObj
+          ? [
+              { label: 'Draft an update to the caller', answer: () => <p>“Hi {incObj.caller.split(' ')[0]}, we know what’s causing this and we’re on it. {incObj.next.text} I’ll update you here as soon as it’s done.” Paste it into Message caller, or tell me to send it.</p> },
+              { label: 'Has this happened before?', answer: () => <p>{incObj.problem ? <>Yes. It’s linked to {incObj.problem}, which has a confirmed root cause.</> : <>Not for this caller in the last 90 days.</>}</p> },
+              { label: 'Back to all incidents', go: () => setRecId(null) },
+            ]
+          : [
+              { label: 'Which incidents breach soonest?', answer: () => <ul className="ad-list">{incidents.filter((i) => i.status !== 'resolved' && i.slaMins <= 90).sort((a, b) => a.slaMins - b.slaMins).map((i) => <li key={i.id}><button type="button" onClick={() => openRec('incidents', i.id)}><b>{i.title}</b><span>{i.id} · {i.slaMins < 0 ? 'breached' : `${i.slaMins}m left`}</span></button></li>)}</ul> },
+              { label: 'Why group these into MI-0042?', answer: () => <p>All {likeMi.length || 6} came in after 07:40, from Manchester laptops on Device CA 1, through gateway vpn-man-1, with the same “authentication failed” error. That matches MI-0042 exactly.</p> },
+            ],
+        onAsk: fallback,
+      }
+    : page === 'problems'
+    ? {
+        id: `adm-prb-${recId ?? 'list'}`, label: prbObj ? `On ${prbObj.id}` : 'On Problems',
+        intro: prbObj ? <p>Root cause is {prbObj.confidence.toLowerCase()}. {prbObj.fix.text}</p> : <p>{problems.filter((p) => p.status !== 'resolved').length} open problems. I’m also suggesting one new one: Outlook crashes after update 2412.</p>,
+        suggestions: prbObj
+          ? [
+              { label: 'How sure are you about the root cause?', answer: () => <p>Confirmed. Every failed sign-in since 07:40 shows a Device CA 1 certificate rejected by policy v14, and laptops re-issued from Device CA 2 connect straight away.</p> },
+              { label: 'When will the fix be done?', answer: () => <p>{prbObj.fix.when ?? 'Not scheduled yet.'}</p> },
+            ]
+          : [{ label: 'Why suggest the Outlook problem?', answer: () => <p>{SUGGESTED.why} One problem record lets one team fix it once, instead of 5 people fixing it separately.</p> }],
+        onAsk: fallback,
+      }
+    : page === 'agents'
     ? {
         id: `adm-agents-${agentId ?? 'list'}`, label: agentObj ? `On ${agentObj.name}` : 'On AI agents',
         intro: agentObj ? <p><b>{agentObj.name}</b> took {agentObj.actions7d.toLocaleString()} actions this week, asked a person {agentObj.asked7d} times and had {agentObj.undone7d} undone.</p> : <p>Five agents are running. Network triage asks you the most, and almost always gets a yes.</p>,
@@ -189,6 +238,28 @@ export function AdminConsole({ page, onNavigate, cmd }: AdminConsoleProps) {
           ? <AgentDetail key={agentObj.id} agent={agentObj} onBack={() => { setAgentId(null); top(); }}
               onSave={(next, changes) => { setAgents((as) => as.map((a) => (a.id === next.id ? next : a))); changes.forEach((c) => log({ who: ADMIN.name, area: 'AI agents', what: `${next.name}: ${c}`, why: 'Changed in AI agents.', undo: 'yes' })); if (next.id === 'n-triage') setAttn((s) => ({ ...s, auto: 'done' })); }} />
           : <AgentsPage agents={agents} onOpen={(id) => { setAgentId(id); top(); }} />;
+      case 'incidents': {
+        const inc = recId ? incidents.find((i) => i.id === recId) : undefined;
+        return inc
+          ? <IncidentRecord key={inc.id} inc={inc} onBack={() => { setRecId(null); top(); }} onPatch={(p) => patchInc(inc.id, p)} onOpenProblem={(id) => openRec('problems', id)} onLog={(what) => log({ who: ADMIN.name, area: 'Incidents', what, why: 'Done from the incident record.', undo: 'yes' })} />
+          : <IncidentsPage items={incidents} onOpen={(id) => openRec('incidents', id)} onNew={() => run({ page: 'incident', incident: '' })}
+              onLinkAll={(ids) => { setIncidents((xs) => xs.map((x) => (ids.includes(x.id) ? { ...x, parent: 'MI-0042', problem: 'PRB-0412', team: 'Network support', owner: x.owner ?? 'Rahul Sharma', status: 'in_progress', priority: 'P2', next: { text: 'Network support is on it under MI-0042. The caller gets incident updates automatically.', cta: '' } } : x))); log({ who: ADMIN.name, area: 'Incidents', what: `Linked ${ids.length} incidents to MI-0042`, why: 'Same gateway and certificate error. Suggested by Illuminaite.', undo: 'yes' }); }} />;
+      }
+      case 'problems': {
+        const prb = recId ? problems.find((p) => p.id === recId) : undefined;
+        return prb
+          ? <ProblemRecord key={prb.id} prb={prb} incidents={incidents} onBack={() => { setRecId(null); top(); }} onPatch={(p) => patchPrb(prb.id, p)} onOpenIncident={(id) => openRec('incidents', id)} onLog={(what) => log({ who: ADMIN.name, area: 'Problems', what, why: 'Done from the problem record.', undo: 'yes' })} />
+          : <ProblemsPage items={problems} suggestedTaken={suggestedTaken} onOpen={(id) => openRec('problems', id)} onCreateSuggested={() => {
+              setSuggestedTaken(true);
+              setProblems((ps) => [{ id: 'PRB-0415', title: SUGGESTED.title, status: 'investigating', priority: 'P3', owner: 'Leah Morgan', team: 'Endpoints', service: 'Email', ci: 'Office update 2412', opened: 'Just now',
+                rootCause: 'The PDF preview handler in Office update 2412 crashes Outlook when a PDF attachment is previewed.', confidence: 'Likely', workaround: 'Turn off the PDF preview handler (fixed 4 of 4 laptops tested).',
+                fix: { text: 'Roll back update 2412 on affected laptops, or wait for the vendor fix.' }, linked: SUGGESTED.incidents, trend: [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5],
+                activity: [{ at: 'Now', who: 'Illuminaite', ai: true, kind: 'system', text: `Suggested: ${SUGGESTED.why}` }, { at: 'Now', who: ADMIN.name, kind: 'action', text: 'Created from the suggestion.' }] }, ...ps]);
+              setIncidents((xs) => xs.map((x) => (x.id === 'INC-3101' ? { ...x, problem: 'PRB-0415' } : x)));
+              log({ who: ADMIN.name, area: 'Problems', what: `Created PRB-0415 “${SUGGESTED.title}” from Illuminaite’s suggestion`, why: SUGGESTED.why, undo: 'yes' });
+              openRec('problems', 'PRB-0415');
+            }} />;
+      }
       case 'rules':
         return <RulesPage rules={rules} ask={ruleAsk} onCreate={(r) => { setRules((rs) => [r, ...rs]); log({ who: ADMIN.name, area: 'Rules', what: `${r.state === 'pilot' ? 'Started a pilot of' : r.state === 'draft' ? 'Saved a draft rule:' : 'Turned on'} “${r.text}”`, why: 'Described in Rules & workflows. Impact previewed first.', undo: 'yes' }); if (r.kind === 'Approval') setAttn((s) => ({ ...s, approve: 'done' })); }} />;
       case 'audit':

@@ -69,6 +69,10 @@ export const AdminRules: Story = { name: 'Daniel · Rules & workflows', args: { 
 export const AdminAudit: Story = { name: 'Daniel · Audit log', args: { initialPersona: 'admin', initialAdminPage: 'audit', welcome: false } };
 /** One box; the incident form fills itself and checks for duplicates. */
 export const AdminIncident: Story = { name: 'Daniel · New incident', args: { initialPersona: 'admin', initialAdminPage: 'incident', welcome: false } };
+/** Incidents: saved views, lean columns, and the MI-0042 grouping line. */
+export const AdminIncidents: Story = { name: 'Daniel · Incidents', args: { initialPersona: 'admin', initialAdminPage: 'incidents', welcome: false } };
+/** Problems: suggested problem, linked-incident trend. Open PRB-0412 for the record layout. */
+export const AdminProblems: Story = { name: 'Daniel · Problems', args: { initialPersona: 'admin', initialAdminPage: 'problems', welcome: false } };
 export const AdminOverviewDark: Story = { name: 'Daniel · Admin overview, dark', args: { initialPersona: 'admin', mode: 'dark' } };
 
 export const Sidebar: StoryObj = {

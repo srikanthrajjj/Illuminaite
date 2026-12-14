@@ -441,7 +441,7 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
         links={persona === 'admin' ? ADMIN_LINKS : persona === 'agent' ? agentLinks : links}
         groups={persona === 'admin' ? [] : persona === 'agent' ? AGENT_GROUPS : GROUPS}
         active={active}
-        onNavigate={(id) => { setAdminActive(null); navigate(id); }}
+        onNavigate={(id) => { setAdminActive(null); navigate(id); if (persona === 'admin') setAdminCmd({ page: id, n: Date.now() }); }}
         recents={persona === 'employee' ? convos : persona === 'admin' ? adminConvos : agentConvos}
         activeRecent={persona === 'admin' ? adminActive : persona === 'employee' ? (view === 'home' && (journey || known) ? activeConvo : null) : (view === 'workbench' && (caseOpen || miOpen) ? agentActive : null)}
         onOpenRecent={persona === 'employee' ? openConvo : persona === 'admin' ? openAdminConvo : openAgentConvo}
