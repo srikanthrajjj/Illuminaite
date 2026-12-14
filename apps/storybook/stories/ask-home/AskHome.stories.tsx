@@ -59,6 +59,18 @@ export const NetworkEscalations: Story = { name: 'Rahul · Escalations', args: {
 
 export const NetworkWorkbenchDark: Story = { name: 'Rahul · Home, dark', args: { initialPersona: 'agent', mode: 'dark' } };
 
+/** Daniel Price, platform admin: attention-led Overview with the same ask bar and docked Illuminaite panel. */
+export const AdminOverview: Story = { name: 'Daniel · Admin overview', args: { initialPersona: 'admin' } };
+/** AI agents: Suggest / Ask first / Do it per action, guardrails, recent runs. */
+export const AdminAgents: Story = { name: 'Daniel · AI agents', args: { initialPersona: 'admin', initialAdminPage: 'agents', welcome: false } };
+/** Describe a rule, preview its impact on last week, then pilot or turn it on. */
+export const AdminRules: Story = { name: 'Daniel · Rules & workflows', args: { initialPersona: 'admin', initialAdminPage: 'rules', welcome: false } };
+/** Every change by people or Illuminaite, with Undo. */
+export const AdminAudit: Story = { name: 'Daniel · Audit log', args: { initialPersona: 'admin', initialAdminPage: 'audit', welcome: false } };
+/** One box; the incident form fills itself and checks for duplicates. */
+export const AdminIncident: Story = { name: 'Daniel · New incident', args: { initialPersona: 'admin', initialAdminPage: 'incident', welcome: false } };
+export const AdminOverviewDark: Story = { name: 'Daniel · Admin overview, dark', args: { initialPersona: 'admin', mode: 'dark' } };
+
 export const Sidebar: StoryObj = {
   render: function SidebarPair() {
     const [a, setA] = useState('home');

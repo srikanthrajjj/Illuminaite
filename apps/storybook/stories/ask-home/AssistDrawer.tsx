@@ -43,13 +43,15 @@ export interface AssistDrawerProps {
   placeholder?: string;
   /** Pinned at the top of the panel, e.g. the CI card for a clicked infrastructure node. */
   pinned?: ReactNode;
+  /** Hide the floating button, e.g. on a home page that already has an ask bar. */
+  hideFab?: boolean;
 }
 
 const MIN_W = 320;
 const MAX_W = 640;
 const clamp = (w: number) => Math.round(Math.min(MAX_W, Math.max(MIN_W, w)));
 
-export function AssistDrawer({ open, onOpenChange, context, intro, prompts, summary, messages, thinking, onAsk, placeholder = 'Ask Illuminaite, or give a command…', pinned }: AssistDrawerProps) {
+export function AssistDrawer({ open, onOpenChange, context, intro, prompts, summary, messages, thinking, onAsk, placeholder = 'Ask Illuminaite, or give a command…', pinned, hideFab }: AssistDrawerProps) {
   const [q, setQ] = useState('');
   const end = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -142,7 +144,7 @@ export function AssistDrawer({ open, onOpenChange, context, intro, prompts, summ
         </form>
         <p className="ad-legal">Illuminaite acts only on steps you approve. Every action is logged.</p>
       </aside>
-      <button type="button" className="ad-fab" data-hidden={open || undefined} aria-label="Ask Illuminaite (Ctrl or Cmd K)" onClick={() => onOpenChange(true)} tabIndex={open ? -1 : 0}>
+      <button type="button" className="ad-fab" data-hidden={open || hideFab || undefined} aria-label="Ask Illuminaite (Ctrl or Cmd K)" onClick={() => onOpenChange(true)} tabIndex={open || hideFab ? -1 : 0} aria-hidden={hideFab && !open ? true : undefined}>
         <AssistSparkle className="ad-fab-ico" />
         <span className="ad-fab-tip" aria-hidden>Ask Illuminaite <kbd>⌘K</kbd></span>
       </button>
