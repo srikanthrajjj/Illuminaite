@@ -1,0 +1,26 @@
+{
+  "name": "@illuminaite/voice",
+  "version": "0.1.0",
+  "description": "Brand voice files, copy lint and AI copy suggestions for Illuminaite",
+  "type": "module",
+  "files": ["dist", "src/voices"],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./claude": { "types": "./dist/claude.d.ts", "default": "./dist/claude.js" },
+    "./voices/*.json": "./src/voices/*.json"
+  },
+  "bin": { "illuminaite-copy-lint": "./scripts/copy-lint.mjs" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "lint:copy": "node scripts/copy-lint.mjs ../react/src ../ai/src"
+  },
+  "peerDependencies": { "@anthropic-ai/sdk": ">=1.0.0" },
+  "peerDependenciesMeta": { "@anthropic-ai/sdk": { "optional": true } },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "typescript": "^5.9.0",
+    "vitest": "^4.0.0"
+  }
+}

@@ -1,0 +1,109 @@
+.ill-button {
+  --_bg: var(--component-button-primary-bg);
+  --_bg-hover: var(--component-button-primary-bg-hover);
+  --_bg-pressed: var(--component-button-primary-bg-pressed);
+  --_fg: var(--component-button-primary-fg);
+  --_border: transparent;
+  --_glow: var(--effect-glow);
+
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--component-button-height);
+  padding-inline: var(--component-button-padding-x);
+  border: 1px solid var(--_border);
+  border-radius: var(--component-button-radius);
+  background: var(--_bg);
+  color: var(--_fg);
+  font: inherit;
+  font-size: var(--component-button-font-size);
+  font-weight: var(--component-button-font-weight);
+  letter-spacing: var(--font-tracking-snug);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  transition:
+    background-color var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard),
+    box-shadow var(--motion-base) var(--ease-standard);
+}
+.ill-button[data-variant='primary'] {
+  box-shadow: inset 0 1px 0 color-mix(in oklch, var(--brand-neutral-0) 22%, transparent);
+}
+.ill-button[data-variant='primary'][data-hovered] {
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, var(--brand-neutral-0) 22%, transparent),
+    0 0 0 var(--focus-offset) var(--_glow),
+    0 var(--space-2) var(--space-6) calc(var(--space-1) * -1) var(--effect-glow-strong);
+}
+.ill-button[data-size='sm'] {
+  height: calc(var(--component-button-height) - var(--space-2));
+  padding-inline: var(--space-3);
+  font-size: var(--font-size-sm);
+}
+.ill-button[data-hovered] { background: var(--_bg-hover); }
+.ill-button[data-pressed] { background: var(--_bg-pressed); transform: scale(0.97); }
+.ill-button[data-focus-visible] {
+  box-shadow:
+    0 0 0 var(--focus-offset) var(--color-surface-base),
+    0 0 0 calc(var(--focus-offset) + var(--focus-width)) var(--color-focus-ring),
+    0 0 var(--space-5) var(--effect-glow);
+}
+.ill-button[data-disabled] { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.ill-button[data-variant='secondary'] {
+  --_bg: var(--effect-glass);
+  --_bg-hover: color-mix(in oklch, var(--color-surface-overlay) 80%, transparent);
+  --_bg-pressed: var(--color-surface-overlay);
+  --_fg: var(--component-button-secondary-fg);
+  --_border: var(--effect-glass-border);
+  backdrop-filter: blur(var(--effect-blur));
+}
+.ill-button[data-variant='secondary'][data-hovered] { border-color: var(--color-border-strong); }
+.ill-button[data-variant='ghost'] {
+  --_bg: transparent;
+  --_bg-hover: color-mix(in oklch, var(--color-text-primary) 7%, transparent);
+  --_bg-pressed: color-mix(in oklch, var(--color-text-primary) 11%, transparent);
+  --_fg: var(--component-button-ghost-fg);
+}
+.ill-button[data-variant='danger'] {
+  --_bg: var(--component-button-danger-bg);
+  --_bg-hover: var(--component-button-danger-bg);
+  --_bg-pressed: var(--component-button-danger-bg);
+  --_fg: var(--component-button-danger-fg);
+  --_glow: color-mix(in oklch, var(--color-danger-default) 30%, transparent);
+}
+
+.ill-button[data-variant='highlight'] {
+  --_bg: var(--color-highlight-default);
+  --_bg-hover: color-mix(in oklch, var(--color-highlight-default) 88%, var(--color-highlight-text));
+  --_bg-pressed: color-mix(in oklch, var(--color-highlight-default) 80%, var(--color-highlight-text));
+  --_fg: var(--color-highlight-text);
+  --_glow: color-mix(in oklch, var(--color-highlight-default) 40%, transparent);
+  font-weight: var(--font-weight-semibold);
+}
+.ill-button[data-variant='highlight'] .ill-button__icon { transition: translate var(--motion-base) var(--ease-emphasized); }
+.ill-button[data-variant='highlight'][data-hovered] .ill-button__icon:last-child { translate: calc(var(--space-1) / 2) 0; }
+
+.ill-button__icon { display: inline-flex; flex: none; width: 1.1em; height: 1.1em; }
+.ill-button__icon svg { width: 100%; height: 100%; }
+.ill-button[data-pending] .ill-button__label,
+.ill-button[data-pending] .ill-button__icon { visibility: hidden; }
+.ill-button__spinner {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1.1em;
+  height: 1.1em;
+  border-radius: var(--radius-pill);
+  border: var(--focus-width) solid currentColor;
+  border-right-color: transparent;
+  animation: ill-spin calc(var(--motion-slow) * 2.5) linear infinite;
+}
+@keyframes ill-spin { to { transform: rotate(1turn); } }

@@ -1,0 +1,46 @@
+/* Agent mark concepts (review only). Flat fills, one purposeful motion each. */
+.mk-page { min-height: 100vh; padding: 48px 56px 80px; display: grid; gap: 40px; align-content: start; }
+.mk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+.mk-card { padding: 24px; display: grid; gap: 20px; }
+.mk-row { display: flex; gap: 32px; align-items: end; }
+.mk-row figure { margin: 0; display: grid; gap: 10px; justify-items: center; }
+.mk-row figcaption { font-size: 12px; color: var(--color-text-muted); }
+.mk-sizes span { display: flex; gap: 14px; align-items: center; height: 64px; }
+.mk-inline { display: flex; align-items: center; gap: 10px; font-size: 13px; padding: 12px 14px; border-radius: 8px; background: var(--color-surface-sunken); }
+.mk-note { margin: 0; font-size: 13px; line-height: 20px; }
+
+.mk { display: block; flex: none; overflow: visible; }
+.mk .mk-tile, .mk .mk-fill { fill: var(--color-accent-default); }
+.mk .mk-ink { fill: none; stroke: var(--color-text-on-accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.mk .mk-outline { fill: none; stroke: var(--color-accent-default); stroke-width: 2.4; }
+.mk .mk-ring { fill: none; stroke: var(--color-accent-default); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 82 18; transform-origin: 16px 16px; transform: rotate(-50deg); }
+.mk .mk-cut { fill: var(--color-surface-canvas); }
+.mk .mk-turn { transform-origin: 16px 16px; }
+.mk-pair .mk-left, .mk-pair .mk-right { transition: transform 300ms; }
+
+/* A · trace */
+.mk-mono[data-working] .mk-trace { stroke-dasharray: 100; animation: mk-trace 1.6s cubic-bezier(.65,0,.35,1) infinite; }
+@keyframes mk-trace { 0% { stroke-dashoffset: 100; } 55% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -100; } }
+
+/* B · opening travels */
+.mk-ap[data-working] .mk-ring { animation: mk-orbit 1.4s linear infinite; }
+@keyframes mk-orbit { to { transform: rotate(310deg); } }
+
+/* C · quarter turns */
+.mk-facet[data-working] .mk-turn { animation: mk-quarter 1.6s cubic-bezier(.7,0,.3,1) infinite; }
+@keyframes mk-quarter { 0%, 20% { transform: rotate(0); } 50%, 70% { transform: rotate(90deg); } 100% { transform: rotate(180deg); } }
+
+/* D · together and apart */
+.mk-pair[data-working] .mk-left { animation: mk-in-l 1.6s ease-in-out infinite; }
+.mk-pair[data-working] .mk-right { animation: mk-in-r 1.6s ease-in-out infinite; }
+@keyframes mk-in-l { 50% { transform: translateX(3px); } }
+@keyframes mk-in-r { 50% { transform: translateX(-3px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mk * { animation: none !important; }
+}
+@media (max-width: 720px) {
+  .mk-page { padding: 32px 20px; }
+  .mk-grid { grid-template-columns: 1fr; }
+  .mk-row { flex-wrap: wrap; }
+}
