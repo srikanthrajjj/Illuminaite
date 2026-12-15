@@ -26,7 +26,9 @@ export interface AssistContext {
   onAsk?: (q: string) => ReactNode | void;
 }
 
-export function GlobalAssist({ open, onOpenChange, context }: { open: boolean; onOpenChange: (o: boolean) => void; context: AssistContext }) {
+export function GlobalAssist({ open, onOpenChange, context, pending, hideFab }: { open: boolean; onOpenChange: (o: boolean) => void; context: AssistContext;
+  /** A question asked somewhere else on the page (e.g. a home ask bar). Bump n to ask it again. */
+  pending?: { q: string; n: number } | null; hideFab?: boolean }) {
   const [msgs, setMsgs] = useState<AssistMsg[]>([]);
   const [thinking, setThinking] = useState<string | null>(null);
   const id = useRef(1);
@@ -58,8 +60,12 @@ export function GlobalAssist({ open, onOpenChange, context }: { open: boolean; o
     say(q, () => res ?? <p>I can help with what’s on this screen. Try one of the suggestions above, or describe an issue and I’ll start a request.</p>);
   };
 
+  const asked = useRef(0);
+  useEffect(() => { if (pending && pending.n !== asked.current) { asked.current = pending.n; ask(pending.q); } }); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <AssistDrawer
+      hideFab={hideFab}
       open={open}
       onOpenChange={onOpenChange}
       context={context.label}

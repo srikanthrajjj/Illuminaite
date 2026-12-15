@@ -21,6 +21,8 @@ import { REQUESTS, type Req } from './requests';
 import { GlobalAssist, type AssistContext } from './GlobalAssist';
 import { KnownIssue, KnownIssueBanner, MajorIncident, MI_INITIAL, miKnown, miStage, miStatus, useMiTicker, type MiState } from './MajorIncident';
 import { Glyph as G } from './icons';
+import { AdminConsole, ADMIN_CONVOS, ADMIN_LINKS, type AdminCmd } from './Admin';
+import { ADMIN } from './admin-data';
 import './ask-home.css';
 import './vpn-journey.css';
 
@@ -128,7 +130,7 @@ export const AGENT_GROUPS: NavGroup[] = [
     ],
   },
 ];
-type Persona = 'employee' | 'agent';
+type Persona = 'employee' | 'agent' | 'admin';
 
 const STARTERS: { id: Intent['key'] | 'other'; icon: DuoIconName; title: string; sub: string; prompt: string }[] = [
   { id: 'vpn', icon: 'wifi', title: 'VPN issue', sub: 'Connection or access', prompt: 'My company VPN isn’t connecting. It keeps showing authentication failed.' },
@@ -152,6 +154,8 @@ export interface AskHomeProps {
   initialIncident?: boolean;
   /** Rahul's starting page: 'workbench' (home), 'queue' or 'escalations'. */
   initialAgentPage?: string;
+  /** Daniel's (platform admin) starting page: 'overview', 'agents', 'rules', 'audit', 'incident'… */
+  initialAdminPage?: string;
   /** Open a request's detail panel on load (My requests). */
   initialRequest?: string;
   mode?: 'light' | 'dark';
@@ -159,8 +163,8 @@ export interface AskHomeProps {
   welcome?: boolean;
 }
 
-export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: collapsedArg = false, initialAsk, initialView = 'home', initialRequest, mode: modeArg = 'light', initialPersona = 'employee', initialCase = false, initialIncident = false, initialAgentPage = 'workbench', welcome: welcomeArg = true }: AskHomeProps) {
-  const [welcoming, setWelcoming] = useState(welcomeArg && !initialCase && !initialIncident && initialView === 'home' && !initialAsk && initialAgentPage === 'workbench');
+export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: collapsedArg = false, initialAsk, initialView = 'home', initialRequest, mode: modeArg = 'light', initialPersona = 'employee', initialCase = false, initialIncident = false, initialAgentPage = 'workbench', initialAdminPage = 'overview', welcome: welcomeArg = true }: AskHomeProps) {
+  const [welcoming, setWelcoming] = useState(welcomeArg && !initialCase && !initialIncident && initialView === 'home' && !initialAsk && initialAgentPage === 'workbench' && initialAdminPage === 'overview');
   useEffect(() => { if (!welcoming) return; const t = window.setTimeout(() => setWelcoming(false), 1900); return () => window.clearTimeout(t); }, [welcoming]);
   const [caseOpen, setCaseOpen] = useState(initialCase);
   const [miOpen, setMiOpen] = useState(initialIncident);
@@ -184,7 +188,7 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
     return () => window.removeEventListener('mousedown', close);
   }, [menu]);
   const [collapsed, setCollapsed] = useState(collapsedArg);
-  const [active, setActive] = useState(initialPersona === 'agent' ? initialAgentPage : initialView === 'requests' ? 'requests' : 'home');
+  const [active, setActive] = useState(initialPersona === 'admin' ? initialAdminPage : initialPersona === 'agent' ? initialAgentPage : initialView === 'requests' ? 'requests' : 'home');
   const [openReq, setOpenReq] = useState(initialRequest);
   const [requests, setRequests] = useState<Req[]>(REQUESTS);
   const patchRequest = (id: string, p: Partial<Req>) => setRequests((rs) => rs.map((r) => (r.id === id ? { ...r, ...p } : r)));
@@ -218,10 +222,10 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
   const openReqObj = openReq ? requests.find((r) => r.id === openReq) : undefined;
   type EmpView = 'home' | 'requests' | 'approvals' | 'updates' | 'recent' | 'knowledge';
   const EMP_VIEWS: EmpView[] = ['requests', 'approvals', 'updates', 'recent', 'knowledge'];
-  const view: EmpView | 'workbench' = persona === 'agent' ? 'workbench' : (EMP_VIEWS as string[]).includes(active) ? (active as EmpView) : 'home';
+  const view: EmpView | 'workbench' | 'admin' = persona === 'admin' ? 'admin' : persona === 'agent' ? 'workbench' : (EMP_VIEWS as string[]).includes(active) ? (active as EmpView) : 'home';
   const articleObj = view === 'knowledge' && openArticle ? ARTICLES.find((a) => a.id === openArticle) : undefined;
-  const switchPersona = (p: Persona, to?: string, req?: string) => { setOpenItem(undefined); if (welcomeArg && !to) setWelcoming(true); setPersona(p); setCaseOpen(false); setMiOpen(false); setMenu(false); setJourney(null); setKnown(null); setActive(to ?? (p === 'agent' ? 'workbench' : 'home')); setOpenReq(req); };
-  const who = persona === 'agent' ? { name: AGENT.name, initials: AGENT.initials } : { name, initials };
+  const switchPersona = (p: Persona, to?: string, req?: string) => { setOpenItem(undefined); setAdminCmd(null); setAdminActive(null); if (welcomeArg && !to) setWelcoming(true); setPersona(p); setCaseOpen(false); setMiOpen(false); setMenu(false); setJourney(null); setKnown(null); setActive(to ?? (p === 'agent' ? 'workbench' : p === 'admin' ? 'overview' : 'home')); setOpenReq(req); };
+  const who = persona === 'admin' ? { name: ADMIN.name, initials: ADMIN.initials } : persona === 'agent' ? { name: AGENT.name, initials: AGENT.initials } : { name, initials };
   const navigate = (id: string) => { setOpenItem(undefined); setActive(id); setJourney(null); setKnown(null); setCaseOpen(false); setMiOpen(false); setOpenReq(undefined); setOpenArticle(undefined); };
   const [q, setQ] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
@@ -239,6 +243,11 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
   const [activeConvo, setActiveConvo] = useState<string | null>(null);
   const [agentConvos, setAgentConvos] = useState(AGENT_CONVOS);
   const [agentActive, setAgentActive] = useState<string | null>(null);
+  /* Daniel's conversations open the admin screen that does that work. */
+  const [adminConvos, setAdminConvos] = useState(ADMIN_CONVOS);
+  const [adminActive, setAdminActive] = useState<string | null>(null);
+  const [adminCmd, setAdminCmd] = useState<AdminCmd | null>(null);
+  const openAdminConvo = (id: string) => { const cv = adminConvos.find((x) => x.id === id); if (!cv) return; setAdminActive(id); setAdminCmd({ ...cv.cmd, n: Date.now() }); };
   const start = (text: string, convoId?: string) => {
     const t = text.trim();
     if (!t) return;
@@ -422,33 +431,35 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
   const agentPage = persona === 'agent' && !caseOpen && !miOpen && (active === 'infra' || active === 'changes');
   const agentList = persona === 'agent' && !caseOpen && !miOpen && (active === 'queue' || active === 'escalations');
   const onHome = (view === 'home' && !journey && !known) || (view === 'workbench' && !caseOpen && !miOpen && !agentPage && !agentList);
-  const showGlobalAssist = !(view === 'workbench' && (caseOpen || miOpen)) && !agentPage && !onHome && !(view === 'home' && (journey || known)) && !welcoming;
+  const showGlobalAssist = view !== 'admin' && !(view === 'workbench' && (caseOpen || miOpen)) && !agentPage && !onHome && !(view === 'home' && (journey || known)) && !welcoming;
 
   return (
     <div className="ah" data-mode={mode} data-collapsed={collapsed || undefined} data-journey={journey ? true : undefined}>
       <AskSidebar
         collapsed={collapsed}
         onCollapsedChange={setCollapsed}
-        links={persona === 'agent' ? agentLinks : links}
-        groups={persona === 'agent' ? AGENT_GROUPS : GROUPS}
+        links={persona === 'admin' ? ADMIN_LINKS : persona === 'agent' ? agentLinks : links}
+        groups={persona === 'admin' ? [] : persona === 'agent' ? AGENT_GROUPS : GROUPS}
         active={active}
-        onNavigate={navigate}
-        recents={persona === 'employee' ? convos : agentConvos}
-        activeRecent={persona === 'employee' ? (view === 'home' && (journey || known) ? activeConvo : null) : (view === 'workbench' && (caseOpen || miOpen) ? agentActive : null)}
-        onOpenRecent={persona === 'employee' ? openConvo : openAgentConvo}
-        onRenameRecent={(id, title) => { if (persona === 'employee') setConvos((cs) => cs.map((x) => (x.id === id ? { ...x, title } : x))); else setAgentConvos((cs) => cs.map((x) => (x.id === id ? { ...x, title } : x))); }}
+        onNavigate={(id) => { setAdminActive(null); navigate(id); if (persona === 'admin') setAdminCmd({ page: id, n: Date.now() }); }}
+        recents={persona === 'employee' ? convos : persona === 'admin' ? adminConvos : agentConvos}
+        activeRecent={persona === 'admin' ? adminActive : persona === 'employee' ? (view === 'home' && (journey || known) ? activeConvo : null) : (view === 'workbench' && (caseOpen || miOpen) ? agentActive : null)}
+        onOpenRecent={persona === 'employee' ? openConvo : persona === 'admin' ? openAdminConvo : openAgentConvo}
+        onRenameRecent={(id, title) => { if (persona === 'admin') setAdminConvos((cs) => cs.map((x) => (x.id === id ? { ...x, title } : x))); else if (persona === 'employee') setConvos((cs) => cs.map((x) => (x.id === id ? { ...x, title } : x))); else setAgentConvos((cs) => cs.map((x) => (x.id === id ? { ...x, title } : x))); }}
         onDeleteRecent={(id) => {
+          if (persona === 'admin') { setAdminConvos((cs) => cs.filter((x) => x.id !== id)); return; }
           if (persona === 'agent') { setAgentConvos((cs) => cs.filter((x) => x.id !== id)); return; }
           setConvos((cs) => cs.filter((x) => x.id !== id)); if (id === activeConvo) { setJourney(null); setKnown(null); setActiveConvo(null); }
         }}
         workspace={{
-          name: who.name, initial: who.initials, title: persona === 'agent' ? 'Network Support · L2' : 'Fundraising Lead',
+          name: who.name, initial: who.initials, title: persona === 'admin' ? ADMIN.role : persona === 'agent' ? 'Network Support · L2' : 'Fundraising Lead',
           onClick: () => setMenu((m) => !m), menuOpen: menu,
           menu: (
             <div className="ah-persona-menu" role="menu" aria-label="View as" onKeyDown={(e) => { if (e.key === 'Escape') setMenu(false); }}>
               <p>View as</p>
               <button type="button" role="menuitemradio" aria-checked={persona === 'employee'} onClick={() => switchPersona('employee')}><span className="ah-avatar-sm">{initials}</span><span><b>{name}</b><em>Employee · Fundraising</em></span>{persona === 'employee' && <Glyph.check />}</button>
               <button type="button" role="menuitemradio" aria-checked={persona === 'agent'} onClick={() => switchPersona('agent')}><span className="ah-avatar-sm">{AGENT.initials}</span><span><b>{AGENT.name}</b><em>Network support</em></span>{persona === 'agent' && <Glyph.check />}</button>
+              <button type="button" role="menuitemradio" aria-checked={persona === 'admin'} onClick={() => switchPersona('admin')}><span className="ah-avatar-sm">{ADMIN.initials}</span><span><b>{ADMIN.name}</b><em>{ADMIN.short}</em></span>{persona === 'admin' && <Glyph.check />}</button>
               <p>Appearance</p>
               <div className="ah-appearance" role="radiogroup" aria-label="Appearance">
                 <button type="button" role="radio" aria-checked={mode !== 'dark'} onClick={() => setMode('light')}><Glyph.sun />Light</button>
@@ -488,7 +499,11 @@ export function AskHome({ name = 'Aisha Khan', initials = 'AK', collapsed: colla
           )}
         </header>
 
-        {view === 'workbench' ? (
+        {view === 'admin' ? (
+          welcoming
+            ? <WelcomeLoader key="wl-adm" first={ADMIN.name.split(' ')[0]!} steps={['Loading the admin console…', 'Checking integrations and agents…', 'Finding what needs you…', 'Almost ready']} />
+            : <AdminConsole key="adm" page={active} onNavigate={navigate} cmd={adminCmd} />
+        ) : view === 'workbench' ? (
           miOpen
             ? <MajorIncident key="mi" state={mi} setState={setMi} aisha={requests.find((r) => r.id === 'R-2041')!} onPatchAisha={(p) => patchRequest('R-2041', p)} onUpdate={(u) => setUpdates((us) => [u, ...us])}
                 onBack={() => setMiOpen(false)} onOpenCase={() => { setMiOpen(false); setCaseTab(undefined); setCaseOpen(true); }} onViewAsEmployee={() => switchPersona('employee', 'requests', 'R-2041')} onExplore={explore} />
