@@ -26,10 +26,11 @@
     "react-dom": ">=18"
   },
   "dependencies": {
-    "@illuminaite/tokens": "workspace:*",
-    "react-aria-components": "^1.23.0",
     "@illuminaite/react": "workspace:*",
-    "@illuminaite/voice": "workspace:*"
+    "@illuminaite/tokens": "workspace:*",
+    "@illuminaite/voice": "workspace:*",
+    "motion": "^15.0.2",
+    "react-aria-components": "^1.23.0"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.0",

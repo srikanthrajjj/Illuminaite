@@ -184,7 +184,7 @@ function GlassHome({ solid: solidArg = false }: { solid?: boolean }) {
 }
 
 const meta: Meta<typeof GlassHome> = {
-  title: 'Concepts/Glass home',
+  title: 'Archive/Concepts/Glass home',
   component: GlassHome,
   argTypes: { solid: { control: 'boolean', description: 'Solid panels, as with the system “Reduce transparency” setting' } },
   parameters: {

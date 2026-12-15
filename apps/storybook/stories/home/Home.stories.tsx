@@ -77,7 +77,7 @@ function Home({ initialMode = 'light', scenario = 'incident' }: { initialMode?: 
 }
 
 const meta: Meta<typeof Home> = {
-  title: 'Showcase/Illuminaite home',
+  title: 'Archive/Showcase/Illuminaite home',
   component: Home,
   argTypes: { scenario: { control: 'inline-radio', options: ['incident', 'sla', 'access', 'laptop'] }, initialMode: { control: 'inline-radio', options: ['light', 'dark'] } },
   parameters: {

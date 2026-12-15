@@ -98,6 +98,6 @@ function Page() {
   );
 }
 
-const meta: Meta = { title: 'Illuminaite One/Agent mark options', parameters: { layout: 'fullscreen', bleed: true } };
+const meta: Meta = { title: 'Archive/Illuminaite One/Agent mark options', parameters: { layout: 'fullscreen', bleed: true } };
 export default meta;
 export const Options: StoryObj = { render: () => <Page /> };
