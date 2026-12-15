@@ -9,11 +9,26 @@ export type Prio = 'P1' | 'P2' | 'P3' | 'P4';
 
 export interface Activity { at: string; who: string; ai?: boolean; kind: 'note' | 'message' | 'system' | 'action'; text: string }
 
+export const RES_CODES = ['Solved (permanently)', 'Solved (workaround)', 'Duplicate of another incident', 'Not reproducible', 'Cancelled by caller'];
+export interface Resolution { code: string; notes: string; by: string; at: string; problem?: string; change?: string }
+
+/** What Illuminaite knows about each affected item (from infrastructure discovery). */
+export const CI_INFO: Record<string, { type: string; owner: string; state: string; note: string }> = {
+  'BW-LT-0419': { type: 'Laptop · Dell Latitude 7440', owner: 'Aisha Khan', state: 'Device CA 1 certificate', note: 'Connects through vpn-man-1. Certificate expires 2027.' },
+  'vpn-man-1': { type: 'VPN gateway · Manchester', owner: 'Network support', state: 'Healthy · policy v14', note: '312 active sessions. Rejecting Device CA 1 since 07:40.' },
+  'payroll-db-01': { type: 'Database · PostgreSQL 15', owner: 'Applications', state: 'Connection pool at 300 of 300', note: 'Used by Payroll & HR portal. Change CHG-4476 on Saturday.' },
+  'PRN-LDS-02': { type: 'Printer · Leeds floor 2', owner: 'Facilities', state: 'Offline since 06:12', note: 'Lost its network address overnight.' },
+};
+export const CHANGE_FOR: Record<string, string> = { 'PRB-0412': 'CHG-4480', 'PRB-0409': 'CHG-4476' };
+
 export interface Incident {
   id: string; title: string; caller: string; callerMeta: string; status: RStatus; priority: Prio; slaMins: number;
   owner: string | null; team: string; service: string; ci: string; category: string; opened: string; parent?: string; problem?: string;
   /** Network incident that matches the MI-0042 pattern but isn't linked yet. */
   likeMi?: boolean;
+  /** Set when resolved: what fixed it, by whom, and the linked problem or change. */
+  resolution?: Resolution;
+  reopened?: number;
   summary: string; next: { text: string; cta: string };
   activity: Activity[];
 }
@@ -61,7 +76,8 @@ export const INCIDENTS: Incident[] = [
     summary: 'The printer lost its network lease overnight. A restart usually fixes it.', next: { text: 'Ask Facilities to power-cycle it, or restart it remotely.', cta: 'Restart remotely' },
     activity: [{ at: '08:40', who: 'Ella Wright', kind: 'message', text: 'Floor 2 printer offline again.' }] },
   { id: 'INC-3090', title: 'Salesforce access missing after team move', caller: 'Tom Reid', callerMeta: 'Fundraising · Manchester', status: 'resolved', priority: 'P3', slaMins: 0, owner: 'Illuminaite', team: 'Access and identity', service: 'Salesforce', ci: '—', category: 'Access', opened: 'Yesterday',
-    summary: 'Access set up automatically after Aisha Khan approved it.', next: { text: 'Nothing to do. It closes in 24 hours unless Tom reopens it.', cta: 'Reopen' },
+    summary: 'Access set up automatically after Aisha Khan approved it.', next: { text: 'Nothing to do. It closes in 24 hours unless Tom reopens it.', cta: '' },
+    resolution: { code: 'Solved (permanently)', notes: 'Tom moved to Fundraising and lost his Salesforce role. Aisha Khan approved the Fundraising user role, and Illuminaite set it up. Tom confirmed he can sign in.', by: 'Illuminaite (approved by Aisha Khan)', at: 'Today 10:12' },
     activity: [{ at: '10:12', who: 'Illuminaite', ai: true, kind: 'action', text: 'Set up Salesforce access after approval.' }] },
 ];
 

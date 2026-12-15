@@ -2,8 +2,8 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Glyph } from './icons';
 import { AssistSparkle } from './AssistDrawer';
 import {
-  PROBLEM_LABEL, STATUS_LABEL, SUGGESTED, slaLeft, slaTone,
-  type Activity, type Incident, type Prio, type Problem, type RStatus,
+  CHANGE_FOR, CI_INFO, PROBLEM_LABEL, RES_CODES, STATUS_LABEL, SUGGESTED, slaLeft, slaTone,
+  type Activity, type Incident, type Prio, type Problem, type RStatus, type Resolution,
 } from './records-data';
 import './my-requests.css';
 import './queue.css';
@@ -166,57 +166,152 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 function Select({ label, value, options, onChange }: { label: string; value: string; options: string[]; onChange: (v: string) => void }) {
   return <Field label={label}><select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>{options.map((o) => <option key={o}>{o}</option>)}</select></Field>;
 }
-function SystemFold({ rows }: { rows: [string, string][] }) {
-  const [open, setOpen] = useState(false);
+/** Illuminaite drafts the resolution from what happened on the record. */
+function draftResolution(inc: Incident): Resolution {
+  const at = `Today ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
+  const workaround = inc.problem === 'PRB-0409' || /workaround|preview handler/i.test(inc.next.text + inc.summary) && !inc.parent;
+  const change = inc.problem ? CHANGE_FOR[inc.problem] : undefined;
+  const steps = inc.activity.filter((x) => x.kind === 'action' || x.kind === 'note').map((x) => x.text.replace(/\.$/, '')).slice(-2);
+  const notes = inc.parent === 'MI-0042' || inc.problem === 'PRB-0412'
+    ? `Cause: gateway policy v14 (Change 4471) rejected this laptop’s Device CA 1 certificate. Fixed by ${inc.status === 'resolved' ? 're-issuing the certificate' : 'restoring Device CA 1 trust on the gateway (CHG-4480)'}. ${steps.length ? `${steps.join('. ')}. ` : ''}Caller to confirm VPN connects.`
+    : `${inc.summary} ${steps.length ? `${steps.join('. ')}. ` : ''}${workaround ? 'Workaround applied; permanent fix tracked in the linked problem.' : 'Caller to confirm it’s working.'}`;
+  return { code: workaround ? 'Solved (workaround)' : 'Solved (permanently)', notes, by: ME, at, problem: inc.problem, change };
+}
+
+function Related({ inc, all, onOpenIncident, onOpenProblem }: { inc: Incident; all: Incident[]; onOpenIncident: (id: string) => void; onOpenProblem: (id: string) => void }) {
+  const cis = inc.ci.split(' · ').filter((c) => c && c !== '—');
+  const sibs = all.filter((x) => x.id !== inc.id && ((inc.parent && x.parent === inc.parent) || (inc.problem && x.problem === inc.problem)));
+  const tasks = inc.activity.filter((x) => x.kind === 'action').map((x) => x.text);
+  const [ci, setCi] = useState<string | null>(null);
+  const [open, setOpen] = useState<'incidents' | 'tasks' | null>(null);
+  const info = ci ? CI_INFO[ci] : undefined;
   return (
-    <>
-      <button type="button" className="adm-adv rc-sysbtn" aria-expanded={open} onClick={() => setOpen((o) => !o)}><Glyph.chevronDown />System fields</button>
-      {open && <dl className="rc-sys">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
-    </>
+    <section className="rc-sec" aria-labelledby="rc-rel-h">
+      <h2 id="rc-rel-h" className="rc-h2">Related</h2>
+      <div className="rc-rel">
+        <div className="rc-rel-row"><span className="rc-rel-l">Affected items <em>{cis.length}</em></span>
+          <div className="rc-rel-chips">{cis.map((c) => <button key={c} type="button" className="rc-relchip" aria-pressed={ci === c} onClick={() => setCi(ci === c ? null : c)}>{c}</button>)}{!cis.length && <span className="rc-none">None</span>}</div>
+        </div>
+        {ci && (
+          <div className="rc-ci" role="region" aria-label={`${ci} details`}>
+            <b>{ci}</b><span>{info?.type ?? 'Configuration item'}</span>
+            <dl><div><dt>State</dt><dd>{info?.state ?? 'Healthy'}</dd></div><div><dt>Owner</dt><dd>{info?.owner ?? inc.team}</dd></div></dl>
+            <p>{info?.note ?? 'No issues recorded in the last 30 days.'}</p>
+          </div>
+        )}
+        <div className="rc-rel-row"><span className="rc-rel-l">Related incidents <em>{sibs.length}</em></span>
+          <div className="rc-rel-chips">{sibs.length ? <button type="button" className="rc-relchip" aria-expanded={open === 'incidents'} onClick={() => setOpen(open === 'incidents' ? null : 'incidents')}>{inc.parent ? `Under ${inc.parent}` : `Linked to ${inc.problem}`}<Glyph.chevronDown /></button> : <span className="rc-none">None</span>}</div>
+        </div>
+        {open === 'incidents' && <ul className="rc-rel-list">{sibs.map((x) => <li key={x.id}><button type="button" onClick={() => onOpenIncident(x.id)}><span>{x.title}</span><em>{x.id} · {x.caller}</em><Status s={x.status} /></button></li>)}</ul>}
+        <div className="rc-rel-row"><span className="rc-rel-l">Tasks <em>{tasks.length}</em></span>
+          <div className="rc-rel-chips">{tasks.length ? <button type="button" className="rc-relchip" aria-expanded={open === 'tasks'} onClick={() => setOpen(open === 'tasks' ? null : 'tasks')}>{tasks.length === 1 ? '1 done' : `${tasks.length} done`}<Glyph.chevronDown /></button> : <span className="rc-none">None yet</span>}</div>
+        </div>
+        {open === 'tasks' && <ul className="rc-rel-list">{tasks.map((t, i) => <li key={i}><span className="rc-task"><Glyph.check />{t}</span></li>)}</ul>}
+        <div className="rc-rel-row"><span className="rc-rel-l">Problem <em>{inc.problem ? 1 : 0}</em></span>
+          <div className="rc-rel-chips">{inc.problem ? <button type="button" className="rc-relchip" onClick={() => onOpenProblem(inc.problem!)}>{inc.problem}<Glyph.chevronRight /></button> : <span className="rc-none">None</span>}{inc.problem && CHANGE_FOR[inc.problem] && <span className="rc-relchip" data-static>Change {CHANGE_FOR[inc.problem]}</span>}</div>
+        </div>
+      </div>
+    </section>
   );
 }
 
-/* ================= Incident record ================= */
+function RecordInfo({ rows }: { rows: [string, string][] }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <section className="rc-info">
+      <button type="button" className="adm-adv" aria-expanded={open} onClick={() => setOpen((o) => !o)}><Glyph.chevronDown />Record info</button>
+      {open && <dl className="rc-info-grid">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+    </section>
+  );
+}
 
-export function IncidentRecord({ inc, onBack, onPatch, onOpenProblem, onLog }: { inc: Incident; onBack: () => void; onPatch: (p: Partial<Incident>) => void; onOpenProblem: (id: string) => void; onLog: (what: string) => void }) {
+const IMPACT: Record<Prio, [string, string]> = { P1: ['High', 'High'], P2: ['Medium', 'High'], P3: ['Low', 'Medium'], P4: ['Low', 'Low'] };
+
+export function IncidentRecord({ inc, all, onBack, onPatch, onOpenProblem, onOpenIncident, onLog }: { inc: Incident; all: Incident[]; onBack: () => void; onPatch: (p: Partial<Incident>) => void; onOpenProblem: (id: string) => void; onOpenIncident: (id: string) => void; onLog: (what: string) => void }) {
   const [ran, setRan] = useState<string | null>(null);
+  const [resolving, setResolving] = useState<Resolution | null>(null);
+  const [prio, setPrio] = useState(false);
+  const startResolve = () => { setResolving(draftResolution(inc)); requestAnimationFrame(() => document.getElementById('rc-resolve')?.scrollIntoView({ behavior: 'smooth', block: 'center' })); };
+  const confirmResolve = () => {
+    if (!resolving) return;
+    onPatch({ status: 'resolved', resolution: resolving, next: { text: 'Resolved. Illuminaite will ask the caller to confirm, then close it in 24 hours.', cta: '' }, activity: [...inc.activity, { at: 'Now', who: ME, kind: 'action', text: `Resolved: ${resolving.code}.` }] });
+    onLog(`Resolved ${inc.id} (${resolving.code})`); setResolving(null);
+  };
+  const reopen = () => { onPatch({ status: 'in_progress', resolution: undefined, reopened: (inc.reopened ?? 0) + 1, activity: [...inc.activity, { at: 'Now', who: ME, kind: 'action', text: 'Reopened.' }] }); onLog(`Reopened ${inc.id}`); };
   const runNext = () => {
     const cta = inc.next.cta;
-    if (/link to mi/i.test(cta)) { onPatch({ parent: 'MI-0042', team: 'Network support', owner: inc.owner ?? 'Rahul Sharma', status: 'in_progress', priority: 'P2', activity: [...inc.activity, { at: 'Now', who: ME, kind: 'action', text: 'Linked to MI-0042 and assigned to Network support.' }], next: { text: 'Network support is on it under MI-0042. The caller gets incident updates automatically.', cta: '' } }); onLog(`Linked ${inc.id} to MI-0042`); setRan('Linked to MI-0042. The caller now gets incident updates.'); return; }
-    if (/reopen/i.test(cta)) { onPatch({ status: 'in_progress' }); setRan('Reopened.'); return; }
-    onPatch({ status: /re-issue|restart|apply/i.test(cta) ? 'resolved' : inc.status, slaMins: /send workaround/i.test(cta) ? 240 : inc.slaMins, activity: [...inc.activity, { at: 'Now', who: 'Illuminaite', ai: true, kind: 'action', text: `${cta}: done after ${ME} approved.` }], next: { text: /send workaround/i.test(cta) ? 'Workaround sent and target extended by 4 hours. Stays on hold for PRB-0409.' : 'Done. Illuminaite will ask the caller to confirm, then close it.', cta: '' } });
+    if (/link to mi/i.test(cta)) { onPatch({ parent: 'MI-0042', problem: 'PRB-0412', team: 'Network support', owner: inc.owner ?? 'Rahul Sharma', status: 'in_progress', priority: 'P2', activity: [...inc.activity, { at: 'Now', who: ME, kind: 'action', text: 'Linked to MI-0042 and assigned to Network support.' }], next: { text: 'Network support is on it under MI-0042. The caller gets incident updates automatically.', cta: '' } }); onLog(`Linked ${inc.id} to MI-0042`); setRan('Linked to MI-0042. The caller now gets incident updates.'); return; }
+    const fixes = /re-issue|restart|apply/i.test(cta);
+    const act: Activity = { at: 'Now', who: 'Illuminaite', ai: true, kind: 'action', text: `${cta}: done after ${ME} approved.` };
+    onPatch({ slaMins: /send workaround/i.test(cta) ? 240 : inc.slaMins, activity: [...inc.activity, act], next: { text: /send workaround/i.test(cta) ? 'Workaround sent and target extended by 4 hours. Stays on hold for PRB-0409.' : 'Done. Resolve it when the caller confirms, or now.', cta: '' } });
     onLog(`${cta} on ${inc.id}`); setRan(`${cta}: done and logged.`);
+    if (fixes) setTimeout(() => setResolving(draftResolution({ ...inc, activity: [...inc.activity, act] })), 0);
   };
   const patch = (k: keyof Incident, v: string, label: string) => { onPatch({ [k]: v === 'Unassigned' ? null : v, activity: [...inc.activity, { at: 'Now', who: ME, kind: 'system', text: `${label} changed to ${v}.` }] } as Partial<Incident>); };
+  const res = inc.resolution;
+  const [imp, urg] = IMPACT[inc.priority];
   return (
     <RecordShell back="Incidents" onBack={onBack} id={inc.id} kind="Incident" title={inc.title}
       chips={<><Status s={inc.status} /><span className="rc-chip">{inc.priority}</span><span className="rc-chip"><Sla m={inc.slaMins} s={inc.status} /></span><span className="rc-chip">{inc.owner ?? 'Unassigned'}</span>{inc.parent && <span className="rc-chip">Part of {inc.parent}</span>}</>}
       actions={<>
         {inc.status !== 'resolved' && inc.owner !== ME && <button type="button" className="ah-secondary" onClick={() => patch('owner', ME, 'Owner')}>Assign to me</button>}
-        {inc.status !== 'resolved' && <button type="button" className="ah-secondary" onClick={() => { onPatch({ status: 'resolved', activity: [...inc.activity, { at: 'Now', who: ME, kind: 'action', text: 'Resolved.' }] }); onLog(`Resolved ${inc.id}`); }}>Resolve</button>}
+        {inc.status !== 'resolved' && !resolving && <button type="button" className="ah-secondary" onClick={startResolve}>Resolve</button>}
+        {inc.status === 'resolved' && <button type="button" className="ah-secondary" onClick={reopen}>Reopen</button>}
       </>}
       side={<>
         <Field label="Caller"><p className="rc-ro"><b>{inc.caller}</b><span>{inc.callerMeta}</span></p></Field>
-        <Select label="Status" value={STATUS_LABEL[inc.status]} options={Object.values(STATUS_LABEL)} onChange={(v) => onPatch({ status: (Object.keys(STATUS_LABEL) as RStatus[]).find((k) => STATUS_LABEL[k] === v)! })} />
-        <Select label="Priority" value={inc.priority} options={['P1', 'P2', 'P3', 'P4']} onChange={(v) => patch('priority', v, 'Priority')} />
+        <Select label="Status" value={STATUS_LABEL[inc.status]} options={Object.values(STATUS_LABEL)} onChange={(v) => { const s = (Object.keys(STATUS_LABEL) as RStatus[]).find((k) => STATUS_LABEL[k] === v)!; if (s === 'resolved') startResolve(); else onPatch({ status: s }); }} />
+        <Field label="Priority">
+          <select aria-label="Priority" value={inc.priority} onChange={(e) => patch('priority', e.target.value, 'Priority')}>{['P1', 'P2', 'P3', 'P4'].map((o) => <option key={o}>{o}</option>)}</select>
+          <button type="button" className="rc-why" aria-expanded={prio} onClick={() => setPrio((o) => !o)}>Impact {imp} × urgency {urg}<Glyph.chevronDown /></button>
+          {prio && <p className="rc-why-text">Illuminaite set impact from the number of people affected ({inc.parent ? '14 under MI-0042' : 'one person'}) and urgency from whether work can continue. Change the priority above and it’s noted in the activity.</p>}
+        </Field>
         <Select label="Team" value={inc.team} options={TEAMS} onChange={(v) => patch('team', v, 'Team')} />
         <Select label="Owner" value={inc.owner ?? 'Unassigned'} options={OWNERS} onChange={(v) => patch('owner', v, 'Owner')} />
-        <Field label="Service"><p className="rc-ro">{inc.service}</p></Field>
-        <Field label="Affected device"><p className="rc-ro">{inc.ci}</p></Field>
-        {inc.problem && <Field label="Problem"><button type="button" className="rc-link" onClick={() => onOpenProblem(inc.problem!)}>{inc.problem}<Glyph.chevronRight /></button></Field>}
-        <SystemFold rows={[['Number', inc.id], ['Opened', inc.opened], ['Opened by', inc.caller], ['Category', inc.category], ['Channel', 'Illuminaite chat'], ['Reopen count', '0']]} />
+        <Field label="Service"><p className="rc-ro">{inc.service}<span>{inc.category}</span></p></Field>
+        <Field label="Major incident"><p className="rc-ro">{inc.parent ?? 'None'}</p></Field>
       </>}>
       <section className="rc-sum" aria-label="Summary">
         <p className="adm-draft-h"><AssistSparkle className="adm-spark" />Summary by Illuminaite</p>
         <p className="rc-sum-text">{inc.summary}</p>
-        {inc.next.cta ? (
+        {inc.status !== 'resolved' && (inc.next.cta ? (
           <div className="rc-next">
             <div><span>Suggested next step</span><p>{inc.next.text}</p></div>
             <button type="button" className="ah-primary" onClick={runNext}>{inc.next.cta}</button>
           </div>
-        ) : <p className="rc-next-done"><Glyph.check />{ran ?? inc.next.text}</p>}
+        ) : <p className="rc-next-done"><Glyph.check />{ran ?? inc.next.text}</p>)}
       </section>
+
+      {resolving && (
+        <section id="rc-resolve" className="rc-sum rc-resolve" aria-label="Resolve incident">
+          <p className="adm-draft-h"><AssistSparkle className="adm-spark" />Resolution drafted from the activity · check and confirm</p>
+          <div className="rc-res-grid">
+            <label className="rc-field"><span className="rc-field-l">Resolution code</span><select value={resolving.code} onChange={(e) => setResolving({ ...resolving, code: e.target.value })}>{RES_CODES.map((c) => <option key={c}>{c}</option>)}</select></label>
+            <div className="rc-field"><span className="rc-field-l">Resolved by</span><p className="rc-ro">{resolving.by}<span>{resolving.at}, set when you confirm</span></p></div>
+          </div>
+          <label className="rc-field"><span className="rc-field-l">Resolution notes</span><textarea rows={4} value={resolving.notes} onChange={(e) => setResolving({ ...resolving, notes: e.target.value })} /></label>
+          <div className="rc-res-grid">
+            <div className="rc-field"><span className="rc-field-l">Problem</span><p className="rc-ro">{resolving.problem ?? 'None'}{resolving.problem && <span>Linked automatically</span>}</p></div>
+            <div className="rc-field"><span className="rc-field-l">Change</span><p className="rc-ro">{resolving.change ?? 'None'}{resolving.change && <span>The fix that resolved it</span>}</p></div>
+          </div>
+          <div className="ah-actions"><button type="button" className="ah-primary" onClick={confirmResolve}>Confirm and resolve</button><button type="button" className="ah-secondary" onClick={() => setResolving(null)}>Cancel</button></div>
+        </section>
+      )}
+
+      {res && (
+        <section className="rc-sec" aria-labelledby="rc-res-h">
+          <h2 id="rc-res-h" className="rc-h2">Resolution</h2>
+          <div className="rc-res">
+            <p className="rc-res-code"><Glyph.check />{res.code}</p>
+            <p className="rc-sum-text">{res.notes}</p>
+            <p className="rc-res-meta">Resolved by {res.by} · {res.at}{res.problem ? ` · Problem ${res.problem}` : ''}{res.change ? ` · Change ${res.change}` : ''}</p>
+          </div>
+        </section>
+      )}
+
+      <Related inc={inc} all={all} onOpenIncident={onOpenIncident} onOpenProblem={onOpenProblem} />
       <Timeline items={inc.activity} onAdd={(a) => onPatch({ activity: [...inc.activity, a] })} />
+      <RecordInfo rows={[['Number', inc.id], ['Class', 'Incident'], ['Opened', inc.opened], ['Opened by', inc.caller], ['Channel', 'Illuminaite chat'], ['Last updated', inc.activity.at(-1)?.at ?? inc.opened], ['Updated by', inc.activity.at(-1)?.who ?? 'System'], ['Updates', String(inc.activity.length)], ['Reopen count', String(inc.reopened ?? 0)]]} />
     </RecordShell>
   );
 }
@@ -283,7 +378,6 @@ export function ProblemRecord({ prb, incidents, onBack, onPatch, onOpenIncident,
         <Select label="Owner" value={prb.owner} options={OWNERS.slice(1)} onChange={(v) => onPatch({ owner: v })} />
         <Field label="Service"><p className="rc-ro">{prb.service}</p></Field>
         <Field label="Affected items"><p className="rc-ro">{prb.ci}</p></Field>
-        <SystemFold rows={[['Number', prb.id], ['Opened', prb.opened], ['Opened from', 'Illuminaite suggestion'], ['Impact', 'Medium'], ['Urgency', 'High']]} />
       </>}>
       <section className="rc-sum" aria-label="Root cause">
         <p className="adm-draft-h"><AssistSparkle className="adm-spark" />Root cause · {prb.confidence}</p>
@@ -326,6 +420,7 @@ export function ProblemRecord({ prb, incidents, onBack, onPatch, onOpenIncident,
       </section>
 
       <Timeline items={prb.activity} onAdd={(a) => onPatch({ activity: [...prb.activity, a] })} />
+      <RecordInfo rows={[['Number', prb.id], ['Class', 'Problem'], ['Opened', prb.opened], ['Opened from', 'Illuminaite suggestion'], ['Last updated', prb.activity.at(-1)?.at ?? prb.opened], ['Updated by', prb.activity.at(-1)?.who ?? 'System'], ['Updates', String(prb.activity.length)]]} />
     </RecordShell>
   );
 }

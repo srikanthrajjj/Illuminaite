@@ -241,7 +241,7 @@ export function AdminConsole({ page, onNavigate, cmd }: AdminConsoleProps) {
       case 'incidents': {
         const inc = recId ? incidents.find((i) => i.id === recId) : undefined;
         return inc
-          ? <IncidentRecord key={inc.id} inc={inc} onBack={() => { setRecId(null); top(); }} onPatch={(p) => patchInc(inc.id, p)} onOpenProblem={(id) => openRec('problems', id)} onLog={(what) => log({ who: ADMIN.name, area: 'Incidents', what, why: 'Done from the incident record.', undo: 'yes' })} />
+          ? <IncidentRecord key={inc.id} inc={inc} all={incidents} onOpenIncident={(id) => openRec('incidents', id)} onBack={() => { setRecId(null); top(); }} onPatch={(p) => patchInc(inc.id, p)} onOpenProblem={(id) => openRec('problems', id)} onLog={(what) => log({ who: ADMIN.name, area: 'Incidents', what, why: 'Done from the incident record.', undo: 'yes' })} />
           : <IncidentsPage items={incidents} onOpen={(id) => openRec('incidents', id)} onNew={() => run({ page: 'incident', incident: '' })}
               onLinkAll={(ids) => { setIncidents((xs) => xs.map((x) => (ids.includes(x.id) ? { ...x, parent: 'MI-0042', problem: 'PRB-0412', team: 'Network support', owner: x.owner ?? 'Rahul Sharma', status: 'in_progress', priority: 'P2', next: { text: 'Network support is on it under MI-0042. The caller gets incident updates automatically.', cta: '' } } : x))); log({ who: ADMIN.name, area: 'Incidents', what: `Linked ${ids.length} incidents to MI-0042`, why: 'Same gateway and certificate error. Suggested by Illuminaite.', undo: 'yes' }); }} />;
       }
